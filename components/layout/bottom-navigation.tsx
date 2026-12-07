@@ -11,7 +11,7 @@ export function BottomNavigation({ app }: { app: AppId }) {
 	const { t } = useTranslations();
 
 	return (
-		<nav className="fixed right-0 bottom-0 left-0 border-t border-border bg-white px-3 pt-2 pb-3 safe-area-pb">
+		<nav className="fixed right-0 bottom-0 left-0 border-t border-border bg-white px-3 pt-2 pb-3 safe-area-pb sm:hidden">
 			<div className="flex items-center gap-1">
 				{items.map((item) => (
 					<LocaleLink
