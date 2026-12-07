@@ -77,6 +77,25 @@ test("a new account explains why, takes an introduction and remembers it", async
 	await context.close();
 });
 
+test("a new account sees the same waiting screen in Cantinanana", async ({
+	browser,
+	baseURL,
+}) => {
+	await seedPendingE2eUser();
+	const context = await pendingUserContext(browser, baseURL ?? "");
+	const page = await context.newPage();
+
+	for (const path of ["/en/cantinanana", "/en/cantinanana/profile"]) {
+		await page.goto(path);
+		await expect(
+			page.getByRole("heading", { level: 1, name: "Almost there!" }),
+		).toBeVisible();
+		// Cantinanana itself stays out of reach.
+		await expect(page.getByRole("navigation")).toHaveCount(0);
+	}
+	await context.close();
+});
+
 test("only admins see the requests page", async ({ page }) => {
 	await page.goto(adminPath);
 	await expectNotFoundPage(page);

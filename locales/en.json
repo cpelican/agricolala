@@ -20,6 +20,29 @@
 		"treatments": "Treatments",
 		"profile": "Profile"
 	},
+	"apps": {
+		"title": "Your apps",
+		"sameAccount": "Same account for both apps: you sign in only once.",
+		"agricolala": {
+			"name": "Agricolala",
+			"description": "The vineyard: parcels, treatments, disease risk"
+		},
+		"cantinanana": {
+			"name": "Cantinanana",
+			"description": "The cellar: fermentations, vat by vat"
+		}
+	},
+	"cantinanana": {
+		"navigation": {
+			"vats": "Vats",
+			"profile": "Profile"
+		},
+		"vats": {
+			"title": "Vats",
+			"emptyTitle": "No vats yet",
+			"emptyDescription": "Soon you will be able to create a vat here for each must that ferments, and follow its sugar and temperature day by day."
+		}
+	},
 	"parcels": {
 		"title": "Parcels",
 		"description": "Manage your vineyard parcels",

@@ -14,6 +14,7 @@ interface RouteErrorContentProps {
 	title: string;
 	description: string;
 	backHomeLabel: string;
+	homeHref?: string;
 	tryAgainLabel?: string;
 	onRetry?: () => void;
 }
@@ -23,6 +24,7 @@ export function RouteErrorContent({
 	description,
 	tryAgainLabel,
 	backHomeLabel,
+	homeHref = "/",
 	onRetry,
 }: RouteErrorContentProps) {
 	return (
@@ -38,7 +40,7 @@ export function RouteErrorContent({
 					</Button>
 				) : null}
 				<Button type="button" variant="outline" asChild>
-					<LocaleLink href="/">{backHomeLabel}</LocaleLink>
+					<LocaleLink href={homeHref}>{backHomeLabel}</LocaleLink>
 				</Button>
 			</CardFooter>
 		</Card>

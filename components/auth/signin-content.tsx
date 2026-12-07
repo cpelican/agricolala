@@ -13,18 +13,17 @@ import { useEffect, useState } from "react";
 import { type TranslationType } from "@/lib/i18n/dictionaries";
 import { Button } from "../ui/button";
 
-const signInWithGoogle = () => {
-	signIn("google", { callbackUrl: "/" });
-};
-
 interface SignInContentProps {
 	authDict: TranslationType["auth"];
+	/** Page to open after sign-in; "/" lets the proxy pick the user's home. */
+	callbackPath: string;
 	hasCredentialsProvider?: boolean;
 	hasGoogleProvider?: boolean;
 }
 
 export const SignInContent = ({
 	authDict,
+	callbackPath,
 	hasCredentialsProvider = false,
 	hasGoogleProvider = true,
 }: SignInContentProps) => {
@@ -39,12 +38,18 @@ export const SignInContent = ({
 		async function checkSession() {
 			const session = await getSession();
 			if (session) {
-				router.push(`/${session.user.locale}`);
+				router.push(
+					callbackPath === "/" ? `/${session.user.locale}` : callbackPath,
+				);
 			}
 			setHasCheckedSession(true);
 		}
 		checkSession();
-	}, [router]);
+	}, [router, callbackPath]);
+
+	const signInWithGoogle = () => {
+		signIn("google", { callbackUrl: callbackPath });
+	};
 
 	const handleCredentialsSignIn = async (e: React.FormEvent) => {
 		e.preventDefault();
@@ -54,13 +59,13 @@ export const SignInContent = ({
 			email,
 			password,
 			redirect: false,
-			callbackUrl: "/",
+			callbackUrl: callbackPath,
 		});
 		if (result?.error) {
 			setError("Invalid credentials");
 			setIsLoading(false);
 		} else if (result?.ok) {
-			router.push("/");
+			router.push(callbackPath);
 		}
 	};
 

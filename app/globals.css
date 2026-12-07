@@ -90,7 +90,7 @@
   text-wrap: balance;
 }
 
-/* The "Agricolala" wordmark: the only text set in the leaf gradient (same as the welcome header). */
+/* The "Agricolala" and "Cantinanana" wordmarks: the only text set in the leaf gradient (same as the welcome header). */
 @utility wordmark-gradient {
   background: linear-gradient(
     45deg,
