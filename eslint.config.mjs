@@ -5,7 +5,6 @@ import nextTypescript from "eslint-config-next/typescript";
 import jestPlugin from "eslint-plugin-jest";
 
 // Import boundary between the two apps: agricolala (vineyard) and cantinanana (cellar).
-// See design-docs/cantinanana-app.md.
 const cellarFiles = [
     "app/*/(cantinanana)/**/*.{ts,tsx}",
     "components/cantinanana/**/*.{ts,tsx}",
