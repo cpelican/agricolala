@@ -526,7 +526,7 @@ The curve shows, behind the grower's readings, a shaded band of where a normal f
 | --- | --- | --- |
 | First reading (Q7) | Start of the band; the band ends at the plateau, density ≈ 0.995 (dry) | BNIC end criteria |
 | Colour (Q2) and temperature of the readings | Length of the fast phase + tail: whites 10–42 days (shorter when warmer), reds 7–14 days | Winegrowers Supplies; iDealwine; Pradorey |
-| Mode (Q3) | Start delay before the drop: selected yeast short (≤ 48 h), pied de cuve in between (≤ 72 h), spontaneous longer (≤ 96 h) | OIV (inoculation for a quick start); Italian sources (non-*Saccharomyces* first days); López et al. 2000 (2–4 days at 18 °C); windows are proposals |
+| Mode (Q3) | Start delay before the drop: selected yeast short (≤ 48 h), pied de cuve in between (≤ 72 h), spontaneous longer (≤ 120 h) | OIV (inoculation for a quick start); Italian sources (non-*Saccharomyces* first days); López et al. 2000 (2–4 days at 18 °C); windows are proposals |
 | Additions | Markers only; the band does not move when the grower adds something | — |
 
 - Shape: flat during the start delay, then a steep drop, then a tail flattening towards the plateau. The band is wide on purpose (earliest to latest normal end), so it says "inside / outside normal", not a prediction.
@@ -539,7 +539,7 @@ Pure functions over the readings, unit-tested like `lib/phenology.ts`. Each retu
 
 | Check | Rule (proposal) | Source |
 | --- | --- | --- |
-| Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 96 h (spontaneous) | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
+| Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous) | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
 | Slowing | Daily drop below ⅓ of the best daily drop so far while density > 1.010 | Idea from AWRI "see the slowdown before the stop"; thresholds to validate |
 | Stopped / stuck | Plateau with density > 1.000, once the drop has started (before that, "Not started" applies) | BNIC plateau rule |
 | Finished? | Plateau with density ≤ 1.000: "confirm with a sugar test (< 2 g/L)" | BNIC |
@@ -632,10 +632,10 @@ PR 1 and 2 before the next vintage starts; PR 3 tuned on that vintage's real cur
 
 - [x] Pied de cuve reminder: tied to the harvest, estimated at about 100 days after flowering (product owner; D14).
 - [x] Escalation triggers between levels ("Stopped" above 50 g/L, "Not started" past its window): agreed as proposals, tuned on real curves after the first vintage.
-- [x] Start windows (48 h / 72 h / 96 h) and the "slowing" ratio: kept as proposals for now, tuned on real curves from the first vintage before turning warnings red.
+- [x] Start windows (48 h / 72 h / 120 h) and the "slowing" ratio: kept as proposals for now, tuned on real curves from the first vintage before turning warnings red.
 - [ ] Normal band: no source gives a validated reference curve or a maximum daily drop. López et al. 2000 gives eight measured spontaneous curves, on one white variety only. Find more (IFV, ICV, Ribéreau-Gayon) or build the band from the first vintage's curves.
 - [x] Navigation: settled by the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) — Cantinanana is its own app with its own bottom navigation and an app switcher to Agricolala (see UX).
-- [ ] Spontaneous start window: the design says a spontaneous fermentation "can start in 2–5 days" and draws the normal start up to day 5; this doc proposes 96 h (4 days). In López et al. 2000 a fermentation that went on to finish normally started only around day 4 at 18 °C, so 96 h could warn about a healthy vat. Recommendation: 5 days (120 h).
+- [x] Spontaneous start window: 5 days (120 h), as in the design (product owner, 7 Dec 2026). In López et al. 2000 a fermentation that went on to finish normally started only around day 4 at 18 °C, so a shorter window could warn about a healthy vat.
 
 - **Risk — false precision:** fermentation advice is guidance; wording says "consider", products are never prescribed, and doses always quote the legal limit.
 - **Later — water balance:** Kc of the vine by stage (FAO-56 or an IFV table?) is still unsourced; the soil reserve is settled (one editable number per parcel, default 150 mm).
