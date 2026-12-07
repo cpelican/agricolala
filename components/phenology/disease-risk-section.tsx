@@ -41,6 +41,9 @@ const HIGH_LEVELS = new Set<DiseaseSensitivityLevel>([
 	DiseaseSensitivityLevel.HIGH,
 	DiseaseSensitivityLevel.VERY_HIGH,
 ]);
+// Labels at both ends of the bands.
+const FIRST_STAGE = PHENOLOGICAL_STAGES[0];
+const LAST_STAGE = PHENOLOGICAL_STAGES[PHENOLOGICAL_STAGES.length - 1];
 // Stage with no matrix row for the disease.
 const UNKNOWN_LEVEL_COLOR = "bg-muted";
 // One disease: its name, a thin band of the 9 stages coloured by its level with the
@@ -232,8 +235,8 @@ export function DiseaseRiskSection({
 					))}
 				</ul>
 				<p className="m-0 flex justify-between text-xs leading-4 text-muted-foreground">
-					<span>{t(`phenology.stages.${PHENOLOGICAL_STAGES[0]}.label`)}</span>
-					<span>{t(`phenology.stages.${PHENOLOGICAL_STAGES[7]}.label`)}</span>
+					<span>{t(`phenology.stages.${FIRST_STAGE}.label`)}</span>
+					<span>{t(`phenology.stages.${LAST_STAGE}.label`)}</span>
 				</p>
 				<ul
 					aria-label={t("phenology.riskLegend")}

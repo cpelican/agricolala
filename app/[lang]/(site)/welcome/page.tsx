@@ -27,7 +27,7 @@ import { tServer } from "@/lib/i18n/server";
 // Public marketing page: one static page per language (params from app/[lang]/layout.tsx).
 export const dynamicParams = false;
 
-const WELCOME_SCREENSHOT = "/welcome/app-dashboard-2026-10.webp";
+const WELCOME_SCREENSHOT = "/welcome/app-dashboard-2026-12.webp";
 
 const OG_LOCALES = { en: "en_GB", it: "it_IT", fr: "fr_FR" } as const;
 
