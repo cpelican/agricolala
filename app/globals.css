@@ -3,6 +3,10 @@
 @source '../*.{js,ts,jsx,tsx,mdx}';
 
 @theme {
+  /* Inter for text, Schibsted Grotesk semibold for titles (loaded in lib/fonts.ts). */
+  --font-sans: var(--font-inter, Arial), Arial, Helvetica, sans-serif;
+  --font-title: var(--font-schibsted-grotesk, Arial), Arial, Helvetica, sans-serif;
+
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -83,6 +87,18 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--color-neutral-200, currentcolor);
+  }
+
+  /* Every title uses the title font. Titles that aren't headings (CardTitle) add `font-title`. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-title);
+  }
+
+  /* Map popups and controls: Leaflet sets its own font, outside any layer. */
+  .leaflet-container {
+    font-family: var(--font-sans) !important;
   }
 }
 

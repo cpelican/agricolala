@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { inter } from "@/lib/app-shell";
+import { fontVariables } from "@/lib/fonts";
 import { siteUrl } from "@/lib/site-url";
 import type { Locale } from "@/lib/i18n/locale";
 
@@ -25,8 +25,8 @@ export function RootDocument({
 	children: ReactNode;
 }) {
 	return (
-		<html lang={lang} className="agricolala">
-			<body className={inter.className}>{children}</body>
+		<html lang={lang} className={`agricolala ${fontVariables}`}>
+			<body className="font-sans">{children}</body>
 		</html>
 	);
 }

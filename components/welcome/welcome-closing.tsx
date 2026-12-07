@@ -47,7 +47,7 @@ export function WelcomeCallToAction({ dict }: { dict: TranslationType }) {
 			<div className="flex flex-col items-start gap-4 min-[900px]:flex-row min-[900px]:flex-wrap min-[900px]:items-center min-[900px]:justify-between min-[900px]:gap-x-8 min-[900px]:border-t min-[900px]:border-neutral-200 min-[900px]:pt-8">
 				<h2
 					id="closing-title"
-					className={`${DISPLAY_TITLE} mt-0 text-2xl min-[900px]:text-[28px]`}
+					className={`${DISPLAY_TITLE} text-2xl min-[900px]:text-[28px]`}
 				>
 					{t.title}
 				</h2>

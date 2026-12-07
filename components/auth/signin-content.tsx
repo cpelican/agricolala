@@ -80,7 +80,7 @@ export const SignInContent = ({
 		<div className="min-h-screen flex items-center justify-center bg-primary-10 px-4">
 			<Card className="w-full max-w-md">
 				<CardHeader className="text-center">
-					<CardTitle className="text-2xl font-bold text-primary-700">
+					<CardTitle className="font-sans text-2xl font-bold text-primary-700">
 						{authDict.title}
 					</CardTitle>
 					<CardDescription>{authDict.description}</CardDescription>

@@ -164,6 +164,19 @@ npm run prettify
 npm run tsc
 ```
 
+## Fonts
+
+| Font | Used for | Tailwind |
+|------|----------|----------|
+| **Schibsted Grotesk**, semibold (600) only | Titles: pages, sections, cards, dialogs | `font-title` |
+| **Inter** | Everything else: text, buttons, labels, figures, charts, and the Agricolala and Cantinanana wordmarks | `font-sans` (default) |
+
+- Both are loaded in [lib/fonts.ts](lib/fonts.ts) and named in [app/globals.css](app/globals.css).
+- `h1`, `h2` and `h3` get the title font automatically. Add `font-semibold`: no other weight is loaded, so `font-bold` would look smeared.
+- A title that isn't a heading element needs `font-title` (`CardTitle` has it). A heading that looks like a small label needs `font-sans` (`EYEBROW` has it). `h4` and below are small labels and stay in Inter.
+- For large green titles, use the styles in [components/ui/typography.ts](components/ui/typography.ts).
+- The link preview image ([components/site/og-image.tsx](components/site/og-image.tsx)) loads the same fonts from `@fontsource`. Change both places together.
+
 ### MISC
 
 Url for logout: http://localhost:3000/api/auth/signout

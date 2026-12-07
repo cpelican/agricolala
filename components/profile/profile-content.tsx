@@ -116,7 +116,7 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 							</AvatarFallback>
 						</Avatar>
 						<div>
-							<h3 className="text-lg font-medium">{user?.name}</h3>
+							<h3 className="text-lg font-semibold">{user?.name}</h3>
 							<div className="flex items-center text-sm text-muted-foreground">
 								<Mail className="h-4 w-4 mr-1" />
 								{user?.email}
