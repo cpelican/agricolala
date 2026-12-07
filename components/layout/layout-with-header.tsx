@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { type AppId, apps } from "@/lib/app-shell";
+import type { AppId } from "@/lib/app-shell";
 import { AppSwitcher } from "./app-switcher";
 import { BottomNavigation } from "./bottom-navigation";
-import type { NavigationItem } from "./navigation-item";
 import { SidebarNavigation } from "./sidebar-navigation";
 
 interface LayoutWithHeaderProps {
@@ -14,13 +13,6 @@ export const LayoutWithHeader = async ({
 	children,
 	app,
 }: LayoutWithHeaderProps) => {
-	const items = apps[app].navigation.map(
-		({ icon: Icon, ...entry }): NavigationItem => ({
-			...entry,
-			icon: <Icon aria-hidden="true" className="size-[22px]" />,
-		}),
-	);
-
 	return (
 		<>
 			<div className="sm:hidden min-h-screen bg-primary-10 pb-20">
@@ -29,7 +21,7 @@ export const LayoutWithHeader = async ({
 				</header>
 
 				<main>{children}</main>
-				<BottomNavigation items={items} />
+				<BottomNavigation app={app} />
 			</div>
 			<div className="hidden sm:grid sm:grid-cols-[20rem_1fr] sm:h-screen">
 				<nav className="bg-sidebar  border-r border-sidebar-border">
@@ -37,7 +29,7 @@ export const LayoutWithHeader = async ({
 						<AppSwitcher currentApp={app} />
 					</div>
 					<div className="p-4">
-						<SidebarNavigation items={items} />
+						<SidebarNavigation app={app} />
 					</div>
 				</nav>
 				<main className="overflow-auto bg-primary-10">

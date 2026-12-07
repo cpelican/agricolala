@@ -45,6 +45,9 @@ export default defineConfig([globalIgnores([
                 regex: "^(@/lib/|(\\.\\./)+(lib/)?)actions(-|\\.|$)",
                 message: "Cantinanana must not import agricolala's actions. Write cellar actions in lib/cantinanana; read vineyard data through lib/data-fetcher*.ts.",
             }, {
+                regex: "(^|/)cached-data-(wrapper|context)$",
+                message: "Cantinanana must not load agricolala's reference data (substances, diseases, products).",
+            }, {
                 regex: "/\\(app\\)/",
                 message: "Cantinanana must not import agricolala's pages.",
             }],

@@ -1,5 +1,6 @@
 import { expectCantinananaHome, openAppSwitcher } from "./support/app-switcher";
 import { expectDashboardLoaded } from "./support/assertions";
+import { signInWithCredentials } from "./support/demo-auth";
 import { e2eUser } from "./support/e2e-data";
 import { expectSignInPage } from "./support/error-pages";
 import { clickMobileNavLink } from "./support/navigation";
@@ -61,11 +62,7 @@ test("brings a signed-out visitor back to Cantinanana after sign-in", async ({
 
 	await guestPage.goto("/en/cantinanana");
 	await expectSignInPage(guestPage);
-	await guestPage.getByPlaceholder("Email").fill(e2eUser.email);
-	await guestPage.getByPlaceholder("Password").fill(e2eUser.password);
-	await guestPage
-		.getByRole("button", { name: "Sign in with credentials" })
-		.click();
+	await signInWithCredentials(guestPage);
 
 	await expectCantinananaHome(guestPage);
 	await guestContext.close();

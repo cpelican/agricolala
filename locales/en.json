@@ -35,8 +35,7 @@
 	},
 	"cantinanana": {
 		"navigation": {
-			"vats": "Vats",
-			"profile": "Profile"
+			"vats": "Vats"
 		},
 		"vats": {
 			"title": "Vats",
