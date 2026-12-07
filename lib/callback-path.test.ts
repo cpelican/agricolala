@@ -6,7 +6,16 @@ describe("getCallbackPath", () => {
 		["/en/cantinanana", "/en/cantinanana"],
 		["/it/parcels?year=2026#map", "/it/parcels?year=2026#map"],
 		["/authors", "/authors"],
-	])("keeps the path %s", (callbackUrl, expected) => {
+		// NextAuth's form after a failed Google sign-in.
+		[
+			"https://www.agricolala.eu/en/cantinanana?year=2026",
+			"/en/cantinanana?year=2026",
+		],
+		["http://127.0.0.1:3002/en/cantinanana", "/en/cantinanana"],
+		["https://www.agricolala.eu", "/"],
+		// Another site's path opens on this site.
+		["https://evil.example/en", "/en"],
+	])("keeps the path of %s", (callbackUrl, expected) => {
 		expect(getCallbackPath(callbackUrl)).toBe(expected);
 	});
 
@@ -14,7 +23,10 @@ describe("getCallbackPath", () => {
 		undefined,
 		"",
 		"en/parcels",
-		"https://evil.example/en",
+		"https://",
+		"https://evil.example//evil.example",
+		"https://evil.example/\\evil.example",
+		"https://www.agricolala.eu/api/auth/signout",
 		"//evil.example",
 		"/\\evil.example",
 		"/\t/evil.example",
