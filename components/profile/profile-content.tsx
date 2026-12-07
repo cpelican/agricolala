@@ -22,6 +22,7 @@ import { LanguageSwitcher } from "@/components/locale/language-switcher";
 import { ChevronRight } from "lucide-react";
 import { LocaleLink } from "@/components/locale/locale-link";
 import { useTranslations } from "@/contexts/translations-context";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { type getTosStatus } from "@/lib/actions-tos";
 
 interface LegalAcceptanceStatusProps {
@@ -29,7 +30,8 @@ interface LegalAcceptanceStatusProps {
 }
 
 function LegalAcceptanceStatus({ tosAcceptedAt }: LegalAcceptanceStatusProps) {
-	const { t } = useTranslations();
+	const { t, locale } = useTranslations();
+	const isHydrated = useIsHydrated();
 
 	return (
 		<div className="flex items-center">
@@ -37,7 +39,10 @@ function LegalAcceptanceStatus({ tosAcceptedAt }: LegalAcceptanceStatusProps) {
 				<>
 					<CheckCircle className="h-4 w-4 text-success mr-2" />
 					<span className="text-sm text-success">
-						{t("legal.acceptedOn")} {tosAcceptedAt.toLocaleDateString()}
+						{t("legal.acceptedOn")}{" "}
+						{isHydrated
+							? tosAcceptedAt.toLocaleDateString()
+							: tosAcceptedAt.toLocaleDateString(locale, { timeZone: "UTC" })}
 					</span>
 				</>
 			) : (

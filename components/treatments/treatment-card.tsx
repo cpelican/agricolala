@@ -7,6 +7,7 @@ import { type TreatmentType } from "@/lib/data-fetcher";
 import { SubstanceCircle } from "../substances/substance-circle";
 import { useSubstances } from "@/contexts/cached-data-context";
 import { useTranslations } from "@/contexts/translations-context";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { DeleteTreatmentButton } from "./delete-treatment-button";
 
 type CardTreatment = Pick<
@@ -39,10 +40,13 @@ function useTreatmentDate(
 	>,
 ) {
 	const { t, locale } = useTranslations();
+	const isHydrated = useIsHydrated();
 	const day = new Intl.DateTimeFormat(locale, {
 		day: "numeric",
 		month: "short",
 		year: "numeric",
+		// Same day on the server and in its HTML, then the visitor's own time zone.
+		timeZone: isHydrated ? undefined : "UTC",
 	});
 
 	if (treatment.status === TreatmentStatus.DONE && treatment.appliedDate) {

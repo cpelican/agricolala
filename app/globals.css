@@ -110,6 +110,14 @@
   }
 }
 
+@utility bg-sidebar {
+  background-color: hsl(var(--sidebar-background));
+}
+
+@utility border-sidebar-border {
+  border-color: hsl(var(--sidebar-border));
+}
+
 @keyframes grape-color {
   0% {
     color: var(--color-primary-700);
@@ -137,14 +145,6 @@
     #headlessui-dialog-panel-«rc» > .absolute button svg {
       color: black !important;
     }
-  }
-
-  .bg-sidebar {
-    background-color: hsl(var(--sidebar-background));
-  }
-
-  .border-sidebar-border {
-    border-color: hsl(var(--sidebar-border));
   }
 }
 

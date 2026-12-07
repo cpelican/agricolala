@@ -1,67 +1,14 @@
-"use client";
+import { getTosStatus } from "@/lib/actions-tos";
+import type { Locale } from "@/lib/i18n/locale";
+import { tServer } from "@/lib/i18n/server";
+import { TosPrompt } from "./tos-prompt";
 
-import { useEffect, useState } from "react";
-import { TosAcceptanceDialog } from "./tos-acceptance-dialog";
-import { acceptTos, getTosStatus } from "@/lib/actions-tos";
-import { useRouter } from "next/navigation";
+/** Asks users who have not accepted the terms yet to accept them. */
+export async function TosCheck({ locale }: { locale: Locale }) {
+	const status = await getTosStatus();
+	if (!status.success || status.tosAccepted) {
+		return null;
+	}
 
-interface TosCheckProps {
-	children: React.ReactNode;
-}
-
-export function TosCheck({ children }: TosCheckProps) {
-	const [showTosDialog, setShowTosDialog] = useState(false);
-	const [isChecking, setIsChecking] = useState(true);
-	const router = useRouter();
-
-	useEffect(() => {
-		const checkTosAcceptance = async () => {
-			try {
-				const result = await getTosStatus();
-
-				if (result.success && !result.tosAccepted) {
-					setShowTosDialog(true);
-				}
-			} catch (error) {
-				console.error("Error checking ToS status:", error);
-			}
-
-			setIsChecking(false);
-		};
-
-		checkTosAcceptance();
-	}, []);
-
-	const handleAcceptTos = async () => {
-		try {
-			const result = await acceptTos();
-			if (result.success) {
-				setShowTosDialog(false);
-				// Refresh the page to update the session
-				router.refresh();
-			} else {
-				console.error("Failed to accept ToS:", result.error);
-			}
-		} catch (error) {
-			console.error("Error accepting ToS:", error);
-		}
-	};
-
-	const handleDeclineTos = () => {
-		// Sign out the user if they decline ToS
-		router.push("/api/auth/signout");
-	};
-
-	return (
-		<>
-			{children}
-			{!isChecking && (
-				<TosAcceptanceDialog
-					open={showTosDialog}
-					onAccept={handleAcceptTos}
-					onDecline={handleDeclineTos}
-				/>
-			)}
-		</>
-	);
+	return <TosPrompt legal={tServer(locale).legal} />;
 }

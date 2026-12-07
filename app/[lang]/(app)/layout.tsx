@@ -16,14 +16,14 @@ export default async function Layout({
 	children: React.ReactNode;
 	params: Promise<{ lang: string }>;
 }) {
-	const { lang } = await params;
+	const locale = getLanguageAsLocale((await params).lang);
 	const session = await requireAuth();
 
 	// New accounts are opened by hand: until then, explain why and let them introduce themselves.
 	if (!session.user.isAuthorized) {
 		return (
 			<AccessPending
-				locale={getLanguageAsLocale(lang)}
+				locale={locale}
 				userId={session.user.id}
 				email={session.user.email ?? ""}
 			/>
@@ -31,7 +31,7 @@ export default async function Layout({
 	}
 
 	return (
-		<Providers>
+		<Providers locale={locale}>
 			<LayoutWithHeader
 				app="agricolala"
 				canSwitchApps={isInCantinananaBeta(session.user.email)}

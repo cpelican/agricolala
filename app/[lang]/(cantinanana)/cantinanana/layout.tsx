@@ -17,11 +17,11 @@ export default async function CantinananaLayout({
 	children: ReactNode;
 	params: Promise<{ lang: string }>;
 }) {
-	const { lang } = await params;
-	await requireCantinananaAccess(getLanguageAsLocale(lang));
+	const locale = getLanguageAsLocale((await params).lang);
+	await requireCantinananaAccess(locale);
 
 	return (
-		<Providers>
+		<Providers locale={locale}>
 			<LayoutWithHeader app="cantinanana">{children}</LayoutWithHeader>
 		</Providers>
 	);

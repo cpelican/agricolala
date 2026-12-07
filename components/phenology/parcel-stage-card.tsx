@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { useTranslations } from "@/contexts/translations-context";
+import { useIsHydrated } from "@/hooks/use-is-hydrated";
 import { PHENOLOGICAL_STAGES } from "@/lib/phenology";
 import type { CurrentParcelStage } from "@/lib/phenology-observations";
 import { cn } from "@/lib/utils";
@@ -25,6 +26,7 @@ export function ParcelStageCard({
 	observation,
 }: ParcelStageCardProps) {
 	const { t } = useTranslations();
+	const isHydrated = useIsHydrated();
 	const [pendingStage, setPendingStage] = useState<PhenologicalStage | null>(
 		null,
 	);
@@ -44,7 +46,8 @@ export function ParcelStageCard({
 								: t("phenology.unknown")}
 						</span>
 					</p>
-					{observation ? (
+					{/* "Today" depends on the visitor's time zone. */}
+					{observation && isHydrated ? (
 						<span className="text-xs text-muted-foreground whitespace-nowrap">
 							{formatStageSetAgo(t, observation.observedAt, new Date())}
 						</span>
