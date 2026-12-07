@@ -68,10 +68,6 @@ Vitest local: `test:db:start` first (Next **3001**, `.env.test`). E2e: `npm run 
 - **Zod (or similar)** is fine for runtime validation and forms; use **`z.infer<typeof schema>`** as the TS type so you still have a single definition, not a second interface that mirrors the same fields.
 - **OK:** small **UI-only** props (e.g. `isOpen`, `onClose`) that are not meant to mirror DB rows.
 
-### Fonts
-
-- Titles: Schibsted Grotesk semibold (`font-title`, automatic on `h1`–`h3`). Everything else, including the wordmarks: Inter. Never `font-bold` on a title. Rules: [readme.md](readme.md#fonts).
-
 ### Database migrations (Prisma)
 
 - Do **not** add or edit SQL under `prisma/migrations/` by hand when implementing schema changes, unless someone explicitly asks for a custom/manual migration.
