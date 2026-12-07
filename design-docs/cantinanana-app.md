@@ -26,7 +26,7 @@ Files the second app touches or reuses.
 | App | What the user sees as a product: its own name, icon, menu and home page. agricolala (vineyard) and cantinanana (cellar). |
 | Deployment | What Vercel builds and serves. Here: one deployment for both apps. |
 | Route group | A folder in parentheses under `app/` (e.g. `(app)`) that groups pages under their own layout without adding to the URL. |
-| App switcher | The menu entry that moves between agricolala and cantinanana. |
+| App switcher | "Your apps", opened from the app's name in the header, to move between agricolala and cantinanana. |
 | Import boundary | A lint rule that stops one app's code from importing the other app's code. |
 
 ## Context
@@ -99,7 +99,8 @@ locales/*.json            ← new `cantinanana.*` keys
 
 - `cantinanana/layout.tsx` does what `(app)/layout.tsx` does: `requireAuth()`, the waiting screen (`AccessPending`) for unapproved users, then `LayoutWithHeader` with cantinanana's title and icon. The shared part (session check, waiting screen) moves into one helper both layouts call, so the two cannot drift apart.
 - `lib/app-shell.ts` gets a second menu, `cantinananaNavigation` (from fermentation.md: Vasche · Profilo · Agricolala). `BottomNavigation` and `SidebarNavigation` take the menu as a prop instead of importing `navigation` directly.
-- **App switcher:** in each app, the last menu entry opens "Your apps" (Agricolala for the vineyard, Cantinanana for the cellar), as in fermentation.md's design. It is an ordinary link: same site, same session.
+- **App switcher:** in each app, the app's name in the header ("Agricolala ▾", "Cantinanana ▾") opens "Your apps" (Agricolala for the vineyard, Cantinanana for the cellar), on phone and desktop, as in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu). Its entries are ordinary links: same site, same session.
+- Agricolala's menu does not change. In cantinanana's menu, the last entry, Agricolala, is set apart by a divider and goes straight to agricolala's home, without the switcher.
 - Profile: the profile page's content is a component already; cantinanana renders it under `/cantinanana/profile` so the user stays inside cantinanana's layout.
 
 ### Login and access
