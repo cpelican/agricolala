@@ -164,6 +164,7 @@ npm run prettify
 npm run tsc
 ```
 
+### MISC
 ## Fonts
 
 | Font | Used for | Tailwind |
