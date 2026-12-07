@@ -10,6 +10,7 @@ import {
 } from "../ui/card";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { INVALID_SESSION_ID } from "@/lib/constants";
 import { type TranslationType } from "@/lib/i18n/dictionaries";
 import { Button } from "../ui/button";
 
@@ -37,7 +38,9 @@ export const SignInContent = ({
 	useEffect(() => {
 		async function checkSession() {
 			const session = await getSession();
-			if (session) {
+			// A session without a user in the database is sent back here by the app, so
+			// following it would loop: show the sign-in buttons instead.
+			if (session && session.user.id !== INVALID_SESSION_ID) {
 				router.push(
 					callbackPath === "/" ? `/${session.user.locale}` : callbackPath,
 				);
