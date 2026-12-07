@@ -8,7 +8,7 @@ export function Header({
 }: {
 	title: string;
 	eyebrow?: string;
-	subtitle?: string;
+	subtitle?: React.ReactNode;
 	children?: React.ReactNode;
 }) {
 	return (

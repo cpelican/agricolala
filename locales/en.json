@@ -44,7 +44,6 @@
 	},
 	"parcels": {
 		"title": "Parcels",
-		"description": "Manage your vineyard parcels",
 		"addParcel": "Add Parcel",
 		"addNewParcel": "Add New Parcel",
 		"addNewParcelDescription": "Add a new parcel to your vineyard management system",
@@ -99,17 +98,17 @@
 		"upcomingTreatments": "Upcoming Treatments",
 		"pastTreatments": "Past Treatments",
 		"noPastTreatments": "No past treatments",
-		"trackSubstanceApplications": "Track your substance applications for this parcel",
 		"productDose": "L/ha",
 		"errors": {
 			"createFailed": "Failed to create parcel",
 			"minPoints": "Draw at least 3 corners before finishing",
 			"invalidShape": "The shape is invalid. Adjust the corners and try again."
-		}
+		},
+		"summaryOne": "1 parcel, {area} ha",
+		"summaryOther": "{count} parcels, {area} ha"
 	},
 	"treatments": {
 		"title": "Treatments",
-		"description": "Manage your vineyard treatments",
 		"addTreatment": "Add Treatment",
 		"addTreatmentDescription": "Add a new treatment for this parcel. Fill in the details below.",
 		"addTreatmentFormDescription": "Record a treatment: choose parcel, disease, product, and dose.",
@@ -174,7 +173,8 @@
 			"name": "{product} on {parcel}",
 			"delete": "Delete {product} on {parcel}",
 			"by": "By {author}"
-		}
+		},
+		"lastTreatment": "Last treatment: {date}"
 	},
 	"profile": {
 		"it": "Italian",
@@ -185,12 +185,8 @@
 		"language": "Language",
 		"signOut": "Sign Out",
 		"languageChanged": "Language changed successfully",
-		"accountSettings": "Account Settings",
 		"accountInformation": "Account Information",
-		"accountDetails": "Your profile details",
-		"languageDescription": "Choose your preferred language",
 		"actions": "Actions",
-		"accountManagement": "Account management options",
 		"aboutAgricolala": "About Agricolala",
 		"aboutDescription": "Agricolala helps you manage your vineyard treatments and track substance usage to ensure compliance with agricultural regulations."
 	},
@@ -272,9 +268,6 @@
 		"copper": "Copper",
 		"sulfur": "Sulfur",
 		"olio essenziale di arancio dolce": "Sweet orange essential oil",
-		"usageThisYear": "Substance Usage This Year",
-		"trackApplications": "Track your substance applications across all treatments",
-		"trackApplicationsHome": "Track your substance applications across all parcels",
 		"details": "Substance details",
 		"kgPerHa": "kg/ha of pure active substance",
 		"monthlyPureActiveSubstanceKg": "Monthly pure active substance (kg)",
@@ -288,7 +281,7 @@
 		"yearlyComparisonDescription": "Cumulated dose per hectare across all years",
 		"yearlyUsageTitle": "Cumulated substance use per hectare, Jan 1 to this month, by year",
 		"year": "Year",
-		"usageEyebrow": "Substance usage"
+		"monthByMonth": "Month by month"
 	},
 	"deleteTreatment": {
 		"title": "Delete Treatment",

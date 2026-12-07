@@ -95,5 +95,5 @@ export function formatParcelAreaDisplay(
 	if (parcel.boundary != null) {
 		return `${ha} ha (${Math.round(areaM2)} m²)`;
 	}
-	return `${parcel.width}m × ${parcel.height}m (${ha} ha)`;
+	return `${parcel.width} × ${parcel.height} m, ${ha} ha`;
 }

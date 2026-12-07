@@ -11,7 +11,7 @@ export function ProfilePageContent({ locale }: { locale: Locale }) {
 
 	return (
 		<>
-			<Header title={profile.title} subtitle={profile.accountSettings} />
+			<Header title={profile.title} />
 			<Suspense fallback={<ProfileSkeleton />}>
 				<ProfileContentAsync />
 			</Suspense>

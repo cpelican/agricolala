@@ -44,7 +44,6 @@
 	},
 	"parcels": {
 		"title": "Parcelles",
-		"description": "Gérez les parcelles de votre vignoble",
 		"addParcel": "Ajouter une parcelle",
 		"addNewParcel": "Ajouter une nouvelle parcelle",
 		"addNewParcelDescription": "Ajoutez une nouvelle parcelle à votre système de gestion du vignoble",
@@ -99,17 +98,17 @@
 		"upcomingTreatments": "Traitements à venir",
 		"pastTreatments": "Traitements passés",
 		"noPastTreatments": "Aucun traitement passé",
-		"trackSubstanceApplications": "Suivez les applications de substances sur cette parcelle",
 		"productDose": "L/ha",
 		"errors": {
 			"createFailed": "Impossible de créer la parcelle",
 			"minPoints": "Dessinez au moins 3 coins avant de terminer",
 			"invalidShape": "La forme n’est pas valide. Ajustez les coins et réessayez."
-		}
+		},
+		"summaryOne": "1 parcelle, {area} ha",
+		"summaryOther": "{count} parcelles, {area} ha"
 	},
 	"treatments": {
 		"title": "Traitements",
-		"description": "Gérez les traitements de votre vignoble",
 		"addTreatment": "Ajouter un traitement",
 		"addTreatmentDescription": "Ajoutez un nouveau traitement pour cette parcelle. Remplissez les informations ci-dessous.",
 		"addTreatmentFormDescription": "Enregistrez un traitement : choisissez la parcelle, la maladie, le produit et la dose.",
@@ -174,7 +173,8 @@
 			"name": "{product} sur {parcel}",
 			"delete": "Supprimer {product} sur {parcel}",
 			"by": "Par {author}"
-		}
+		},
+		"lastTreatment": "Dernier traitement : {date}"
 	},
 	"profile": {
 		"it": "Italien",
@@ -185,12 +185,8 @@
 		"language": "Langue",
 		"signOut": "Se déconnecter",
 		"languageChanged": "Langue modifiée",
-		"accountSettings": "Paramètres du compte",
 		"accountInformation": "Informations du compte",
-		"accountDetails": "Les informations de votre profil",
-		"languageDescription": "Choisissez votre langue préférée",
 		"actions": "Actions",
-		"accountManagement": "Options de gestion du compte",
 		"aboutAgricolala": "À propos d’Agricolala",
 		"aboutDescription": "Agricolala vous aide à gérer les traitements de votre vignoble et à suivre l’utilisation des substances pour respecter la réglementation agricole."
 	},
@@ -272,9 +268,6 @@
 		"copper": "Cuivre",
 		"sulfur": "Soufre",
 		"olio essenziale di arancio dolce": "Huile essentielle d’orange douce",
-		"usageThisYear": "Utilisation des substances cette année",
-		"trackApplications": "Suivez les applications de substances sur tous vos traitements",
-		"trackApplicationsHome": "Suivez les applications de substances sur toutes vos parcelles",
 		"details": "Détails de la substance",
 		"kgPerHa": "kg/ha de substance active pure",
 		"monthlyPureActiveSubstanceKg": "Substance active pure par mois (kg)",
@@ -288,7 +281,7 @@
 		"yearlyComparisonDescription": "Dose cumulée par hectare, toutes années confondues",
 		"yearlyUsageTitle": "Utilisation cumulée des substances par hectare, du 1er janvier à ce mois-ci, par année",
 		"year": "Année",
-		"usageEyebrow": "Utilisation des substances"
+		"monthByMonth": "Mois par mois"
 	},
 	"deleteTreatment": {
 		"title": "Supprimer le traitement",

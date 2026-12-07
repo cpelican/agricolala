@@ -133,7 +133,6 @@ export function ParcelDetail({
 
 			<SubstanceUsageSection
 				substanceData={substanceData}
-				description={t("parcels.trackSubstanceApplications")}
 				copperPacing={copperPacing}
 			/>
 		</div>
