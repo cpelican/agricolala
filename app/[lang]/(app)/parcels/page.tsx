@@ -15,6 +15,10 @@ export default async function ParcelsPage({
 	const locale = getLanguageAsLocale(lang);
 	const dict = tServer(locale);
 	const session = await requireAuth();
+	// The layout shows the waiting screen, but a request can ask for the page alone.
+	if (!session.user.isAuthorized) {
+		return null;
+	}
 
 	return (
 		<>

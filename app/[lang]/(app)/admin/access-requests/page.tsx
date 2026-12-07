@@ -24,6 +24,10 @@ export default async function AccessRequestsPage({
 	const { lang } = await params;
 	const locale = getLanguageAsLocale(lang);
 	const session = await requireAuth();
+	// The layout shows the waiting screen, but a request can ask for the page alone.
+	if (!session.user.isAuthorized) {
+		return null;
+	}
 	// Same answer as a page that doesn't exist, so non-admins can't tell it's here.
 	if (!(await isAdminEmail(session.user.email))) {
 		notFound();

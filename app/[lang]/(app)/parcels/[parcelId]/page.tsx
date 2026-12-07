@@ -31,6 +31,10 @@ export default async function ParcelPage({
 		params,
 		requireAuth(),
 	]);
+	// The layout shows the waiting screen, but a request can ask for the page alone.
+	if (!session.user.isAuthorized) {
+		return null;
+	}
 	const parcel = await getParcelDetail(parcelId, session.user.id);
 	if (!parcel) {
 		notFound();
