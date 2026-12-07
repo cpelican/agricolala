@@ -11,7 +11,7 @@ import {
 } from "@/components/welcome/welcome-features";
 import {
 	WelcomeCallToAction,
-	WelcomeOpenSource,
+	WelcomeMaker,
 } from "@/components/welcome/welcome-closing";
 import { WelcomeFaq } from "@/components/welcome/welcome-faq";
 import {
@@ -130,7 +130,7 @@ export default async function WelcomePage({
 				<WelcomeApp dict={dict} />
 				<WelcomeSeason dict={dict} />
 				<WelcomeUsage dict={dict} locale={lang} />
-				<WelcomeOpenSource dict={dict} />
+				<WelcomeMaker dict={dict} />
 				<WelcomeFaq dict={dict} />
 				<WelcomeCallToAction dict={dict} />
 			</main>

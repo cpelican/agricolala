@@ -647,37 +647,27 @@
 		},
 		"signIn": "Se connecter",
 		"hero": {
-			"eyebrow": "Application gratuite de viticulture",
-			"titleStart": "Le carnet de traitements de votre",
-			"titleHighlight": "vignoble.",
-			"lead": "Dessinez vos parcelles. Notez vos traitements. Traitez le moins possible.",
+			"title": "Le carnet de traitements de votre vignoble.",
+			"lead": "Une application gratuite de viticulture pour dessiner vos parcelles, noter chaque traitement et traiter le moins possible.",
 			"cta": "Ouvrir mon carnet",
-			"note": "Gratuit et open source, fait par une seule personne. Pour éviter les robots, j’ouvre les nouveaux comptes à la main : connectez-vous, présentez-vous en quelques mots, et je vous laisserai entrer."
+			"note": "Gratuit et open source. J’ouvre les nouveaux comptes à la main : présentez-vous en vous connectant."
 		},
 		"illustration": {
-			"parcelName": "Champ Nord",
-			"parcelMeta": "Vigne · 0,8 ha",
-			"treatmentName": "Bouillie bordelaise",
-			"treatmentTarget": "Cible : mildiou",
-			"done": "Fait",
 			"copper": "Cuivre",
 			"usedThisYear": "Utilisé cette année",
-			"activeSubstance": "substance active",
-			"exportTitle": "Export Excel",
-			"exportMeta": "Tous les traitements de l’année"
+			"activeSubstance": "substance active"
 		},
 		"season": {
 			"title": "Du premier bourgeon à la dernière grappe.",
-			"description": "C’est la vigne qui fixe le calendrier, pas l’inverse. Suivez vos parcelles à travers les huit stades de la saison et retrouvez chaque traitement là où il a été fait.",
+			"description": "C’est la vigne qui fixe le calendrier, pas l’inverse. Suivez vos parcelles à travers les neuf stades de la saison et retrouvez chaque traitement là où il a été fait.",
 			"caption": "Exemple de saison : les traitements faits à chaque stade.",
 			"noTreatment": "Aucun traitement",
 			"oneTreatment": "1 traitement",
 			"manyTreatments": "{count} traitements"
 		},
 		"app": {
-			"eyebrow": "L’appli",
-			"title": "Tout votre vignoble, dans votre poche.",
-			"description": "Pensée pour le téléphone que vous emportez entre les rangs. Ouvrez-la pour voir quelles maladies surveiller au stade de développement du jour, et quelle quantité de chaque substance vous avez utilisée cette année.",
+			"title": "Pensée pour le téléphone que vous emportez entre les rangs.",
+			"description": "Ouvrez l’appli pour voir quelles maladies surveiller au stade de développement du jour, et quelle quantité de chaque substance vous avez utilisée cette année.",
 			"imageAlt": "L’écran d’accueil d’Agricolala sur un téléphone : risque de maladie à la floraison et utilisation des substances cette année",
 			"features": [
 				{
@@ -695,8 +685,7 @@
 			]
 		},
 		"usage": {
-			"eyebrow": "Utilisation des substances",
-			"title": "Traitez seulement quand c’est utile. Utilisez moins de produits chimiques.",
+			"title": "Voyez combien de cuivre il vous reste cette année.",
 			"description": "Chaque traitement est cumulé depuis le 1er janvier, parcelle par parcelle et sur l’ensemble du vignoble, et comparé aux limites annuelles. Savoir ce que vos vignes ont déjà reçu vous permet de ne traiter que lorsque c’est vraiment nécessaire et de réduire les produits chimiques au minimum.",
 			"exampleVineyard": "Vignoble d’exemple",
 			"usedThisYear": "Utilisé cette année",
@@ -706,10 +695,10 @@
 			"limitMax": "{max} kg/ha max",
 			"meterLabel": "Cuivre utilisé cette année, par rapport à la limite annuelle"
 		},
-		"openSource": {
-			"eyebrow": "Gratuit et open source",
-			"title": "Gratuit pour chaque vigneron·ne. Open-source.",
-			"description": "Agricolala ne coûte rien, et son code est public. Nous pensons que les outils qui aident les vigneron·nes à cultiver plus proprement doivent appartenir à qui les utilise : vous pouvez vérifier comment chaque chiffre est calculé, proposer des améliorations ou l’héberger vous-même.",
+		"maker": {
+			"title": "Agricolala est faite par une seule personne.",
+			"access": "Pour éviter les robots, j’ouvre les nouveaux comptes à la main : connectez-vous, présentez-vous en quelques mots, et je vous laisserai entrer.",
+			"openSource": "Agricolala est gratuite et son code est public, car je pense que les outils qui aident les vigneron·nes à cultiver plus proprement doivent appartenir à qui les utilise. Vous pouvez vérifier comment chaque chiffre est calculé, proposer des améliorations ou l’héberger vous-même.",
 			"github": "Voir le code sur GitHub"
 		},
 		"closing": {

@@ -647,37 +647,27 @@
 		},
 		"signIn": "Accedi",
 		"hero": {
-			"eyebrow": "App gratuita per la viticoltura",
-			"titleStart": "Il quaderno di campagna del tuo",
-			"titleHighlight": "vigneto.",
-			"lead": "Disegna i campi. Registra i trattamenti. Usane il meno possibile.",
+			"title": "Il quaderno di campagna del tuo vigneto.",
+			"lead": "Un’app gratuita per la viticoltura: disegna i campi, registra ogni trattamento e usane il meno possibile.",
 			"cta": "Apri il tuo quaderno",
-			"note": "Gratuito e open source, fatto da una sola persona. Per tenere lontani i bot apro i nuovi account a mano: accedi, presentati in poche parole e ti farò entrare."
+			"note": "Gratuito e open source. Apro i nuovi account a mano: presentati quando accedi."
 		},
 		"illustration": {
-			"parcelName": "Campo Nord",
-			"parcelMeta": "Vigneto · 0,8 ha",
-			"treatmentName": "Pasta cafaro",
-			"treatmentTarget": "Bersaglio: Peronospora",
-			"done": "Fatto",
 			"copper": "Rame",
 			"usedThisYear": "Usato quest’anno",
-			"activeSubstance": "sostanza attiva",
-			"exportTitle": "Export Excel",
-			"exportMeta": "Tutti i trattamenti dell’anno"
+			"activeSubstance": "sostanza attiva"
 		},
 		"season": {
 			"title": "Dalla prima gemma all’ultimo grappolo.",
-			"description": "È la vite a dettare il calendario, non il contrario. Segui i tuoi campi nelle otto fasi della stagione e ritrova ogni trattamento là dove è stato fatto.",
+			"description": "È la vite a dettare il calendario, non il contrario. Segui i tuoi campi nelle nove fasi della stagione e ritrova ogni trattamento là dove è stato fatto.",
 			"caption": "Stagione di esempio: i trattamenti fatti in ogni fase.",
 			"noTreatment": "Nessun trattamento",
 			"oneTreatment": "1 trattamento",
 			"manyTreatments": "{count} trattamenti"
 		},
 		"app": {
-			"eyebrow": "L’app",
-			"title": "Tutto il vigneto, in tasca.",
-			"description": "Pensata per il telefono che porti tra i filari. Aprila per vedere quali malattie tenere d’occhio nella fase di oggi e quanto hai usato di ogni sostanza quest’anno.",
+			"title": "Pensata per il telefono che porti tra i filari.",
+			"description": "Apri l’app per vedere quali malattie tenere d’occhio nella fase di oggi e quanto hai usato di ogni sostanza quest’anno.",
 			"imageAlt": "La schermata iniziale di Agricolala su un telefono: rischio malattie in fioritura e uso delle sostanze quest’anno",
 			"features": [
 				{
@@ -695,8 +685,7 @@
 			]
 		},
 		"usage": {
-			"eyebrow": "Uso delle sostanze",
-			"title": "Tratta solo quando serve. Usa meno chimica.",
+			"title": "Guarda quanto rame ti resta quest’anno.",
 			"description": "Ogni trattamento viene sommato dal 1° gennaio, campo per campo e su tutto il vigneto, e confrontato con i limiti annuali. Sapere cosa hanno già ricevuto le tue viti ti permette di trattare solo quando serve davvero e di ridurre la chimica al minimo.",
 			"exampleVineyard": "Vigneto di esempio",
 			"usedThisYear": "Usato quest’anno",
@@ -706,10 +695,10 @@
 			"limitMax": "max {max} kg/ha",
 			"meterLabel": "Rame usato quest’anno, rispetto al limite annuale"
 		},
-		"openSource": {
-			"eyebrow": "Gratuito e open source",
-			"title": "Gratis per chi coltiva la vite. Aperto alla lettura di chiunque.",
-			"description": "Agricolala non costa nulla e il suo codice è pubblico. Crediamo che gli strumenti che aiutano a coltivare in modo più pulito debbano appartenere a chi li usa: puoi verificare come viene calcolato ogni numero, proporre miglioramenti o installarlo in autonomia.",
+		"maker": {
+			"title": "Agricolala è fatta da una sola persona.",
+			"access": "Per tenere lontani i bot apro i nuovi account a mano: accedi, presentati in poche parole e ti farò entrare.",
+			"openSource": "Agricolala è gratuita e il suo codice è pubblico, perché credo che gli strumenti che aiutano a coltivare in modo più pulito debbano appartenere a chi li usa. Puoi verificare come viene calcolato ogni numero, proporre miglioramenti o installarla in autonomia.",
 			"github": "Guarda il codice su GitHub"
 		},
 		"closing": {

@@ -647,37 +647,27 @@
 		},
 		"signIn": "Sign in",
 		"hero": {
-			"eyebrow": "Free vineyard management app",
-			"titleStart": "Your vineyard’s treatment",
-			"titleHighlight": "notebook.",
-			"lead": "Map parcels. Log treatments. Use as few as you can.",
+			"title": "Your vineyard’s treatment notebook.",
+			"lead": "A free vineyard management app to map your parcels, log every treatment and use as few as you can.",
 			"cta": "Start your notebook",
-			"note": "Free and open source, made by one person. To keep bots out, I open new accounts by hand: sign in, introduce yourself in a few words, and I’ll let you in."
+			"note": "Free and open source. I open new accounts by hand, so introduce yourself when you sign in."
 		},
 		"illustration": {
-			"parcelName": "North Field",
-			"parcelMeta": "Vineyard · 0.8 ha",
-			"treatmentName": "Pasta cafaro",
-			"treatmentTarget": "Target: Peronospora",
-			"done": "Done",
 			"copper": "Copper",
 			"usedThisYear": "Used this year",
-			"activeSubstance": "active substance",
-			"exportTitle": "Excel export",
-			"exportMeta": "Every treatment of the year"
+			"activeSubstance": "active substance"
 		},
 		"season": {
 			"title": "From the first bud to the last bunch.",
-			"description": "The vine sets the calendar, not the other way round. Follow your parcels through the eight stages of the season and see every treatment where it happened.",
+			"description": "The vine sets the calendar, not the other way round. Follow your parcels through the nine stages of the season and see every treatment where it happened.",
 			"caption": "Example season: the treatments made at each stage.",
 			"noTreatment": "No treatment",
 			"oneTreatment": "1 treatment",
 			"manyTreatments": "{count} treatments"
 		},
 		"app": {
-			"eyebrow": "The app",
-			"title": "Your whole vineyard, in your pocket.",
-			"description": "Made for the phone you carry between the rows. Open it to see which diseases to watch at today’s growth stage, and how much of each substance you have used this year.",
+			"title": "Made for the phone you carry between the rows.",
+			"description": "Open it to see which diseases to watch at today’s growth stage, and how much of each substance you have used this year.",
 			"imageAlt": "The Agricolala home screen on a phone: disease risk at flowering and substance usage this year",
 			"features": [
 				{
@@ -695,8 +685,7 @@
 			]
 		},
 		"usage": {
-			"eyebrow": "Substance usage",
-			"title": "Treat only when it counts. Use fewer chemicals.",
+			"title": "See how much copper you have left this year.",
 			"description": "Every treatment is added up from 1 January, parcel by parcel and across the whole vineyard, and checked against the yearly limits. Knowing what your vines have already received lets you treat only when it is really needed and keep chemicals to a minimum.",
 			"exampleVineyard": "Example vineyard",
 			"usedThisYear": "Used this year",
@@ -706,10 +695,10 @@
 			"limitMax": "{max} kg/ha max",
 			"meterLabel": "Copper used this year, against the yearly limit"
 		},
-		"openSource": {
-			"eyebrow": "Free and open source",
-			"title": "Free for every grower. Open for everyone to read.",
-			"description": "Agricolala costs nothing, and its code is public. We believe the tools that help growers farm cleaner should belong to the people who use them: you can check how every number is calculated, suggest improvements, or run it yourself.",
+		"maker": {
+			"title": "Agricolala is made by one person.",
+			"access": "To keep bots out, I open new accounts by hand: sign in, introduce yourself in a few words, and I’ll let you in.",
+			"openSource": "Agricolala is free and its code is public, because I believe the tools that help growers farm cleaner should belong to the people who use them. You can check how every number is calculated, suggest improvements, or run it yourself.",
 			"github": "See the code on GitHub"
 		},
 		"closing": {

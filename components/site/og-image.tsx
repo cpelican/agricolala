@@ -49,7 +49,7 @@ export function renderOgImage(locale: Locale) {
 						maxWidth: 900,
 					}}
 				>
-					{`${hero.titleStart} ${hero.titleHighlight}`}
+					{hero.title}
 				</div>
 				<div style={{ display: "flex", fontSize: 32, color: "#4d4d4d" }}>
 					{hero.lead}
