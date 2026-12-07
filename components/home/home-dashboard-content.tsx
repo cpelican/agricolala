@@ -20,17 +20,13 @@ import {
 import { COPPER_SUBSTANCE_NAME } from "@/lib/coverage-helpers";
 import { DiseaseRiskSection } from "@/components/phenology/disease-risk-section";
 import { getCoverageWidgetData } from "@/lib/get-coverage-widget-data";
-import { type Locale } from "@/lib/i18n/locale";
-import { tServer } from "@/lib/i18n/server";
 import { SUBSTANCE_FALLBACK_COLOR } from "@/lib/substance-colors";
 
 interface HomeDashboardContentProps {
-	locale: Locale;
 	userId: string;
 }
 
 export async function HomeDashboardContent({
-	locale,
 	userId,
 }: HomeDashboardContentProps) {
 	const currentYear = new Date().getFullYear();
@@ -87,7 +83,6 @@ export async function HomeDashboardContent({
 			color: substanceMeta?.color ?? SUBSTANCE_FALLBACK_COLOR,
 		};
 	});
-	const dict = tServer(locale);
 
 	const years = Object.keys(allYearsData).map(Number).sort();
 	const hasMultipleYears = years.length > 1;
@@ -104,7 +99,6 @@ export async function HomeDashboardContent({
 			)}
 			<SubstanceUsageSection
 				substanceData={enrichedSubstanceData}
-				description={dict.substances.trackApplicationsHome}
 				allYearsData={hasMultipleYears ? allYearsData : undefined}
 				coverageResultPromise={coverageResultPromise}
 				stageRiskBySubstance={stageRiskBySubstance}

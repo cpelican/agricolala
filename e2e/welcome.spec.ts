@@ -16,14 +16,14 @@ test("shows the public welcome page to signed-out visitors", async ({
 	await expect(
 		guestPage.getByRole("heading", {
 			level: 1,
-			name: /Free vineyard management app\s*Your vineyard’s treatment notebook\./,
+			name: "Your vineyard’s treatment notebook.",
 		}),
 	).toBeVisible();
 	await expect(guestPage.getByText("Buds opening")).toBeVisible();
 	// The real app comes right after the hero, before the season in detail.
 	await expect(
 		guestPage.getByRole("main").getByRole("heading", { level: 2 }).first(),
-	).toHaveText("Your whole vineyard, in your pocket.");
+	).toHaveText("Made for the phone you carry between the rows.");
 	await expect(
 		guestPage.getByRole("meter", {
 			name: "Copper used this year, against the yearly limit",

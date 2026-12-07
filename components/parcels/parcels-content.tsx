@@ -3,6 +3,7 @@
 import { ChevronRight, MapPin, Plus, X } from "lucide-react";
 import { LocaleLink } from "../locale/locale-link";
 import { useState } from "react";
+import { CultureType } from "@prisma/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import {
@@ -171,9 +172,11 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 								<div className="flex justify-between items-center">
 									<LocaleLink href={`/parcels/${parcel.id}`} className="flex-1">
 										<div>
-											<h3 className="font-medium">{parcel.name}</h3>
-											<p className="text-sm text-muted-foreground capitalize">
-												{parcel.type.toLowerCase()}
+											<h3 className="font-semibold">{parcel.name}</h3>
+											<p className="text-sm text-muted-foreground">
+												{parcel.type === CultureType.PEACHES
+													? t("parcels.peaches")
+													: t("parcels.wineyard")}
 											</p>
 											<p className="text-sm text-muted-foreground">
 												{formatParcelAreaDisplay(parcel)}

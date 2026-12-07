@@ -81,7 +81,7 @@ export function LegalPage({
 					{dict.legal.backToHome}
 				</Link>
 				<header className="mt-4 mb-8 flex flex-col gap-2">
-					<h1 className="m-0 text-[28px] leading-[1.1] font-bold tracking-[-0.02em] text-primary-700 min-[900px]:text-4xl">
+					<h1 className="m-0 text-[28px] leading-[1.1] font-semibold tracking-[-0.02em] text-primary-700 min-[900px]:text-4xl">
 						{title}
 					</h1>
 					<p className="m-0 text-base text-neutral-700">{subtitle}</p>

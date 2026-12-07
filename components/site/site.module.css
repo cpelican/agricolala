@@ -6,7 +6,7 @@
 .hero {
 	position: relative;
 	isolation: isolate;
-	/* Clip the floating cards sideways without clipping the backdrop that reaches up behind the header. */
+	/* Clip the illustration sideways without clipping the backdrop that reaches up behind the header. */
 	overflow-x: clip;
 	--header-height: 64px;
 }
@@ -67,7 +67,7 @@
 	}
 }
 
-/* Hero layout: a stacked column on phones, a fixed-height stage with floating cards on wide screens. */
+/* Hero layout: a stacked column on phones, a fixed-height stage on wide screens. */
 .stage {
 	position: relative;
 	max-width: 1200px;
@@ -90,7 +90,7 @@
 	order: 2;
 	position: relative;
 	width: min(100%, 440px);
-	height: 430px;
+	height: 336px;
 	margin: 4px auto 0;
 	pointer-events: none;
 }
@@ -105,7 +105,7 @@
 .leafBox {
 	position: absolute;
 	left: calc(50% - 135px);
-	top: 64px;
+	top: 24px;
 	width: 270px;
 	aspect-ratio: 1200 / 1294;
 	z-index: 1;
@@ -153,41 +153,21 @@
 	transform: rotate(6deg);
 }
 
+/* The copper card, pinned over the leaf. */
 .card {
 	position: absolute;
 	z-index: 3;
-	width: 184px;
+	right: 16px;
+	top: 236px;
+	width: 200px;
 	box-sizing: border-box;
-}
-
-.cardParcel {
-	left: 12px;
-	top: 12px;
-	animation: bob 7s ease-in-out infinite;
-}
-
-.cardTreatment {
-	right: 12px;
-	top: 168px;
-	animation: bob 8s ease-in-out -2s infinite;
-}
-
-.cardCopper {
-	left: 12px;
-	top: 294px;
-	animation: bob 6.5s ease-in-out -4s infinite;
-}
-
-.cardExport {
-	right: 12px;
-	top: 366px;
-	animation: bob 7s ease-in-out infinite;
 }
 
 @media (min-width: 900px) {
 	.stage {
 		display: block;
-		height: 780px;
+		/* Follows the leaf, which shrinks with the window, so no gap opens under it. */
+		height: clamp(620px, 108vw - 420px, 780px);
 		padding: 0 24px;
 	}
 
@@ -236,31 +216,9 @@
 		display: block;
 	}
 
-	.cardParcel {
-		left: auto;
-		right: 2%;
-		top: 64px;
-		width: 244px;
-	}
-
-	.cardTreatment {
-		right: auto;
-		left: 31%;
-		top: 452px;
-		width: 264px;
-	}
-
-	.cardCopper {
-		left: auto;
+	.card {
 		right: 0;
 		top: 316px;
-		width: 272px;
-	}
-
-	.cardExport {
-		right: auto;
-		left: 58%;
-		top: 636px;
 		width: 272px;
 	}
 }
@@ -324,7 +282,7 @@
 	}
 }
 
-/* Gradient-filled words, as in the app's title. */
+/* Gradient-filled wordmark, as in the app's title. */
 .wordmark {
 	background: linear-gradient(
 		45deg,
@@ -338,24 +296,9 @@
 	-webkit-text-fill-color: transparent;
 }
 
-.inkword {
-	background: linear-gradient(
-		100deg,
-		#004b14 0%,
-		hsl(136 100% 21%) 40%,
-		hsl(98 100% 30%) 100%
-	);
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-	-webkit-text-fill-color: transparent;
-	padding-right: 2px;
-}
-
-/* Keep the gradient words readable when the system forces its own colours. */
+/* Keep the gradient wordmark readable when the system forces its own colours. */
 @media (forced-colors: active) {
-	.wordmark,
-	.inkword {
+	.wordmark {
 		background: none;
 		color: CanvasText;
 		-webkit-text-fill-color: CanvasText;
@@ -379,19 +322,8 @@
 	}
 }
 
-@keyframes bob {
-	0%,
-	100% {
-		translate: 0 0;
-	}
-	50% {
-		translate: 0 -6px;
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
-	.leaf,
-	.card {
+	.leaf {
 		animation: none;
 	}
 }

@@ -7,12 +7,7 @@ import {
 	EXAMPLE_COPPER_PERCENT,
 	formatNumber,
 } from "./example-data";
-import {
-	EYEBROW,
-	SECTION,
-	SECTION_TEXT,
-	SECTION_TITLE,
-} from "./section-styles";
+import { SECTION, SECTION_TEXT, SECTION_TITLE } from "./section-styles";
 import styles from "@/components/site/site.module.css";
 
 export function WelcomeApp({ dict }: { dict: TranslationType }) {
@@ -22,7 +17,6 @@ export function WelcomeApp({ dict }: { dict: TranslationType }) {
 		<section aria-labelledby="app-title" className={SECTION}>
 			<div className="grid items-center gap-4 min-[900px]:grid-cols-[repeat(auto-fit,minmax(260px,1fr))] min-[900px]:gap-12">
 				<div className="flex max-w-[380px] flex-col gap-4">
-					<p className={`m-0 ${EYEBROW}`}>{t.eyebrow}</p>
 					<h2 id="app-title" className={SECTION_TITLE}>
 						{t.title}
 					</h2>
@@ -35,7 +29,7 @@ export function WelcomeApp({ dict }: { dict: TranslationType }) {
 					/>
 					<div className="relative w-[250px] rounded-[40px] bg-[#141414] p-2.5 shadow-lg min-[900px]:w-[300px] min-[900px]:rounded-[48px] min-[900px]:p-3">
 						<Image
-							src="/welcome/app-dashboard-2026-10.webp"
+							src="/welcome/app-dashboard-2026-12.webp"
 							alt={t.imageAlt}
 							width={750}
 							height={1624}
@@ -78,7 +72,6 @@ export function WelcomeUsage({
 		<section aria-labelledby="usage-title" className={SECTION}>
 			<div className="grid items-center gap-4 min-[900px]:grid-cols-2 min-[900px]:gap-12">
 				<div className="flex max-w-[480px] flex-col gap-4">
-					<p className={`m-0 ${EYEBROW}`}>{t.eyebrow}</p>
 					<h2 id="usage-title" className={SECTION_TITLE}>
 						{t.title}
 					</h2>

@@ -105,7 +105,6 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 			<Card>
 				<CardHeader>
 					<CardTitle>{t("profile.accountInformation")}</CardTitle>
-					<CardDescription>{t("profile.accountDetails")}</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="flex items-center space-x-4">
@@ -116,7 +115,7 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 							</AvatarFallback>
 						</Avatar>
 						<div>
-							<h3 className="text-lg font-medium">{user?.name}</h3>
+							<h3 className="text-lg font-semibold">{user?.name}</h3>
 							<div className="flex items-center text-sm text-muted-foreground">
 								<Mail className="h-4 w-4 mr-1" />
 								{user?.email}
@@ -129,7 +128,6 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 			<Card>
 				<CardHeader>
 					<CardTitle>{t("profile.language")}</CardTitle>
-					<CardDescription>{t("profile.languageDescription")}</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<div className="flex items-center space-x-3">
@@ -142,7 +140,6 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 			<Card>
 				<CardHeader>
 					<CardTitle>{t("profile.actions")}</CardTitle>
-					<CardDescription>{t("profile.accountManagement")}</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<SignOutButton label={t("auth.signOut")} />
@@ -164,7 +161,6 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 			<Card>
 				<CardHeader>
 					<CardTitle>{t("legal.title")}</CardTitle>
-					<CardDescription>{t("legal.description")}</CardDescription>
 					<LegalAcceptanceStatus tosAcceptedAt={tosStatus?.tosAcceptedAt} />
 				</CardHeader>
 				<CardContent className="space-y-3">

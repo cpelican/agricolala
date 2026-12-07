@@ -6,7 +6,6 @@ import {
 	Map,
 	User,
 } from "lucide-react";
-import { Inter } from "next/font/google";
 
 /** The products that share this deployment: the vineyard and the cellar. */
 export const appIds = ["agricolala", "cantinanana"] as const;
@@ -44,10 +43,3 @@ export const apps: Record<
 		],
 	},
 };
-
-export const inter = Inter({
-	subsets: ["latin"],
-	display: "swap",
-	preload: true,
-	adjustFontFallback: true,
-});

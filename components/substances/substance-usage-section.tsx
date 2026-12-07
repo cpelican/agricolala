@@ -16,14 +16,12 @@ import { CoverageHiddenNote } from "./coverage-headline";
 import { useTranslations } from "@/contexts/translations-context";
 import { type getAllYearsSubstanceAggregations } from "@/lib/data-fetcher";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { EYEBROW, SUBSECTION_TITLE } from "@/components/ui/typography";
+import { SUBSECTION_TITLE } from "@/components/ui/typography";
 import { type SubstanceStageRisk } from "@/lib/disease-stage-sensitivity";
 import { type CopperPacingInput } from "@/lib/copper-budget-pacing";
 
 interface SubstanceUsageSectionProps {
 	substanceData: SubstanceData[];
-	title?: string;
-	description?: string;
 	allYearsData?: Awaited<ReturnType<typeof getAllYearsSubstanceAggregations>>;
 	coverageResultPromise?: Promise<CoverageResult>;
 	// Keyed by substance name; a substance without an entry has no critical chip.
@@ -65,8 +63,6 @@ function CoverageNotice({
 
 export function SubstanceUsageSection({
 	substanceData,
-	title,
-	description,
 	allYearsData,
 	coverageResultPromise,
 	stageRiskBySubstance,
@@ -77,14 +73,10 @@ export function SubstanceUsageSection({
 	const titleId = useId();
 	const hasSubstanceData = substanceData.length > 0;
 
-	const defaultTitle = t("substances.usageThisYear");
-	const defaultDescription = t("substances.trackApplications");
-
 	return (
 		<TooltipProvider>
 			<section aria-labelledby={titleId} className="space-y-4">
 				<div className="flex flex-col gap-2">
-					<p className={`m-0 ${EYEBROW}`}>{t("substances.usageEyebrow")}</p>
 					<h2 id={titleId} className={SUBSECTION_TITLE}>
 						{t("coverage.cumulatedDose")}
 					</h2>
@@ -117,10 +109,7 @@ export function SubstanceUsageSection({
 
 				<Card className="bg-card">
 					<CardHeader>
-						<CardTitle>{title || defaultTitle}</CardTitle>
-						<CardDescription>
-							{description || defaultDescription}
-						</CardDescription>
+						<CardTitle>{t("substances.monthByMonth")}</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<SubstanceChart data={substanceData} />

@@ -163,7 +163,6 @@ npm run lint:fix
 npm run prettify
 npm run tsc
 ```
-
 ### MISC
 
 Url for logout: http://localhost:3000/api/auth/signout

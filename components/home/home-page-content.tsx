@@ -4,20 +4,17 @@ import { Header } from "@/components/layout/header";
 import { HomeContentUI } from "@/components/home/home-content-ui";
 import { HomeDashboardBodySkeleton } from "@/components/home/home-skeleton";
 import { getParcels } from "@/lib/data-fetcher";
-import { type Locale } from "@/lib/i18n/locale";
 
 interface HomePageContentProps {
 	userId: string;
 	welcomeTitle: string;
 	eyebrow: string;
-	locale: Locale;
 }
 
 export async function HomePageContent({
 	userId,
 	welcomeTitle,
 	eyebrow,
-	locale,
 }: HomePageContentProps) {
 	const parcels = await getParcels(userId);
 	const hasParcels = parcels.length > 0;
@@ -27,7 +24,7 @@ export async function HomePageContent({
 			<Header eyebrow={eyebrow} title={welcomeTitle} />
 			{hasParcels ? (
 				<Suspense fallback={<HomeDashboardBodySkeleton />}>
-					<HomeDashboardContent locale={locale} userId={userId} />
+					<HomeDashboardContent userId={userId} />
 				</Suspense>
 			) : (
 				<HomeContentUI />

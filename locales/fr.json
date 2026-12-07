@@ -44,7 +44,6 @@
 	},
 	"parcels": {
 		"title": "Parcelles",
-		"description": "Gérez les parcelles de votre vignoble",
 		"addParcel": "Ajouter une parcelle",
 		"addNewParcel": "Ajouter une nouvelle parcelle",
 		"addNewParcelDescription": "Ajoutez une nouvelle parcelle à votre système de gestion du vignoble",
@@ -99,17 +98,17 @@
 		"upcomingTreatments": "Traitements à venir",
 		"pastTreatments": "Traitements passés",
 		"noPastTreatments": "Aucun traitement passé",
-		"trackSubstanceApplications": "Suivez les applications de substances sur cette parcelle",
 		"productDose": "L/ha",
 		"errors": {
 			"createFailed": "Impossible de créer la parcelle",
 			"minPoints": "Dessinez au moins 3 coins avant de terminer",
 			"invalidShape": "La forme n’est pas valide. Ajustez les coins et réessayez."
-		}
+		},
+		"summaryOne": "1 parcelle, {area} ha",
+		"summaryOther": "{count} parcelles, {area} ha"
 	},
 	"treatments": {
 		"title": "Traitements",
-		"description": "Gérez les traitements de votre vignoble",
 		"addTreatment": "Ajouter un traitement",
 		"addTreatmentDescription": "Ajoutez un nouveau traitement pour cette parcelle. Remplissez les informations ci-dessous.",
 		"addTreatmentFormDescription": "Enregistrez un traitement : choisissez la parcelle, la maladie, le produit et la dose.",
@@ -174,7 +173,8 @@
 			"name": "{product} sur {parcel}",
 			"delete": "Supprimer {product} sur {parcel}",
 			"by": "Par {author}"
-		}
+		},
+		"lastTreatment": "Dernier traitement : {date}"
 	},
 	"profile": {
 		"it": "Italien",
@@ -185,12 +185,8 @@
 		"language": "Langue",
 		"signOut": "Se déconnecter",
 		"languageChanged": "Langue modifiée",
-		"accountSettings": "Paramètres du compte",
 		"accountInformation": "Informations du compte",
-		"accountDetails": "Les informations de votre profil",
-		"languageDescription": "Choisissez votre langue préférée",
 		"actions": "Actions",
-		"accountManagement": "Options de gestion du compte",
 		"aboutAgricolala": "À propos d’Agricolala",
 		"aboutDescription": "Agricolala vous aide à gérer les traitements de votre vignoble et à suivre l’utilisation des substances pour respecter la réglementation agricole."
 	},
@@ -272,9 +268,6 @@
 		"copper": "Cuivre",
 		"sulfur": "Soufre",
 		"olio essenziale di arancio dolce": "Huile essentielle d’orange douce",
-		"usageThisYear": "Utilisation des substances cette année",
-		"trackApplications": "Suivez les applications de substances sur tous vos traitements",
-		"trackApplicationsHome": "Suivez les applications de substances sur toutes vos parcelles",
 		"details": "Détails de la substance",
 		"kgPerHa": "kg/ha de substance active pure",
 		"monthlyPureActiveSubstanceKg": "Substance active pure par mois (kg)",
@@ -288,7 +281,7 @@
 		"yearlyComparisonDescription": "Dose cumulée par hectare, toutes années confondues",
 		"yearlyUsageTitle": "Utilisation cumulée des substances par hectare, du 1er janvier à ce mois-ci, par année",
 		"year": "Année",
-		"usageEyebrow": "Utilisation des substances"
+		"monthByMonth": "Mois par mois"
 	},
 	"deleteTreatment": {
 		"title": "Supprimer le traitement",
@@ -647,37 +640,27 @@
 		},
 		"signIn": "Se connecter",
 		"hero": {
-			"eyebrow": "Application gratuite de viticulture",
-			"titleStart": "Le carnet de traitements de votre",
-			"titleHighlight": "vignoble.",
-			"lead": "Dessinez vos parcelles. Notez vos traitements. Traitez le moins possible.",
+			"title": "Le carnet de traitements de votre vignoble.",
+			"lead": "Une application gratuite de viticulture pour dessiner vos parcelles, noter chaque traitement et traiter le moins possible.",
 			"cta": "Ouvrir mon carnet",
-			"note": "Gratuit et open source, fait par une seule personne. Pour éviter les robots, j’ouvre les nouveaux comptes à la main : connectez-vous, présentez-vous en quelques mots, et je vous laisserai entrer."
+			"note": "Gratuit et open source. J’ouvre les nouveaux comptes à la main : présentez-vous en vous connectant."
 		},
 		"illustration": {
-			"parcelName": "Champ Nord",
-			"parcelMeta": "Vigne · 0,8 ha",
-			"treatmentName": "Bouillie bordelaise",
-			"treatmentTarget": "Cible : mildiou",
-			"done": "Fait",
 			"copper": "Cuivre",
 			"usedThisYear": "Utilisé cette année",
-			"activeSubstance": "substance active",
-			"exportTitle": "Export Excel",
-			"exportMeta": "Tous les traitements de l’année"
+			"activeSubstance": "substance active"
 		},
 		"season": {
 			"title": "Du premier bourgeon à la dernière grappe.",
-			"description": "C’est la vigne qui fixe le calendrier, pas l’inverse. Suivez vos parcelles à travers les huit stades de la saison et retrouvez chaque traitement là où il a été fait.",
+			"description": "C’est la vigne qui fixe le calendrier, pas l’inverse. Suivez vos parcelles à travers les neuf stades de la saison et retrouvez chaque traitement là où il a été fait.",
 			"caption": "Exemple de saison : les traitements faits à chaque stade.",
 			"noTreatment": "Aucun traitement",
 			"oneTreatment": "1 traitement",
 			"manyTreatments": "{count} traitements"
 		},
 		"app": {
-			"eyebrow": "L’appli",
-			"title": "Tout votre vignoble, dans votre poche.",
-			"description": "Pensée pour le téléphone que vous emportez entre les rangs. Ouvrez-la pour voir quelles maladies surveiller au stade de développement du jour, et quelle quantité de chaque substance vous avez utilisée cette année.",
+			"title": "Pensée pour le téléphone que vous emportez entre les rangs.",
+			"description": "Ouvrez l’appli pour voir quelles maladies surveiller au stade de développement du jour, et quelle quantité de chaque substance vous avez utilisée cette année.",
 			"imageAlt": "L’écran d’accueil d’Agricolala sur un téléphone : risque de maladie à la floraison et utilisation des substances cette année",
 			"features": [
 				{
@@ -695,8 +678,7 @@
 			]
 		},
 		"usage": {
-			"eyebrow": "Utilisation des substances",
-			"title": "Traitez seulement quand c’est utile. Utilisez moins de produits chimiques.",
+			"title": "Voyez combien de cuivre il vous reste cette année.",
 			"description": "Chaque traitement est cumulé depuis le 1er janvier, parcelle par parcelle et sur l’ensemble du vignoble, et comparé aux limites annuelles. Savoir ce que vos vignes ont déjà reçu vous permet de ne traiter que lorsque c’est vraiment nécessaire et de réduire les produits chimiques au minimum.",
 			"exampleVineyard": "Vignoble d’exemple",
 			"usedThisYear": "Utilisé cette année",
@@ -706,10 +688,10 @@
 			"limitMax": "{max} kg/ha max",
 			"meterLabel": "Cuivre utilisé cette année, par rapport à la limite annuelle"
 		},
-		"openSource": {
-			"eyebrow": "Gratuit et open source",
-			"title": "Gratuit pour chaque vigneron·ne. Open-source.",
-			"description": "Agricolala ne coûte rien, et son code est public. Nous pensons que les outils qui aident les vigneron·nes à cultiver plus proprement doivent appartenir à qui les utilise : vous pouvez vérifier comment chaque chiffre est calculé, proposer des améliorations ou l’héberger vous-même.",
+		"maker": {
+			"title": "Agricolala est faite par une seule personne.",
+			"access": "Pour éviter les robots, j’ouvre les nouveaux comptes à la main : connectez-vous, présentez-vous en quelques mots, et je vous laisserai entrer.",
+			"openSource": "Agricolala est gratuite et son code est public, car je pense que les outils qui aident les vigneron·nes à cultiver plus proprement doivent appartenir à qui les utilise. Vous pouvez vérifier comment chaque chiffre est calculé, proposer des améliorations ou l’héberger vous-même.",
 			"github": "Voir le code sur GitHub"
 		},
 		"closing": {

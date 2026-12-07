@@ -29,7 +29,6 @@ export default async function Home({
 				}
 			>
 				<HomePageContent
-					locale={locale}
 					userId={userId}
 					welcomeTitle={welcomeTitle}
 					eyebrow={dict.home.eyebrow}

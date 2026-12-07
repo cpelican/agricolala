@@ -11,10 +11,7 @@ export async function openParcelDetailFromList(page: Page, parcelName: string) {
 
 export async function expectParcelDetailPage(page: Page) {
 	await expect(
-		page
-			.getByRole("main")
-			.getByText("Track your substance applications for this parcel")
-			.first(),
+		page.getByRole("main").getByText("Month by month"),
 	).toBeVisible();
 	await expect(
 		page.getByRole("main").getByRole("heading", { name: "Past Treatments" }),

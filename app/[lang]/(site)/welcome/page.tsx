@@ -11,7 +11,7 @@ import {
 } from "@/components/welcome/welcome-features";
 import {
 	WelcomeCallToAction,
-	WelcomeOpenSource,
+	WelcomeMaker,
 } from "@/components/welcome/welcome-closing";
 import { WelcomeFaq } from "@/components/welcome/welcome-faq";
 import {
@@ -27,7 +27,7 @@ import { tServer } from "@/lib/i18n/server";
 // Public marketing page: one static page per language (params from app/[lang]/layout.tsx).
 export const dynamicParams = false;
 
-const WELCOME_SCREENSHOT = "/welcome/app-dashboard-2026-10.webp";
+const WELCOME_SCREENSHOT = "/welcome/app-dashboard-2026-12.webp";
 
 const OG_LOCALES = { en: "en_GB", it: "it_IT", fr: "fr_FR" } as const;
 
@@ -130,7 +130,7 @@ export default async function WelcomePage({
 				<WelcomeApp dict={dict} />
 				<WelcomeSeason dict={dict} />
 				<WelcomeUsage dict={dict} locale={lang} />
-				<WelcomeOpenSource dict={dict} />
+				<WelcomeMaker dict={dict} />
 				<WelcomeFaq dict={dict} />
 				<WelcomeCallToAction dict={dict} />
 			</main>
