@@ -20,6 +20,28 @@
 		"treatments": "Traitements",
 		"profile": "Profil"
 	},
+	"apps": {
+		"title": "Vos applications",
+		"change": "Changer d’application",
+		"agricolala": {
+			"name": "Agricolala",
+			"description": "La vigne : parcelles, traitements, risque de maladies"
+		},
+		"cantinanana": {
+			"name": "Cantinanana",
+			"description": "Le chai : les fermentations, cuve par cuve"
+		}
+	},
+	"cantinanana": {
+		"navigation": {
+			"vats": "Cuves"
+		},
+		"vats": {
+			"title": "Cuves",
+			"emptyTitle": "Pas encore de cuve",
+			"emptyDescription": "Bientôt, vous pourrez créer ici une cuve pour chaque moût qui fermente, et suivre son sucre et sa température jour après jour."
+		}
+	},
 	"parcels": {
 		"title": "Parcelles",
 		"description": "Gérez les parcelles de votre vignoble",

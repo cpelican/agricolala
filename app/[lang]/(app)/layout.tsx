@@ -1,12 +1,12 @@
 import type React from "react";
 import { Suspense } from "react";
-import Image from "next/image";
 import { Providers } from "@/app/providers";
 import { AccessPending } from "@/components/auth/access-pending";
 import { LayoutWithHeader } from "@/components/layout/layout-with-header";
 import { CachedDataWrapper } from "@/components/layout/cached-data-wrapper";
 import { LayoutMainSkeleton } from "@/components/layout/layout-main-skeleton";
 import { requireAuth } from "@/lib/auth-utils";
+import { isInCantinananaBeta } from "@/lib/cantinanana-beta";
 import { getLanguageAsLocale } from "@/lib/i18n/locale";
 
 export default async function Layout({
@@ -33,17 +33,8 @@ export default async function Layout({
 	return (
 		<Providers>
 			<LayoutWithHeader
-				title="Agricolala"
-				icon={
-					<Image
-						src="/1.png"
-						alt=""
-						width={40}
-						height={43}
-						className="size-7 shrink-0 object-contain"
-						priority
-					/>
-				}
+				app="agricolala"
+				canSwitchApps={isInCantinananaBeta(session.user.email)}
 			>
 				<Suspense fallback={<LayoutMainSkeleton />}>
 					<CachedDataWrapper>{children}</CachedDataWrapper>

@@ -448,6 +448,16 @@ export async function seedPendingE2eUser({
 	});
 }
 
+/** Opens the waiting account, as an approval does. */
+export async function openPendingE2eUser() {
+	assertSafeE2eDatabase();
+
+	await prisma.user.update({
+		where: { email: pendingE2eUser.email },
+		data: { isAuthorized: true },
+	});
+}
+
 export async function getPendingE2eUserAccess() {
 	return await prisma.user.findUniqueOrThrow({
 		where: { email: pendingE2eUser.email },

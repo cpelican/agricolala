@@ -1,47 +1,49 @@
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/components/locale/locale-link";
+import { type AppId, apps } from "@/lib/app-shell";
+import { AppSwitcher } from "./app-switcher";
+import { AppTitle } from "./app-title";
 import { BottomNavigation } from "./bottom-navigation";
 import { SidebarNavigation } from "./sidebar-navigation";
 
-// Same as the welcome header: 20px bold, dark green held to 30% then lime.
-const WORDMARK =
-	"wordmark-gradient text-xl leading-6 font-bold tracking-[-0.01em]";
-const HOME_LINK = "flex items-center gap-2 rounded-md no-underline";
-
 interface LayoutWithHeaderProps {
 	children: ReactNode;
-	icon: ReactNode;
-	title: string;
+	app: AppId;
+	/** Without the switcher, the app's name links to its home. */
+	canSwitchApps?: boolean;
 }
 
 export const LayoutWithHeader = async ({
 	children,
-	icon,
-	title,
+	app,
+	canSwitchApps = true,
 }: LayoutWithHeaderProps) => {
+	const title = canSwitchApps ? (
+		<AppSwitcher currentApp={app} />
+	) : (
+		<LocaleLink
+			href={apps[app].homeHref}
+			className="flex items-center gap-2 rounded-md no-underline"
+		>
+			<AppTitle app={app} />
+		</LocaleLink>
+	);
+
 	return (
 		<>
 			<div className="sm:hidden min-h-screen bg-primary-10 pb-20">
 				<header className="flex h-16 items-center border-b border-border px-4">
-					<LocaleLink href="/" className={HOME_LINK}>
-						{icon}
-						<span className={WORDMARK}>{title}</span>
-					</LocaleLink>
+					{title}
 				</header>
 
 				<main>{children}</main>
-				<BottomNavigation />
+				<BottomNavigation app={app} />
 			</div>
 			<div className="hidden sm:grid sm:grid-cols-[20rem_1fr] sm:h-screen">
 				<nav className="bg-sidebar  border-r border-sidebar-border">
-					<div className="flex h-16 items-center px-4">
-						<LocaleLink href="/" className={HOME_LINK}>
-							{icon}
-							<span className={WORDMARK}>{title}</span>
-						</LocaleLink>
-					</div>
+					<div className="flex h-16 items-center px-4">{title}</div>
 					<div className="p-4">
-						<SidebarNavigation />
+						<SidebarNavigation app={app} />
 					</div>
 				</nav>
 				<main className="overflow-auto bg-primary-10">

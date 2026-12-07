@@ -1,9 +1,6 @@
-import { tServer } from "@/lib/i18n/server";
+import { ProfilePageContent } from "@/components/profile/profile-page-content";
+import { requireAuth } from "@/lib/auth-utils";
 import { getLanguageAsLocale } from "@/lib/i18n/locale";
-import { Suspense } from "react";
-import { ProfileContentAsync } from "@/components/profile/profile-content-async";
-import { ProfileSkeleton } from "@/components/profile/profile-skeleton";
-import { Header } from "@/components/layout/header";
 
 export default async function ProfilePage({
 	params,
@@ -11,18 +8,11 @@ export default async function ProfilePage({
 	params: Promise<{ lang: string }>;
 }) {
 	const { lang } = await params;
-	const locale = getLanguageAsLocale(lang);
-	const dict = tServer(locale);
+	const session = await requireAuth();
+	// The layout shows the waiting screen, but a request can ask for the page alone.
+	if (!session.user.isAuthorized) {
+		return null;
+	}
 
-	return (
-		<>
-			<Header
-				title={dict.profile.title}
-				subtitle={dict.profile.accountSettings}
-			/>
-			<Suspense fallback={<ProfileSkeleton />}>
-				<ProfileContentAsync />
-			</Suspense>
-		</>
-	);
+	return <ProfilePageContent locale={getLanguageAsLocale(lang)} />;
 }

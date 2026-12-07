@@ -50,6 +50,10 @@ New Google accounts start with `isAuthorized = false` and see a waiting screen w
 
 Without `RESEND_API_KEY` (local, CI, tests) emails are skipped and logged, and requests still work. Without a verified domain, use `EMAIL_FROM=Agricolala <onboarding@resend.dev>`: Resend then only delivers to your Resend account's address, which is enough for the request notifications; the "you're in" email is skipped and the admin page says "email not sent". Once a domain is verified in Resend, set `EMAIL_FROM` to an address on it.
 
+### Cantinanana beta
+
+Only the emails in `CANTINANANA_BETA_EMAILS` (comma-separated, set like the variables above) can open Cantinanana or see the app switcher. Without it, nobody can. To open it to everyone, follow the comment in `lib/cantinanana-beta.ts`.
+
 ## Run tests (Vitest)
 
 Integration tests use a **separate** Postgres on port **5433** (`docker-compose.test.yml`). Dev uses port **5435** — do not put test `DATABASE_URL` in `.env` or the Next.js test server will connect to the wrong database.

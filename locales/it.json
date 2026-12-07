@@ -20,6 +20,28 @@
 		"treatments": "Trattamenti",
 		"profile": "Profilo"
 	},
+	"apps": {
+		"title": "Le tue app",
+		"change": "Cambia app",
+		"agricolala": {
+			"name": "Agricolala",
+			"description": "La vigna: campi, trattamenti, rischio malattie"
+		},
+		"cantinanana": {
+			"name": "Cantinanana",
+			"description": "La cantina: le fermentazioni, vasca per vasca"
+		}
+	},
+	"cantinanana": {
+		"navigation": {
+			"vats": "Vasche"
+		},
+		"vats": {
+			"title": "Vasche",
+			"emptyTitle": "Ancora nessuna vasca",
+			"emptyDescription": "Presto potrai creare qui una vasca per ogni mosto che fermenta e seguirne zuccheri e temperatura giorno per giorno."
+		}
+	},
 	"parcels": {
 		"title": "Campi",
 		"description": "Gestisci i tuoi vigneti",
