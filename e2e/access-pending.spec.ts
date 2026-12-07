@@ -77,7 +77,7 @@ test("a new account explains why, takes an introduction and remembers it", async
 	await context.close();
 });
 
-test("a new account sees the same waiting screen in Cantinanana", async ({
+test("a new account is sent from Cantinanana to the waiting screen", async ({
 	browser,
 	baseURL,
 }) => {
@@ -87,11 +87,10 @@ test("a new account sees the same waiting screen in Cantinanana", async ({
 
 	for (const path of ["/en/cantinanana", "/en/cantinanana/profile"]) {
 		await page.goto(path);
+		await expect(page).toHaveURL(/\/en$/);
 		await expect(
 			page.getByRole("heading", { level: 1, name: "Almost there!" }),
 		).toBeVisible();
-		// Cantinanana itself stays out of reach.
-		await expect(page.getByRole("navigation")).toHaveCount(0);
 	}
 	await context.close();
 });

@@ -41,16 +41,6 @@ test("shows the profile inside Cantinanana", async ({ page }) => {
 	await expectCantinananaHome(page);
 });
 
-test("goes straight to Agricolala's home from Cantinanana's menu", async ({
-	page,
-}) => {
-	await page.goto("/en/cantinanana");
-	await clickMobileNavLink(page, "Agricolala");
-
-	await expect(page).toHaveURL(/\/en\/?$/);
-	await expectDashboardLoaded(page);
-});
-
 test("brings a signed-out visitor back to Cantinanana after sign-in", async ({
 	browser,
 }) => {

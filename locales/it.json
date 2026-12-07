@@ -23,7 +23,6 @@
 	"apps": {
 		"title": "Le tue app",
 		"change": "Cambia app",
-		"sameAccount": "Stesso account per le due app: entri una volta sola.",
 		"agricolala": {
 			"name": "Agricolala",
 			"description": "La vigna: campi, trattamenti, rischio malattie"

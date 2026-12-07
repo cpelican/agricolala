@@ -2,7 +2,6 @@ import {
 	Calendar,
 	Cylinder,
 	Home,
-	Leaf,
 	type LucideIcon,
 	Map,
 	User,
@@ -17,8 +16,6 @@ interface NavigationEntry {
 	name: string;
 	href: string;
 	icon: LucideIcon;
-	/** Leads to the other app: set apart from the app's own pages by a divider. */
-	leavesApp?: boolean;
 }
 
 /** Each app's home and menu. Its name is the translation `apps.<id>.name`. */
@@ -44,7 +41,6 @@ export const apps: Record<
 				icon: Cylinder,
 			},
 			{ name: "navigation.profile", href: "/cantinanana/profile", icon: User },
-			{ name: "apps.agricolala.name", href: "/", icon: Leaf, leavesApp: true },
 		],
 	},
 };

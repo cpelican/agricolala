@@ -85,9 +85,6 @@ export function AppSwitcher({ currentApp }: { currentApp: AppId }) {
 						</LocaleLink>
 					);
 				})}
-				<p className="m-0 px-2 pt-1 pb-2 text-xs leading-4 text-neutral-600">
-					{t("apps.sameAccount")}
-				</p>
 			</PopoverContent>
 		</Popover>
 	);

@@ -13,12 +13,7 @@ export function SidebarNavigation({ app }: { app: AppId }) {
 	return (
 		<ul>
 			{items.map((item) => (
-				<li
-					key={item.name}
-					className={cn(
-						item.leavesApp && "mt-2 border-t border-sidebar-border pt-2",
-					)}
-				>
+				<li key={item.name}>
 					<LocaleLink
 						href={item.href}
 						prefetch
