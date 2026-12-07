@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, ChevronRight } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { Check, ChevronDown, ChevronRight } from "lucide-react";
+import { useState } from "react";
 import { LocaleLink } from "@/components/locale/locale-link";
 import {
 	Popover,
@@ -14,27 +14,27 @@ import { type AppId, apps } from "@/lib/app-shell";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
 
+// Same as the welcome header: 20px bold, dark green held to 30% then lime.
+const WORDMARK =
+	"wordmark-gradient text-xl leading-6 font-bold tracking-[-0.01em]";
+
 const appIds = ["agricolala", "cantinanana"] as const satisfies AppId[];
 
-/** "Your apps": opened by the last entry of each app's menu, passed as `children`. */
-export function AppSwitcher({
-	currentApp,
-	className,
-	children,
-}: {
-	currentApp: AppId;
-	className: string;
-	children: ReactNode;
-}) {
+/** The app's icon and name in the header: they open "Your apps". */
+export function AppSwitcher({ currentApp }: { currentApp: AppId }) {
 	const { t } = useTranslations();
 	const [open, setOpen] = useState(false);
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
-			<PopoverTrigger className={className}>{children}</PopoverTrigger>
+			<PopoverTrigger className="-ml-1 flex h-12 items-center gap-2 rounded-md pr-2 pl-1 text-neutral-500 hover:bg-neutral-100 data-[state=open]:bg-neutral-100">
+				<AppIcon app={currentApp} priority />
+				<span className={WORDMARK}>{apps[currentApp].title}</span>
+				<span className="sr-only">{t("apps.change")}</span>
+				<ChevronDown aria-hidden="true" className="size-[18px]" />
+			</PopoverTrigger>
 			<PopoverContent
-				align="end"
-				sideOffset={12}
+				align="start"
 				collisionPadding={12}
 				aria-label={t("apps.title")}
 				className="flex w-80 max-w-[calc(100vw-1.5rem)] flex-col gap-1 rounded-lg p-2"

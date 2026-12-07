@@ -1,12 +1,12 @@
 import { expect, type Page } from "@playwright/test";
 import { expectNoVisibleErrors } from "./assertions";
 
-/** Opens "Your apps" from the last menu entry, which carries the other app's name. */
-export async function openAppSwitcher(page: Page, menuEntry: string) {
+/** Opens "Your apps" from the app's name in the header. */
+export async function openAppSwitcher(page: Page, currentApp: string) {
 	await expectNoVisibleErrors(page);
 	await page
-		.getByRole("navigation")
-		.getByRole("button", { name: menuEntry })
+		.getByRole("banner")
+		.getByRole("button", { name: currentApp })
 		.click();
 	const switcher = page.getByRole("dialog", { name: "Your apps" });
 	await expect(switcher).toBeVisible();

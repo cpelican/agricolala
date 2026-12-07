@@ -22,6 +22,7 @@
 	},
 	"apps": {
 		"title": "Your apps",
+		"change": "Change app",
 		"sameAccount": "Same account for both apps: you sign in only once.",
 		"agricolala": {
 			"name": "Agricolala",

@@ -12,7 +12,7 @@ test("switches from Agricolala to Cantinanana and back, still signed in", async 
 	await page.goto("/en");
 	await expectDashboardLoaded(page);
 
-	const fromAgricolala = await openAppSwitcher(page, "Cantinanana");
+	const fromAgricolala = await openAppSwitcher(page, "Agricolala");
 	await expect(
 		fromAgricolala.getByRole("link", { name: "Agricolala" }),
 	).toHaveAttribute("aria-current", "true");
@@ -20,7 +20,7 @@ test("switches from Agricolala to Cantinanana and back, still signed in", async 
 	await expectCantinananaHome(page);
 	await expect(fromAgricolala).toHaveCount(0);
 
-	const fromCantinanana = await openAppSwitcher(page, "Agricolala");
+	const fromCantinanana = await openAppSwitcher(page, "Cantinanana");
 	await expect(
 		fromCantinanana.getByRole("link", { name: "Cantinanana" }),
 	).toHaveAttribute("aria-current", "true");
@@ -36,12 +36,18 @@ test("shows the profile inside Cantinanana", async ({ page }) => {
 	await expect(page).toHaveURL(/\/en\/cantinanana\/profile$/);
 	await expect(page.getByRole("main").getByText(e2eUser.email)).toBeVisible();
 
-	// The header leads to Cantinanana's home, not Agricolala's.
-	await page
-		.getByRole("banner")
-		.getByRole("link", { name: "Cantinanana" })
-		.click();
+	await clickMobileNavLink(page, "Vats");
 	await expectCantinananaHome(page);
+});
+
+test("goes straight to Agricolala's home from Cantinanana's menu", async ({
+	page,
+}) => {
+	await page.goto("/en/cantinanana");
+	await clickMobileNavLink(page, "Agricolala");
+
+	await expect(page).toHaveURL(/\/en\/?$/);
+	await expectDashboardLoaded(page);
 });
 
 test("brings a signed-out visitor back to Cantinanana after sign-in", async ({

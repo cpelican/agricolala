@@ -6,26 +6,26 @@ import {
 	type LucideIcon,
 	Map,
 	User,
-	Wine,
 } from "lucide-react";
 import { Inter } from "next/font/google";
 
 /** The products that share this deployment: the vineyard and the cellar. */
 export type AppId = "agricolala" | "cantinanana";
 
-/** A page of the app, or the entry that opens the app switcher (it has no page). */
-type NavigationEntry = { name: string; icon: LucideIcon } & (
-	| { href: string }
-	| { opensAppSwitcher: true }
-);
+interface NavigationEntry {
+	name: string;
+	href: string;
+	icon: LucideIcon;
+	/** Leads to the other app: set apart from the app's own pages by a divider. */
+	leavesApp?: boolean;
+}
 
 export const navigation = [
 	{ name: "navigation.home", href: "/", icon: Home },
 	{ name: "navigation.parcels", href: "/parcels", icon: Map },
 	{ name: "navigation.treatments", href: "/treatments", icon: Calendar },
 	{ name: "navigation.profile", href: "/profile", icon: User },
-	{ name: "apps.cantinanana.name", opensAppSwitcher: true, icon: Wine },
-] as const satisfies readonly NavigationEntry[];
+] satisfies NavigationEntry[];
 
 export const cantinananaNavigation = [
 	{ name: "cantinanana.navigation.vats", href: "/cantinanana", icon: Cylinder },
@@ -34,8 +34,8 @@ export const cantinananaNavigation = [
 		href: "/cantinanana/profile",
 		icon: User,
 	},
-	{ name: "apps.agricolala.name", opensAppSwitcher: true, icon: Leaf },
-] as const satisfies readonly NavigationEntry[];
+	{ name: "apps.agricolala.name", href: "/", icon: Leaf, leavesApp: true },
+] satisfies NavigationEntry[];
 
 export const apps = {
 	agricolala: { title: "Agricolala", homeHref: "/", navigation },
@@ -44,9 +44,9 @@ export const apps = {
 		homeHref: "/cantinanana",
 		navigation: cantinananaNavigation,
 	},
-} as const satisfies Record<
+} satisfies Record<
 	AppId,
-	{ title: string; homeHref: string; navigation: readonly NavigationEntry[] }
+	{ title: string; homeHref: string; navigation: NavigationEntry[] }
 >;
 
 export const inter = Inter({

@@ -22,6 +22,7 @@
 	},
 	"apps": {
 		"title": "Vos applications",
+		"change": "Changer d’application",
 		"sameAccount": "Un même compte pour les deux applications : une seule connexion suffit.",
 		"agricolala": {
 			"name": "Agricolala",
