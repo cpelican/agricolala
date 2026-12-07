@@ -1,5 +1,6 @@
 import {
 	getPendingE2eUserAccess,
+	openPendingE2eUser,
 	pendingE2eUser,
 	pendingE2eUserIntroduction,
 	seedPendingE2eUser,
@@ -91,6 +92,27 @@ test("a new account is sent from Cantinanana to the waiting screen", async ({
 		await expect(
 			page.getByRole("heading", { level: 1, name: "Almost there!" }),
 		).toBeVisible();
+	}
+	await context.close();
+});
+
+test("an open account outside the beta sees no trace of Cantinanana", async ({
+	browser,
+	baseURL,
+}) => {
+	await seedPendingE2eUser();
+	await openPendingE2eUser();
+	const context = await pendingUserContext(browser, baseURL ?? "");
+	const page = await context.newPage();
+
+	for (const path of ["/en/cantinanana", "/en/cantinanana/profile"]) {
+		await page.goto(path);
+		await expect(page).toHaveURL(/\/en$/);
+		const header = page.getByRole("banner");
+		await expect(
+			header.getByRole("link", { name: "Agricolala" }),
+		).toBeVisible();
+		await expect(header.getByRole("button")).toHaveCount(0);
 	}
 	await context.close();
 });

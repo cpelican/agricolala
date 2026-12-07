@@ -13,10 +13,7 @@ import { useTranslations } from "@/contexts/translations-context";
 import { type AppId, appIds, apps } from "@/lib/app-shell";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "./app-icon";
-
-// Same as the welcome header: 20px bold, dark green held to 30% then lime.
-const WORDMARK =
-	"wordmark-gradient text-xl leading-6 font-bold tracking-[-0.01em]";
+import { AppTitle } from "./app-title";
 
 /** The app's icon and name in the header: they open "Your apps". */
 export function AppSwitcher({ currentApp }: { currentApp: AppId }) {
@@ -26,8 +23,7 @@ export function AppSwitcher({ currentApp }: { currentApp: AppId }) {
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger className="-ml-1 flex h-12 items-center gap-2 rounded-md pr-2 pl-1 text-neutral-500 hover:bg-neutral-100 data-[state=open]:bg-neutral-100">
-				<AppIcon app={currentApp} priority />
-				<span className={WORDMARK}>{t(`apps.${currentApp}.name`)}</span>
+				<AppTitle app={currentApp} />
 				<span className="sr-only">{t("apps.change")}</span>
 				<ChevronDown aria-hidden="true" className="size-[18px]" />
 			</PopoverTrigger>
