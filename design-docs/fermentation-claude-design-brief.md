@@ -65,8 +65,8 @@ Design the v1 screens listed below, mobile first (375 px wide), with the desktop
 
 ### 3. New fermentation (two steps)
 
-- **Step 1, one screen, 7 questions, with defaults:** name of the vat; colour (white / rosé / red); how it will ferment (**spontaneous, preselected**, pied de cuve, selected yeast); rules followed (**biodynamic, preselected**, organic, conventional); harvest date; start date (today); first reading (unit: °Babo / °Brix / °Oechsle / density, remembered from the last vat; must weight; temperature). Prefer big segmented choices over dropdowns.
-- **Step 2, "Aggiungi dettagli", skippable:** volume (litres), grape health (healthy / some rot / much rot) and sorting, skin contact (*macerazione pellicolare*, hours or days), destemmed or whole bunches, cap management (reds), protection at crush (nothing / argon / SO₂), pied de cuve or yeast details, vat material, cooling/heating available, pH of the must. Only the questions that apply to the colour and mode appear.
+- **Step 1, one screen, 7 questions, with defaults:** name of the vat; colour (white / rosé / red); how it will ferment (**spontaneous, preselected**, pied de cuve, selected yeast); rules followed (**biodynamic, preselected**, or organic); harvest date; start date (today); first reading (unit: °Babo / °Brix / °Oechsle / density, remembered from the last vat; must weight; temperature). Prefer big segmented choices over dropdowns.
+- **Step 2, "Aggiungi dettagli", skippable:** volume (litres), grape health (healthy / some rot / much rot) and sorting, protection at crush (nothing / argon / SO₂), pied de cuve or yeast details, cooling/heating available, pH of the must. Only the questions that apply to the mode appear.
 
 ### 4. Vat page (the main screen, also design the desktop variant)
 
@@ -90,21 +90,20 @@ Design the v1 screens listed below, mobile first (375 px wide), with the desktop
 
 Advice always starts at the biodynamic level and only escalates when the fermentation is in trouble. Each advice has a level:
 
-1. **Biodinamico**: e.g. "Buon momento per le scorze di lievito (Demeter/bio, 20–40 g/hL)", "Proteggi il mosto con argon", "Niente solforosa durante la fermentazione", "Fermentazione finita? Conferma con un'analisi degli zuccheri (< 2 g/L)", "Solforosa a fine fermentazione: 4–6 g/hL, resti sotto il limite Demeter". For a stuck fermentation with ≤ 50 g/L of sugar: certified-organic neutral yeast. Before harvest, on the vats list: "Prepara un pied de cuve: vendemmia stimata tra due settimane".
+1. **Biodinamico**: e.g. "Buon momento per le scorze di lievito (Demeter/bio, 20–40 g/hL)", "Proteggi il mosto con argon", "Buon momento per arieggiare il mosto", "Niente solforosa durante la fermentazione", "Fermentazione finita? Conferma con un'analisi degli zuccheri (< 2 g/L)", "Solforosa a fine fermentazione: 4–6 g/hL, resti sotto il limite Demeter". For a stuck fermentation with ≤ 50 g/L of sugar: certified-organic neutral yeast. Before harvest, on the vats list: "Prepara un pied de cuve: vendemmia stimata tra due settimane".
 2. **Biologico (perde Demeter)**: e.g. selected organic yeast, fresh lees from a dry wine.
-3. **Convenzionale (perde il biologico)**.
 
 Design:
 
-- The advice card: the level as a clear badge, the advice, why ("La curva rallenta da 2 giorni"), the source on tap, and the experimental label. Wording is always "considera", never an order.
+- The advice card: the level as a clear badge, the advice, why ("La fermentazione rallenta"), the source on tap, and the experimental label. Wording is always "considera", never an order.
 - An **SO₂ meter**: SO₂ added so far against the limit for the vat (e.g. 40 of 100 mg/L for a dry red under Demeter), labelled "almeno" because yeasts make some too.
-- The **opt-in to non-biodynamic advice** (levels 2–3): a deliberate action ("Mostra opzioni non biodinamiche") opening a confirmation that says plainly which certification the vat would lose. It must feel serious but not alarming, and it must be reversible only by the grower.
+- The **opt-in to non-biodynamic advice** (level 2): a deliberate action ("Mostra opzioni non biodinamiche") opening a confirmation that says plainly that the vat would lose Demeter if the grower follows it. It must feel serious but not alarming, and it must be reversible only by the grower.
 
 ### 7. States to show
 
 - Spontaneous vat on day 2, not started yet but still inside its normal window (calm, reassuring).
 - Normal fermentation in full swing.
-- Slowing: readings above the band for two days, level-1 advice shown.
+- Slowing: the daily drop has fallen below a third of this vat's best day (the readings may still be inside the band), level-1 advice shown.
 - Stuck at 8 °Babo (more than 50 g/L of sugar left): opt-in to level-2 advice available.
 - Finished: plateau around −1 °Babo, "confirm with a sugar test", SO₂ advice.
 - Red vat at 33 °C: temperature alert.

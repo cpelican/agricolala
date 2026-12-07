@@ -44,7 +44,7 @@ Files the feature reads from, extends or copies patterns from.
 | Inoculated fermentation | Selected dry yeast is added (inoculo, levurage). |
 | Pied de cuve | A starter made by the winery itself: a small share of the grapes is picked a few days early and left to ferment spontaneously, then used to start the main vats. Still indigenous yeasts. |
 | Biodynamic wine (Demeter) | Wine certified under the Demeter standard: indigenous yeasts by default, a short positive list of cellar inputs. Stricter than EU organic. |
-| Advice level | How far an advice departs from biodynamic practice: biodynamic → organic → conventional (see "Spontaneous first: the advice ladder"). |
+| Advice level | How far an advice departs from biodynamic practice: biodynamic → organic (see "Spontaneous first: the advice ladder"). |
 | Yeast hulls (scorze di lievito, écorces de levure) | Yeast cell walls. They soak up toxic fatty acids and pesticide residues and help a slowing fermentation. EU limit 40 g/hL. |
 | YAN (azoto prontamente assimilabile, azote assimilable) | Nitrogen yeasts can use. Too little leads to sluggish fermentations and H₂S. |
 | H₂S | Hydrogen sulfide, a rotten-egg smell. Elemental sulfur left on the grapes can turn into H₂S during fermentation. |
@@ -77,7 +77,9 @@ Review of this doc (product owner, 4 Nov and 7 Dec 2026):
 - Growers outside Italy use other units, so the grower **chooses the unit** they read: Babo, Brix, Oechsle or density.
 - Keep the first version **as simple as possible**: no export, dry wines only, no malolactic fermentation.
 - Ask only for what winemakers can **measure themselves**: no YAN.
-- Three advice levels, without a "certifier approval" one. Yeast nutrients other than hulls are not mentioned in the app.
+- Two rules to choose from and two advice levels, **biodynamic and organic**: no "certifier approval" level, no conventional. Yeast nutrients other than hulls are not mentioned in the app.
+- "Slowing" is decided by the daily drop, not by the normal band. Organic options are offered as soon as a vat is "Not started".
+- Readings and additions can be edited and deleted.
 - The pied de cuve reminder follows the **harvest**, estimated at about 100 days after flowering.
 
 ## Status
@@ -130,12 +132,15 @@ Findings from English, Italian and French sources. Numbers are given with their 
 
 ### What a normal fermentation looks like
 
-- Sources agree that cool white fermentations run longer than warm red ones. None gives a validated day-by-day reference curve or a maximum daily drop.
+- Sources agree that cool white fermentations run longer than warm red ones.
 - Whites at 12–16 °C: 3–6 weeks; reds at 18–24 °C: 7–14 days (Winegrowers Supplies, opened). Whites at 18–20 °C: usually 10–14 days, up to a month for a very dry white (iDealwine, search summary). Reds 10–14 days at ≤ 29 °C, whites about 21 days at 18–20 °C (Pradorey, search summary).
 - Shape: a lag phase, a fast drop, then a slow tail to the plateau; the CRAAQ guide places the activity peak around density 1.060 (search summary).
 - Start: an inoculated must should start quickly with ~1–2 × 10⁶ yeast cells/mL (OIV 631-2020); spontaneous fermentations are led by non-*Saccharomyces* yeasts for the first ~5 days and start more slowly (Italian sources above), but none of these gives a number for the delay.
 - **Measured spontaneous curves:** López et al. 2000 plot eight small-scale spontaneous fermentations of Viura white juice (four conditions, with and without yeast hulls). Read off their figure 1, so approximate: at 18 °C the normal ones started dropping after about 2–4 days and levelled off after 12 (1998) to 19 days (1996); at 30 °C the drop started after 1–2 days but the fermentation got stuck. The 1997 one dropped slowly from the first days and still had 48.8 g/L of sugar after 42 days. The juice was heavily clarified and had 6 g/hL of SO₂. The °Brix were read with a refractometer, so their values can't be compared with a hydrometer's.
-- **Implication:** the "normal" band on the curve is a **proposal built from these ranges and curves**, not a validated model. It is labelled experimental and tuned on the first vintage's real curves.
+- **Reference shape (AWRI, Fermentation calculator):** a chart of an "optimal fermentation" next to a delayed, a slow and a stuck one. It starts slowly, drops steeply, then flattens: from 13 °Baumé to 0 in about 250 hours. AWRI gives 7–14 days as optimal and about 1 °Baumé a day as the usual target. It is a guide drawing, not a fit on measured data.
+- **Added yeast vs spontaneous, same must (UC Davis, Problem Fermentations):** a Grenache must at 26 °Brix and 20 °C was dry on day 14 with a commercial yeast; left to ferment spontaneously it also went dry, but took about a week more. Sugar falls in two roughly straight phases with added yeast, and three in the spontaneous one.
+- **Late spontaneous starts (UC Davis):** depending on how many *Saccharomyces* are present, spontaneous fermentations may take 7 to 10 days or longer to start, especially after SO₂, and can still finish well.
+- **Implication:** the "normal" band uses AWRI's shape, stretched to the durations above, with a week more for spontaneous lots. Shape and durations are sourced; combining them is our proposal. It is labelled experimental and tuned on the first vintage's real curves.
 
 ### Temperature and pH
 
@@ -149,7 +154,7 @@ Findings from English, Italian and French sources. Numbers are given with their 
 - In spontaneous fermentations non-*Saccharomyces* yeasts lead the first ~5 days before *S. cerevisiae* takes over; indigenous strains vary a lot, can slow down and give off-flavours (Capece et al., AIVV; PMC7709452).
 - Selected yeast gives better kinetics and less volatile acidity than spontaneous fermentation; spontaneous fermentations risk an early stop with residual sugar (agrireseau / OIV documents).
 - Inoculated dry yeast is rehydrated in water at 35–38 °C for 20–30 min, then acclimatised with must; inoculating late lets the indigenous flora settle first (same Italian sources).
-- **Implication:** the lot stores the mode (spontaneous by default); a spontaneous lot gets a longer "not started yet" window before any warning. López et al. 2000 saw starts up to about 4 days at 18 °C; the window itself is a proposal to validate (see open questions).
+- **Implication:** the lot stores the mode (spontaneous by default); a spontaneous lot gets a longer "not started yet" window before any warning. López et al. 2000 saw starts up to about 4 days at 18 °C, UC Davis mentions 7–10 days or more; the window itself is a proposal to validate (see open questions).
 
 ### Nutrients, yeast hulls and when to add them
 
@@ -170,6 +175,13 @@ Findings from English, Italian and French sources. Numbers are given with their 
   - **Why it works:** hulls change which wild yeasts take over. In 1997 non-*Saccharomyces* yeasts fell from 80 % to 10 % of the yeasts sampled, and the main *S. cerevisiae* strain rose from 10 % to 50 %. Soaking up toxic fatty acids does not explain every result: at 30 °C those acids went up with hulls.
   - **Limits:** hulls help but do not rescue everything (both stuck fermentations kept more than 2 g/L of sugar). One white variety, vats of 5 to 250 L, heavily clarified juice with 6 g/hL of SO₂; nothing on reds.
 - **Implication — the yeast-hulls hint:** once a third of the starting sugar is gone, the app says "good moment for yeast hulls" if none were recorded, and earlier when the curve slows down. The hint is the same for every fermentation mode.
+
+### Aeration: when to give the yeasts oxygen
+
+- Yeasts need a little oxygen to make the sterols and fatty acids that help them survive alcohol (UC Davis, Problem Fermentations).
+- **When and how much:** 5–10 mg/L of oxygen, at the end of the yeasts' growth phase, "after the reduction of the sugar concentration of the must by around 50 g/L" (OIV, International Code of Oenological Practices, II.2.1.1 Oxygenation).
+- A lab study of wine yeast agrees on the timing: 5 mg/L of oxygen raised the fermentation rate per cell more when given just after growth ended than during it. It also cites earlier work finding that oxygen against a sluggish fermentation only works at the end of the growth phase (Rosenfeld et al. 2003).
+- **Implication:** the aeration hint appears once about 50 g/L of sugar is gone. For a must at 200 g/L that is a quarter of the fermentation, a little before the yeast-hulls hint at a third. Growers can't measure dissolved oxygen, so the app suggests the action (an aerated pump-over, for example), not a dose.
 
 ### Pied de cuve: making spontaneous fermentation safer
 
@@ -196,7 +208,7 @@ Read in full: the Demeter standard's wine chapter (International Demeter Biodyna
 - Demeter Austria is stricter and allows only spontaneous fermentation or the winery's own yeast (Austrian Wine, search summary). Rules can differ between national Demeter bodies. **Decision (product owner):** we don't know which body our users depend on, so the app follows the least strict rule, i.e. the international standard; growers under a stricter national body apply their own rules on top.
 - What changed between the 2022 and 2026 versions of the wine chapter, none of which affects the fermentation advice: rectified grape must allowed for enrichment, albumin added to fining agents, tartaric acid up to 2.5 g/L by exemption for federation licensees, cross-flow filtration no longer needs an exemption, baking soda, tartaric acid and UV added for cleaning.
 - 50 g/L of sugar is roughly 5 °Babo or 5 °Brix. Near the end, alcohol skews hydrometer readings, so the Demeter threshold should be checked with a sugar test, not the hydrometer reading.
-- **Implication:** the advice engine has three levels, and each advice is tagged with the level it belongs to (see "Spontaneous first: the advice ladder").
+- **Implication:** the advice engine has two levels, and each advice is tagged with the level it belongs to (see "Spontaneous first: the advice ladder").
 
 ### Sulfur dioxide: when, how much, and the biodynamic limits
 
@@ -299,7 +311,7 @@ Same picture from other sources: dry, hot vintages give more sugar, less acidity
 - **Goal:** plot the fermentation: one curve per lot, readings and additions on the same time axis.
 - **Goal:** show on the same plot what a **normal fermentation** looks like for the grower's choices (colour, spontaneous / pied de cuve / selected yeast, temperature), so they see when theirs drifts away from it.
 - **Goal:** simple checks that say "normal / slowing / stopped / too hot / too cold / low pH", tuned by mode and colour.
-- **Goal:** advise **when to add substances**: spontaneous fermentation is the default path, every advice starts at the biodynamic level (pied de cuve, argon, temperature, aeration, Demeter/organic yeast hulls, SO₂ at the end) and only escalates when the curve is clearly in trouble. Each advice says which level it belongs to and whether following it keeps or loses Demeter or organic certification.
+- **Goal:** advise **when to add substances**: spontaneous fermentation is the default path, every advice starts at the biodynamic level (pied de cuve, argon, temperature, aeration, Demeter/organic yeast hulls, SO₂ at the end) and only escalates when the curve is clearly in trouble. Each advice says which level it belongs to and whether following it keeps or loses Demeter certification.
 
 **Later (not in v1):** a season summary of cellar risks (rain, diseases including botrytis, sulfur and copper before harvest), the water balance and water stress, SO₂ analyses and molecular SO₂, off-dry and sweet wines, malolactic fermentation.
 
@@ -307,6 +319,7 @@ Same picture from other sources: dry, hot vintages give more sugar, less acidity
 
 - **Non-goal:** certifying anything. The app quotes the standards; the grower's certifier has the last word.
 - **Non-goal:** exporting fermentations.
+- **Non-goal:** conventional winemaking. A lot follows biodynamic or organic rules, and the app never suggests inputs outside the organic list.
 - **Non-goal:** yeast nutrients other than hulls. The app neither suggests nor lists them.
 - **Non-goal:** oenological tannins, including gall tannin: not in the Demeter positive list for wine (tannic acid is listed only for sweeteners and spirits), so the app never suggests them.
 - **Non-goal:** following malolactic fermentation, ageing and bottling. The SO₂ advice only says that a wine meant to do malolactic fermentation should finish it first.
@@ -317,16 +330,16 @@ Same picture from other sources: dry, hot vintages give more sugar, less acidity
 
 ### Questions asked when creating a fermentation
 
-The grower creates a lot in the cellar, on the phone, often with wet hands. So the form asks **only what the first checks need**, with defaults, and the rest is optional: shown as "Add details" on creation and as prompts on the lot page when an advice would use it. Every question below says what it feeds; a question that feeds nothing is not asked.
+The grower creates a lot in the cellar, on the phone, often with wet hands. So the form asks **only what the first checks need**, with defaults, and the rest is optional: shown as "Add details" on creation and as prompts on the lot page when an advice would use it. Every question below says what it feeds; a question that feeds nothing is not asked. One exception: the harvest date (Q5) is required now so that the later season summary can cover v1 lots (product owner).
 
 **Required (step 1 — one screen):**
 
 | # | Question | Answers | Used for | Field |
 | --- | --- | --- | --- | --- |
 | Q1 | Name of the vat | Text ("Vasca 1") | List | `name` |
-| Q2 | White, rosé or red? | White · Rosé · Red | Potential alcohol factor (17 vs 18 g/L per % vol), temperature ranges (whites 12–18 °C, reds 20–28 °C, alert > 32 °C), SO₂ limit (Demeter 140 vs 100 mg/L dry), which follow-up questions appear | `color` |
+| Q2 | White, rosé or red? | White · Rosé · Red | Potential alcohol factor (17 vs 18 g/L per % vol), temperature ranges (whites 12–18 °C, reds 20–28 °C, alert > 32 °C), SO₂ limit (Demeter 140 vs 100 mg/L dry), normal band | `color` |
 | Q3 | How will it ferment? | Spontaneous (default) · Pied de cuve · Selected yeast | "Not started" window, advice ladder, Demeter status | `mode` |
-| Q4 | Which rules do you follow? | Biodynamic (default) · Organic · Conventional | Highest advice level shown, SO₂ limit, allowed inputs | `standard` |
+| Q4 | Which rules do you follow? | Biodynamic (default) · Organic | Highest advice level shown, SO₂ limit, allowed inputs. With "Selected yeast" (Q3), the form says Demeter does not allow it at the start and suggests Organic; the grower decides | `standard` |
 | Q5 | When were the grapes picked? | Date (last picking day if several) | Days between last sulfur/copper spray and harvest, rain in the 30 days before harvest (season summary, later) | `harvestedAt` |
 | Q6 | When did the fermentation start (or the must go into the vat)? | Date, default today | Time axis of the curve, "not started" window | `startedAt` |
 | Q7 | First reading | Unit (Babo · Brix · Oechsle · density; default: the one used for the last lot, Babo for the first), must weight, temperature | Baseline of the curve: ⅓ of the drop for the yeast-hulls hint, "not started" check, potential alcohol (17 g/L of sugar per % vol for white and rosé, 18 g/L for red) | `mustWeightUnit`, first `FermentationReading` |
@@ -337,17 +350,13 @@ The grower creates a lot in the cellar, on the phone, often with wet hands. So t
 | --- | --- | --- | --- | --- | --- |
 | Q8 | Volume in the vat | Always | Litres | Turns g/hL advice into grams to weigh (yeast hulls, SO₂) | `volumeL` |
 | Q9 | How healthy were the grapes? Were they sorted? | Always | Healthy · Some rot · Much rot (botrytis / sour rot); sorting: none · in the vineyard · at the sorting table | SO₂ dose (4 g/hL healthy vs 5–6 damaged), higher SO₂ need with botrytis (OIV); later together with the botrytis treatments recorded in the vineyard (D15) | `grapeHealth`, `sorting` |
-| Q10 | Did the must macerate on the skins? How long? | Always | No · Yes: hours (white skin contact, *macerazione pellicolare*, usually 4–24 h before pressing) or days (rosé, red, orange wine) | Phenols and tannins extracted (tannins mostly after 3–4 days, with alcohol), temperature range for skin-contact whites, pressing reminder | `skinContactHours`, `macerationDays`, `pressedAt` |
-| Q11 | Destemmed or whole bunches? | Red, rosé, skin contact | Destemmed · Whole bunch · Part (%) | Whole bunch: the cap can't be punched down until later in the ferment, so cap reminders start later | `wholeClusterPct` |
-| Q12 | How do you manage the cap? | Red / maceration | None · Punch down · Pump over · Délestage (one or more) | Aeration advice (punch-downs bring air that helps yeasts make sterols), dry-cap warning (volatile acidity), heat spread | `capManagement` |
-| Q13 | Did you protect the must at crush or in the press? | Always | Nothing · Argon / inert gas · SO₂: dose (g/hL of SO₂ or metabisulfite), date | Argon: curve marker. SO₂: starts the SO₂ budget | first `INERT_GAS` or `SO2` addition |
-| Q14 | Pied de cuve: when was it started, what share of the volume? | Mode = pied de cuve | Date; % of the vat's volume (often 5–10 %) | Curve marker, start window | `PIED_DE_CUVE` addition, dose in % of volume |
-| Q15 | Which yeast, how much? | Mode = selected yeast | Product, g/hL; organic? | Curve marker; Demeter allows only certified-organic neutral yeast for a stuck fermentation | `YEAST` addition |
-| Q16 | What is the vat made of? | Always | Stainless steel · Wood · Concrete · Amphora / clay · Fibreglass or epoxy · Plastic | Demeter: no new fibreglass/epoxy tanks since 2022, plastic only for transfers; temperature inertia and oxygen exchange | `container` |
-| Q17 | Can you cool or heat the vat? | Always | No · Cool · Heat · Both | Only shows temperature advice the grower can act on (Demeter allows heating/cooling to steer the fermentation, red mash up to 35 °C) | `temperatureControl` |
-| Q18 | pH of the must | Always | Number | pH ≤ 3.0 warning | first reading (`ph`) |
+| Q10 | Did you protect the must at crush or in the press? | Always | Nothing · Argon / inert gas · SO₂: dose (g/hL of SO₂ or metabisulfite), date | Argon: curve marker. SO₂: starts the SO₂ budget | first `INERT_GAS` or `SO2` addition |
+| Q11 | Pied de cuve: when was it started, what share of the volume? | Mode = pied de cuve | Date; % of the vat's volume (often 5–10 %) | Curve marker, start window | `PIED_DE_CUVE` addition, dose in % of volume |
+| Q12 | Which yeast, how much? | Mode = selected yeast | Product, g/hL; organic? | Curve marker; Demeter allows only certified-organic neutral yeast for a stuck fermentation | `YEAST` addition |
+| Q13 | Can you cool or heat the vat? | Always | No · Cool · Heat · Both | Only shows temperature advice the grower can act on (Demeter allows heating/cooling to steer the fermentation, red mash up to 35 °C) | `temperatureControl` |
+| Q14 | pH of the must | Always | Number | pH ≤ 3.0 warning | first reading (`ph`) |
 
-Not asked here: soil reserve and irrigation (they belong to the parcel, for the water balance, later), and the style of wine: v1 assumes every lot is meant to be dry.
+Not asked here: soil reserve and irrigation (they belong to the parcel, for the water balance, later), and the style of wine: v1 assumes every lot is meant to be dry. Skin maceration, whole bunches, cap management and vat material are left for later: nothing in v1 uses them.
 
 ### Data model
 
@@ -362,7 +371,6 @@ enum FermentationMode {
 enum FermentationStandard {
   BIODYNAMIC
   ORGANIC
-  CONVENTIONAL
 }
 
 enum WineColor {
@@ -391,27 +399,11 @@ enum GrapeSorting {
   SORTING_TABLE
 }
 
-enum FermentationContainer {
-  STAINLESS_STEEL
-  WOOD
-  CONCRETE
-  AMPHORA
-  FIBREGLASS_EPOXY
-  PLASTIC
-  OTHER
-}
-
 enum TemperatureControl {
   NONE
   COOLING
   HEATING
   BOTH
-}
-
-enum CapManagement {
-  PUNCH_DOWN
-  PUMP_OVER
-  DELESTAGE
 }
 
 enum DoseUnit {
@@ -441,16 +433,10 @@ model Fermentation {
   harvestedAt DateTime         // Q5: pre-harvest windows
   startedAt   DateTime         // Q6
   mustWeightUnit MustWeightUnit // Q7: fixed once the lot has readings
-  // Optional details (Q8–Q18)
+  // Optional details (Q8–Q14)
   volumeL            Float?
   grapeHealth        GrapeHealth?
   sorting            GrapeSorting?
-  skinContactHours   Float?
-  macerationDays     Float?
-  pressedAt          DateTime?
-  wholeClusterPct    Float?
-  capManagement      CapManagement[]
-  container          FermentationContainer?
   temperatureControl TemperatureControl?
   optedInAt   DateTime?        // D8: when the grower chose to see advice beyond `standard`
   endedAt     DateTime?
@@ -487,8 +473,8 @@ model FermentationAddition {
   productName    String?
   dose           Float?
   doseUnit       DoseUnit?                // g/hL by default; % of volume for a pied de cuve
-  organic        Boolean?                 // Q15: certified-organic yeast
-  adviceLevel    FermentationStandard?    // set when recorded from an advice; beyond the lot's standard, it lowers it (D8)
+  organic        Boolean?                 // Q12: certified-organic yeast
+  adviceLevel    FermentationStandard?    // set when recorded from an advice; ORGANIC on a biodynamic lot makes the lot organic (D8)
   createdAt      DateTime                 @default(now())
   fermentation   Fermentation             @relation(fields: [fermentationId], references: [id], onDelete: Cascade)
 
@@ -509,7 +495,7 @@ Run `npx prisma migrate dev --name add_fermentation` after editing the schema; n
 | D5 | Yeast is an addition of kind `YEAST`, not a field on the lot | The issue asks "how much and when"; a second inoculation (restart) is just another row |
 | D6 | Doses in g/hL by default, with a unit per addition: % of volume for a pied de cuve | g/hL is the unit of the data sheets and of the EU 40 g/hL limit for yeast hulls; a pied de cuve is a share of the vat |
 | D7 | `mode` defaults to `SPONTANEOUS`, `standard` to `BIODYNAMIC` | The feature exists to help spontaneous and biodynamic fermentation; the grower lowers the standard, never the app |
-| D8 | Seeing advice beyond the lot's `standard` needs an explicit opt-in on that lot; **seeing changes nothing, following does** | Following a non-biodynamic advice can cost the certification for the whole vat; the grower must choose it knowingly. The opt-in (with its date) only reveals the levels beyond it; the lot loses its standard when the grower records an addition from those levels (as in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu)) |
+| D8 | Seeing advice beyond the lot's `standard` needs an explicit opt-in on that lot; **seeing changes nothing, following does** | Following a non-biodynamic advice can cost the certification for the whole vat; the grower must choose it knowingly. The opt-in (with its date) only reveals level 2; the lot becomes `ORGANIC` when the grower records an addition from that level (as in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu)) |
 | D9 | Pied de cuve is both a mode (the vat was started with one) and an addition kind (when it was added, how much) | Same pattern as yeast in D5 |
 | D10 | SO₂ additions stored like other additions (`SO2`, dose in g/hL of SO₂ equivalent; metabisulfite converted on input at 57.6 %) | One timeline for the curve and the budget; the conversion is stoichiometric |
 | D11 | v1 assumes dry wines: no target-style question, dry-wine SO₂ limits only | Simplest first version (product owner); off-dry and sweet come in another iteration |
@@ -517,35 +503,63 @@ Run `npx prisma migrate dev --name add_fermentation` after editing the schema; n
 | D13 | The starting pH lives on the first reading, not on the lot | Same field as later readings, one place for the chart |
 | D14 | Pied de cuve reminder: estimated harvest = first `FLOWERING` observation of the year + 100 days, on the parcel that flowered first; reminder 14 days before | Tied to the harvest, which follows flowering by about 100 days (product owner). 14 days leaves time to pick the starter up to a week early, and some margin if harvest comes sooner than 100 days. No `FLOWERING` observation, no reminder |
 | D15 | Later: add Botrytis and Sour rot to the disease catalogue (seed), with Botrytis stage levels from the matrix in `design-docs/phenological-stage.md` | Growers record their treatments against botrytis like any other; the season summary reads them instead of guessing from rain |
+| D16 | "Slowing" comes from the daily drop only; the normal band is a visual guide and never sets a status | The band is not validated yet; comparing a vat with itself does not depend on it (product owner) |
 
 ### Normal fermentation band (`lib/cantinanana/fermentation-reference.ts`)
 
 The curve shows, behind the grower's readings, a shaded band of where a normal fermentation would be for this lot. Pure function of the lot's choices and its first reading, unit-tested.
 
-| Input | Effect on the band | Source |
-| --- | --- | --- |
-| First reading (Q7) | Start of the band; the band ends at the plateau, density ≈ 0.995 (dry) | BNIC end criteria |
-| Colour (Q2) and temperature of the readings | Length of the fast phase + tail: whites 10–42 days (shorter when warmer), reds 7–14 days | Winegrowers Supplies; iDealwine; Pradorey |
-| Mode (Q3) | Start delay before the drop: selected yeast short (≤ 48 h), pied de cuve in between (≤ 72 h), spontaneous longer (≤ 120 h) | OIV (inoculation for a quick start); Italian sources (non-*Saccharomyces* first days); López et al. 2000 (2–4 days at 18 °C); windows are proposals |
-| Additions | Markers only; the band does not move when the grower adds something | — |
+The band is the area between a **fastest** and a **slowest** normal curve. Both use the same shape, stretched over a different number of days:
 
-- Shape: flat during the start delay, then a steep drop, then a tail flattening towards the plateau. The band is wide on purpose (earliest to latest normal end), so it says "inside / outside normal", not a prediction.
-- When the readings leave the band (above it: slower than normal), the status chip turns to "Slowing" or "Not started" and the advice ladder takes over.
+| | White, rosé | Red | Source |
+| --- | --- | --- | --- |
+| Fastest: days to dry | 10 | 7 | iDealwine; Winegrowers Supplies; AWRI |
+| Slowest, selected yeast: days to dry | 42 | 14 | Winegrowers Supplies; AWRI |
+| Slowest, pied de cuve: days to dry | 45 | 17 | Proposal, between the two |
+| Slowest, spontaneous: days to dry | 49 | 21 | UC Davis: about a week more than with added yeast |
+
+- **Start:** the first reading (Q7), at `startedAt`. **End:** density 0.995 (dry).
+- **Start delay:** none on the fastest curve. The slowest curve stays flat for the "Not started" window of the mode (48 h, 72 h or 120 h), then drops over the remaining days. The delay is part of the days above.
+- Rosé uses the white durations (proposal; no source found). Temperature does not change the band in v1.
+- Additions are markers only; the band does not move when the grower adds something.
+- The band says "inside / outside normal". It is not a prediction and never sets the status (D16).
 - Labelled experimental; durations and delays tuned on real curves after the first vintage.
+
+The shape is read off AWRI's chart (approximate). The constants carry their source in the code, like every sourced number in `lib/cantinanana/`:
+
+```ts
+/**
+ * Share of the total drop done at each tenth of the fermentation's duration.
+ * Read off the "optimal fermentation" curve (13 °Baumé to 0 in about 250 h):
+ * AWRI, Fermentation calculator,
+ * https://www.awri.com.au/industry_support/winemaking_resources/wine_fermentation/fermentation_calculator/
+ */
+export const NORMAL_DROP_SHARE = [
+  0, 0.04, 0.11, 0.23, 0.38, 0.53, 0.69, 0.82, 0.92, 0.96, 1,
+] as const;
+```
+
+Between two points the curve is a straight line. Density at time *t* = first density − share(*t*) × (first density − 0.995).
 
 ### Curve checks (`lib/cantinanana/fermentation-curve.ts`)
 
 Pure functions over the readings, unit-tested like `lib/phenology.ts`. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is two readings in a row less than 1 °Oe apart and at least 12 h apart (proposal), so two readings taken minutes apart never count as one.
 
+Two values are used by several checks:
+
+- **Share fermented** = (first °Oe − current °Oe) / (first °Oe + 5), from 0 at the first reading to 1 at density 0.995.
+- **Sugar fermented** (g/L) = share fermented × starting sugar, where starting sugar is estimated from the first reading (Babo × 10 × density). Example: a must at 90 °Oe holds about 198 g/L, so 50 g/L is gone at about 66 °Oe.
+
 | Check | Rule (proposal) | Source |
 | --- | --- | --- |
 | Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous) | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
-| Slowing | Daily drop below ⅓ of the best daily drop so far while density > 1.010 | Idea from AWRI "see the slowdown before the stop"; thresholds to validate |
+| Slowing | Daily drop below ⅓ of the best daily drop so far while density > 1.010 | Idea from AWRI "see the slowdown before the stop"; thresholds to validate. Known false alarm: UC Davis' healthy spontaneous curve has one very fast day, after which this rule would say "Slowing". The only effect is level 1 advice |
 | Stopped / stuck | Plateau with density > 1.000, once the drop has started (before that, "Not started" applies) | BNIC plateau rule |
 | Finished? | Plateau with density ≤ 1.000: "confirm with a sugar test (< 2 g/L)" | BNIC |
 | Temperature | Range shaded on the chart: white 12–18 °C, rosé 14–20 °C (proposal), red 20–28 °C. "Too cold" below the range; for whites a note that activity drops below 15 °C. "Too hot" above the range for whites and rosés; for reds warn above 30 °C, alert above 32 °C | AWRI; Vinetur; Réussir Vigne |
 | pH | Warn at ≤ 3.0 | AWRI |
-| Yeast-hulls hint | °Oe is down to ⅔ of the first reading or less, and no `YEAST_HULLS` addition yet → "Good moment for yeast hulls (20–40 g/hL, max 40) — Demeter/organic hulls for a biodynamic lot". Shown earlier when "Slowing" | Osborne 2018; Lallemand; AEB/Enartis data sheets; López et al. 2000 (20 g/hL); Demeter standard |
+| Aeration hint | Sugar fermented ≥ 50 g/L, share fermented still below ½ (proposal), and no `AERATION` addition yet → "Good moment to aerate the must". If the yeast-hulls hint is due too, both show in one card | OIV Code II.2.1.1; Rosenfeld et al. 2003 |
+| Yeast-hulls hint | Share fermented ≥ ⅓, and no `YEAST_HULLS` addition yet → "Good moment for yeast hulls (20–40 g/hL, max 40) — Demeter/organic hulls for a biodynamic lot". Shown earlier when "Slowing" | Osborne 2018; Lallemand; AEB/Enartis data sheets; López et al. 2000 (20 g/hL); Demeter standard |
 
 ### Spontaneous first: the advice ladder (`lib/cantinanana/fermentation-advice.ts`)
 
@@ -553,11 +567,10 @@ Every advice belongs to one level. The app shows the lowest level that fits the 
 
 | Level | When it is offered | Advice (examples) |
 | --- | --- | --- |
-| 1 — Biodynamic | Always; the only level while the curve is normal or "Slowing" | Before harvest: prepare a pied de cuve (reminder two weeks before the estimated harvest, D14). At crush and pressing: protect the must with argon. During: keep the temperature in range (heat or cool), aerate during the growth phase, Demeter/organic yeast hulls at ⅓ of the fermentation, measure twice a day, no SO₂ during fermentation. After: inert tanks and headspace with argon, one SO₂ dose of 4–6 g/hL at the end of fermentation, within the lot's limit. "Stopped" with 50 g/L of sugar or less: certified-organic neutral yeast is still within Demeter |
-| 2 — Organic (loses Demeter) | "Stopped" with more than 50 g/L of sugar left, or "Not started" well past its window | Selected organic yeast, fresh lees from a dry wine (≤ 5 %), SO₂ up to the organic limit |
-| 3 — Conventional (loses organic) | Same conditions as level 2, if the lot's standard is `CONVENTIONAL` or the grower opted in | Inputs outside the organic list |
+| 1 — Biodynamic | Always; the only level while the curve is normal or "Slowing" | Before harvest: prepare a pied de cuve (reminder two weeks before the estimated harvest, D14). At crush and pressing: protect the must with argon. During: keep the temperature in range (heat or cool), aerate once about 50 g/L of sugar is gone, Demeter/organic yeast hulls at ⅓ of the fermentation, measure twice a day, no SO₂ during fermentation. After: inert tanks and headspace with argon, one SO₂ dose of 4–6 g/hL at the end of fermentation, within the lot's limit. "Stopped" with 50 g/L of sugar or less: certified-organic neutral yeast is still within Demeter |
+| 2 — Organic (loses Demeter) | "Stopped" with more than 50 g/L of sugar left, or as soon as the lot is "Not started" | Selected organic yeast, fresh lees from a dry wine (≤ 5 %), SO₂ up to the organic limit |
 
-- Levels beyond the lot's `standard` are hidden behind a "Show non-biodynamic options" action ("Show conventional options" on an organic lot), offered only when the level 2 conditions are met. The confirmation says what certification the vat would lose **if the grower follows one of them**, asks to tick "I understand", and records the opt-in date. Only the grower can hide them again, from the vat's settings; other vats are not affected. Recording an addition from a level beyond the lot's `standard` lowers it (D8).
+- On a biodynamic lot, level 2 is hidden behind a "Show non-biodynamic options" action, offered only when its conditions are met. On an organic lot it shows directly. The confirmation says the vat would lose Demeter **if the grower follows one of them**, asks to tick "I understand", and records the opt-in date. Only the grower can hide them again, from the vat's settings; other vats are not affected. Recording an addition from level 2 makes the lot organic (D8).
 - The 50 g/L test uses the sugar test (`sugarGL`) when there is one. Without it, the app asks for one instead of guessing from the hydrometer.
 - Every advice links to its source and says "consider", never "add".
 - **SO₂ before fermentation** is a very optional suggestion: never a hint, never a warning. It only appears folded under the argon advice ("If you also want SO₂ at crush: keep it small and adapted to pH; 4 g/hL for healthy grapes, 5–6 g/hL for damaged ones"), because OIV and Demeter both ask for the minimum and no source covers spontaneous fermentation specifically.
@@ -588,24 +601,26 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 
 ### UX
 
-- The fermentation app is **Cantinanana**, its own app inside agricolala's deployment, sharing users and data ([design-docs/cantinanana-app.md](cantinanana-app.md), PR #113). Design: [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu), made from an earlier version of [the Claude Design brief](fermentation-claude-design-brief.md). Where the mockups differ from this doc (name, Babo only, four advice levels, questions since removed), this doc wins. Same shell as agricolala with the "Cantinanana" wordmark; bottom navigation **Vasche · Profilo · Agricolala**, where Agricolala opens an app switcher ("Le tue app": Agricolala for the vineyard, Cantinanana for the cellar). Desktop: the same three entries in the sidebar.
-- List page ("Vasche"): lots grouped into **Da controllare** (not normal: too hot, too cold, stuck, slowing) and **Nella norma**; each card shows name, colour, mode, day and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New fermentation" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q18, only those that apply to the colour and mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
+- The fermentation app is **Cantinanana**, its own app inside agricolala's deployment, sharing users and data ([design-docs/cantinanana-app.md](cantinanana-app.md), PR #113). Design: [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu), made from an earlier version of [the Claude Design brief](fermentation-claude-design-brief.md). Where the mockups differ from this doc (name, Babo only, four advice levels, conventional rules, questions since removed), this doc wins. Same shell as agricolala with the "Cantinanana" wordmark; bottom navigation **Vasche · Profilo · Agricolala**, where Agricolala opens an app switcher ("Le tue app": Agricolala for the vineyard, Cantinanana for the cellar). Desktop: the same three entries in the sidebar.
+- List page ("Vasche"): lots grouped into **Da controllare** (not normal: not started, too hot, too cold, stuck, slowing) and **Nella norma**; each card shows name, colour, mode, day and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New fermentation" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
 - Lot page:
   - Header with status chip and the current hint.
   - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Recharts via `components/ui/chart.tsx`.
   - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH, optional sugar test (g/L). Big numeric inputs for wet hands.
   - "Add addition" dialog: kind, product, dose (g/hL; % of volume for a pied de cuve).
+  - Readings and additions can be edited (same dialogs, filled in) and deleted.
   - Later: season summary card, with the "experimental" label used for coverage.
 - All new strings in `locales/en.json` and `locales/it.json`.
 
 ### Testing
 
-- Unit: the normal band for each colour × mode (start delay, end window), and every curve check on synthetic series (normal inoculated, slow spontaneous start with identical first readings, plateau at 5 °Babo, plateau at −0.5 °Babo, finished at −1.5 °Babo, two readings an hour apart, red at 33 °C).
+- Unit: the normal band for each colour × mode (start delay, days to dry, the fastest curve never above the slowest), and every curve check on synthetic series (normal inoculated, slow spontaneous start with identical first readings, plateau at 5 °Babo, plateau at −0.5 °Babo, finished at −1.5 °Babo, two readings an hour apart, red at 33 °C).
 - Unit: unit conversions (known pairs, below-zero values), and the same fermentation typed in each of the four units giving the same statuses.
 - Unit: the pied de cuve reminder date from `FLOWERING` observations (several parcels, none).
-- Integration: server actions reject readings on another user's lot; creating a lot with only Q1–Q7 works, and the conditional questions (e.g. Q12 for whites) are rejected or ignored; the unit cannot change once the lot has readings.
+- Integration: server actions reject creating, editing or deleting readings and additions on another user's lot; creating a lot with only Q1–Q7 works, and the conditional questions (e.g. Q11 for a lot that is not a pied de cuve) are rejected or ignored; the unit cannot change once the lot has readings.
 - Unit: SO₂ sum of additions against the dry-wine limit by standard and colour; the end-of-fermentation dose never exceeding the limit.
-- Unit: the advice ladder never returns a level above the lot's `standard` unless opted in; a stuck lot at 40 g/L stays at level 1, at 80 g/L reaches level 2.
+- Unit: the aeration hint at 50 g/L fermented, not before, not past half, not after an aeration; both hints due at once give one card.
+- Unit: the advice ladder never returns level 2 for a biodynamic lot unless opted in; a "Not started" lot offers it at once; a stuck lot at 40 g/L stays at level 1, at 80 g/L reaches level 2.
 - E2e: create a lot (spontaneous and biodynamic by default), add three readings and a yeast-hulls addition, see the curve inside the normal band and a level-1 hint; opt in to non-biodynamic options and see the warning.
 
 ## Rollout plan
@@ -614,9 +629,9 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 
 | Phase | Scope | Ships to users? |
 | --- | --- | --- |
-| PR 1 | Models + migration, Zod schemas, actions; lot creation (Q1–Q7, optional details), choice of unit and conversions; add/delete readings and additions; list page and lot page with a table of readings; reached from the cantinanana menu (PR #113) | Yes — usable as a digital fermentation sheet |
+| PR 1 | Models + migration, Zod schemas, actions; lot creation (Q1–Q7, optional details), choice of unit and conversions; add, edit and delete readings and additions; list page and lot page with a table of readings; reached from the cantinanana menu (PR #113) | Yes — usable as a digital fermentation sheet |
 | PR 2 | Curve (must weight + temperature, additions as markers), the "normal fermentation" band by colour and mode, curve checks and status chip, behind the "experimental" label | Yes |
-| PR 3 | Advice on when to add substances: level 1 (pied de cuve reminder, argon at crush, yeast hulls at ⅓, aeration, temperature, no SO₂ during fermentation, SO₂ at the end within the limit), levels 2–3 with the opt-in and certification warning | Yes |
+| PR 3 | Advice on when to add substances: level 1 (pied de cuve reminder, argon at crush, aeration at 50 g/L, yeast hulls at ⅓, temperature, no SO₂ during fermentation, SO₂ at the end within the limit), level 2 with the opt-in and certification warning | Yes |
 
 PR 1 and 2 before the next vintage starts; PR 3 tuned on that vintage's real curves.
 
@@ -626,16 +641,17 @@ PR 1 and 2 before the next vintage starts; PR 3 tuned on that vintage's real cur
 - SO₂ analyses: free and total SO₂, molecular SO₂, dose helper.
 - Off-dry and sweet wines (target style, their SO₂ limits).
 - Water balance: ET₀ in weather history, editable soil reserve per parcel (default 150 mm), water-stress line (nice to have).
+- Vat details: skin maceration, whole bunches, cap management and vat material, once a reminder or advice uses them.
 - Parcel ↔ lot link, malolactic fermentation, connected probes, must turbidity.
 
 ## Open questions and risks
 
 - [x] Pied de cuve reminder: tied to the harvest, estimated at about 100 days after flowering (product owner; D14).
-- [x] Escalation triggers between levels ("Stopped" above 50 g/L, "Not started" past its window): agreed as proposals, tuned on real curves after the first vintage.
+- [x] Escalation triggers between levels ("Stopped" above 50 g/L, "Not started" as soon as it shows): agreed as proposals, tuned on real curves after the first vintage.
 - [x] Start windows (48 h / 72 h / 120 h) and the "slowing" ratio: kept as proposals for now, tuned on real curves from the first vintage before turning warnings red.
-- [ ] Normal band: no source gives a validated reference curve or a maximum daily drop. López et al. 2000 gives eight measured spontaneous curves, on one white variety only. Find more (IFV, ICV, Ribéreau-Gayon) or build the band from the first vintage's curves.
+- [x] Normal band: AWRI's "optimal fermentation" shape between a fastest and a slowest duration (see "Normal fermentation band"), tuned on the first vintage's curves.
 - [x] Navigation: settled by the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) — Cantinanana is its own app with its own bottom navigation and an app switcher to Agricolala (see UX).
-- [x] Spontaneous start window: 5 days (120 h), as in the design (product owner, 7 Dec 2026). In López et al. 2000 a fermentation that went on to finish normally started only around day 4 at 18 °C, so a shorter window could warn about a healthy vat.
+- [x] Spontaneous start window: 5 days (120 h), as in the design (product owner, 7 Dec 2026). In López et al. 2000 a fermentation that went on to finish normally started only around day 4 at 18 °C, so a shorter window could warn about a healthy vat. UC Davis reports healthy starts after 7–10 days or more, so some healthy vats will still get the warning: it says "consider", and the organic options stay behind the opt-in on a biodynamic lot.
 
 - **Risk — false precision:** fermentation advice is guidance; wording says "consider", products are never prescribed, and doses always quote the legal limit.
 - **Later — water balance:** Kc of the vine by stage (FAO-56 or an IFV table?) is still unsourced; the soil reserve is settled (one editable number per parcel, default 150 mm).
@@ -672,6 +688,10 @@ Pages opened for this doc (as of 25 Oct 2026):
 23. [Theron (1 Apr 2020) — The conversion of sugar to alcohol, Wineland](https://wineland.co.za/the-conversion-of-sugar-to-alcohol)
 24. [Winegrowers Supplies — Temperatures for fermentation and storage](https://winegrowers.info/wine-making/temperatures.htm)
 25. [López, Santamaría, Epifanio, Garijo, Gutiérrez (2000) — Yeast hulls: effect on spontaneous fermentation in different vinification conditions, *J. Int. Sci. Vigne Vin* (now *OENO One*) 34(3):131–135](https://oeno-one.eu/article/view/1002) (full text supplied by the product owner, read 7 Dec 2026)
+26. [AWRI — Fermentation calculator (optimal, delayed, slow and stuck curves)](https://www.awri.com.au/industry_support/winemaking_resources/wine_fermentation/fermentation_calculator/) (opened 7 Dec 2026)
+27. [UC Davis Viticulture and Enology — Problem Fermentations](https://wine.ucdavis.edu/industry-info/enology/fermentation-management-guides/wine-fermentation/problem-fermentations) (opened 7 Dec 2026)
+28. [OIV — International Code of Oenological Practices, II.2.1.1 Oxygenation](https://www.oiv.int/node/2225/download/pdf) (opened 7 Dec 2026)
+29. [Rosenfeld, Beauvoit, Blondin, Salmon (2003) — Oxygen consumption by anaerobic *Saccharomyces cerevisiae* under enological conditions: effect on fermentation kinetics, *Applied and Environmental Microbiology*](https://pmc.ncbi.nlm.nih.gov/articles/PMC152411/) (opened 7 Dec 2026)
 
 Abstract only (full text unreachable):
 
