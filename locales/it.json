@@ -208,12 +208,12 @@
 				"description": "Aggiungi una lettura degli zuccheri per vedere come procede: per lo stato ne servono due ad almeno 12 ore di distanza."
 			},
 			"WAITING": {
-				"label": "In attesa di partire",
+				"label": "In attesa",
 				"description": "La fermentazione non è ancora partita. Il tempo è ancora quello abituale."
 			},
 			"FERMENTING": {
 				"label": "In fermentazione",
-				"description": "È partita. Le prossime letture degli zuccheri diranno come procede."
+				"description": "La fermentazione è partita. Le prossime letture degli zuccheri diranno come procede."
 			},
 			"NORMAL": {
 				"label": "Nella norma",
@@ -240,7 +240,7 @@
 			"start": "Fermentazione partita, giorno {day}"
 		},
 		"start": {
-			"record": "È partita",
+			"record": "Segna come partita",
 			"undo": "Annulla",
 			"saving": "Salvataggio…",
 			"recorded": "Partenza registrata",

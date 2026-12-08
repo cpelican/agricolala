@@ -173,7 +173,7 @@ test("draws the curve and moves the vat between groups with its status", async (
 	await expect(status).toContainText("Waiting to start");
 	await expect(curve).toBeVisible();
 
-	const startButton = page.getByRole("button", { name: /^It has started/ });
+	const startButton = page.getByRole("button", { name: /^Mark as started/ });
 	await expect(startButton).toBeVisible();
 
 	// Three days later, a clear drop: it has started without a tap.
@@ -229,7 +229,7 @@ test("records the start from the card, undoes it, and corrects it on the vat's p
 	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
 
 	const card = getCard(page, "Vat 4");
-	const startName = /^It has started\s*: Vat 4$/;
+	const startName = /^Mark as started\s*: Vat 4$/;
 	const start = card.getByRole("button", { name: startName });
 	const undo = card.getByRole("button", { name: /^Undo\s*: Vat 4$/ });
 	await expect(card).toContainText("Waiting to start");
@@ -294,6 +294,6 @@ test("records the start from the card, undoes it, and corrects it on the vat's p
 		.click();
 	await expect(status).toContainText("Waiting to start");
 	await expect(
-		page.getByRole("button", { name: /^It has started\s*: Vat 4$/ }),
+		page.getByRole("button", { name: /^Mark as started\s*: Vat 4$/ }),
 	).toBeVisible();
 });

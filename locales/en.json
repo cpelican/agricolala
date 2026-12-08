@@ -213,7 +213,7 @@
 			},
 			"FERMENTING": {
 				"label": "Fermenting",
-				"description": "It has started. The next must weights will show how it is going."
+				"description": "The fermentation has started. The next must weights will show how it is going."
 			},
 			"NORMAL": {
 				"label": "Normal",
@@ -240,7 +240,7 @@
 			"start": "Fermentation started, day {day}"
 		},
 		"start": {
-			"record": "It has started",
+			"record": "Mark as started",
 			"undo": "Undo",
 			"saving": "Saving…",
 			"recorded": "Start recorded",

@@ -208,12 +208,12 @@
 				"description": "Ajoutez un relevé du sucre pour voir comment elle avance : pour le statut, il en faut deux, à au moins 12 heures d’écart."
 			},
 			"WAITING": {
-				"label": "En attente de départ",
+				"label": "En attente",
 				"description": "La fermentation n’a pas encore démarré. Le délai reste habituel."
 			},
 			"FERMENTING": {
 				"label": "En fermentation",
-				"description": "Elle a démarré. Les prochains relevés du sucre diront comment elle avance."
+				"description": "La fermentation a démarré. Les prochains relevés du sucre diront comment elle avance."
 			},
 			"NORMAL": {
 				"label": "Normale",
@@ -240,7 +240,7 @@
 			"start": "Départ de la fermentation, jour {day}"
 		},
 		"start": {
-			"record": "Elle a démarré",
+			"record": "Marquer démarrée",
 			"undo": "Annuler",
 			"saving": "Enregistrement…",
 			"recorded": "Départ enregistré",

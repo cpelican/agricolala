@@ -23,21 +23,23 @@ const SUCCESS = "border-success-border bg-success-background text-success";
 const INFO = "border-info-border bg-info-background text-info";
 const NEUTRAL = "border-border bg-muted text-neutral-700";
 
-const styles: Record<FermentationStatus, { Icon: LucideIcon; color: string }> =
-	{
-		FAR_TOO_HOT: { Icon: AlertTriangle, color: ALERT },
-		STUCK: { Icon: CirclePause, color: WARNING },
-		NOT_STARTED: { Icon: Hourglass, color: WARNING },
-		SLOWING: { Icon: TrendingDown, color: WARNING },
-		TOO_HOT: { Icon: ThermometerSun, color: WARNING },
-		TOO_COLD: { Icon: ThermometerSnowflake, color: WARNING },
-		LOW_PH: { Icon: Droplet, color: WARNING },
-		FINISHED: { Icon: Flag, color: INFO },
-		TOO_FEW_READINGS: { Icon: CircleHelp, color: NEUTRAL },
-		WAITING: { Icon: Clock, color: NEUTRAL },
-		FERMENTING: { Icon: Waves, color: SUCCESS },
-		NORMAL: { Icon: CheckCircle2, color: SUCCESS },
-	};
+export const STATUS_STYLES: Record<
+	FermentationStatus,
+	{ Icon: LucideIcon; color: string }
+> = {
+	FAR_TOO_HOT: { Icon: AlertTriangle, color: ALERT },
+	STUCK: { Icon: CirclePause, color: WARNING },
+	NOT_STARTED: { Icon: Hourglass, color: WARNING },
+	SLOWING: { Icon: TrendingDown, color: WARNING },
+	TOO_HOT: { Icon: ThermometerSun, color: WARNING },
+	TOO_COLD: { Icon: ThermometerSnowflake, color: WARNING },
+	LOW_PH: { Icon: Droplet, color: WARNING },
+	FINISHED: { Icon: Flag, color: INFO },
+	TOO_FEW_READINGS: { Icon: CircleHelp, color: NEUTRAL },
+	WAITING: { Icon: Clock, color: NEUTRAL },
+	FERMENTING: { Icon: Waves, color: SUCCESS },
+	NORMAL: { Icon: CheckCircle2, color: SUCCESS },
+};
 
 export function StatusChip({
 	status,
@@ -46,7 +48,7 @@ export function StatusChip({
 	status: FermentationStatus;
 	texts: TranslationType["cantinanana"];
 }) {
-	const { Icon, color } = styles[status];
+	const { Icon, color } = STATUS_STYLES[status];
 	return (
 		<span
 			className={cn(

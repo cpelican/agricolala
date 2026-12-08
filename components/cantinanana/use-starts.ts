@@ -9,6 +9,10 @@ import {
 	removeStart,
 	type RecordStartResult,
 } from "@/lib/cantinanana/actions-fermentations";
+import {
+	type FermentationStatus,
+	isWaitingToStart,
+} from "@/lib/cantinanana/fermentation-curve";
 
 /** How long "Undo" stays. Later, the vat's page still corrects or removes the start. */
 const UNDO_MS = 8000;
@@ -95,6 +99,21 @@ export function useStarts() {
 		): Vat => {
 			const change = changes.get(vat.id);
 			return change ? { ...vat, startObservedAt: change.startObservedAt } : vat;
+		},
+		/**
+		 * The status that shows with the start button, or with "Undo", apart from the others:
+		 * it always comes first, so that the button does not move under the finger.
+		 */
+		splitStatuses: (vatId: string, statuses: FermentationStatus[]) => {
+			const startStatus = statuses.find(
+				(status) =>
+					isWaitingToStart([status]) ||
+					(status === "FERMENTING" && changes.has(vatId)),
+			);
+			return {
+				startStatus,
+				otherStatuses: statuses.filter((status) => status !== startStatus),
+			};
 		},
 		start: (vatId: string) => void save(vatId, new Date(), recordStart),
 		undo: (vatId: string) =>
