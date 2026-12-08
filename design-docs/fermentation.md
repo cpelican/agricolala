@@ -588,6 +588,44 @@ Two values are used by several checks:
 
 Every advice belongs to one level. The app shows the lowest level that fits the situation, never more than the lot's `standard` allows unless the grower opts in (D8).
 
+The main path of a lot, with its status in bold and the advice below it:
+
+```mermaid
+flowchart TD
+    waiting["<b>Waiting to start</b><br/>Argon; SO₂ at crush, folded"]
+    notStarted["<b>Not started</b><br/>Argon"]
+    going["<b>Fermenting</b>, then <b>Normal</b><br/>Air once 50 g/L of sugar is gone<br/>Yeast hulls at ⅓<br/>Otherwise: measure twice a day"]
+    few["<b>Too few readings</b><br/>New reading"]
+    slowing["<b>Slowing</b><br/>Yeast hulls now, air if due"]
+    stopped["<b>Stopped</b><br/>Sugar test, yeast hulls"]
+    finished["<b>Finished?</b>"]
+    sugarLeft["Wait before SO₂, test again"]
+    done["One SO₂ dose within the limit<br/>Argon in tank and headspace"]
+    options{{"Organic options<br/>(biodynamic lot: after the warning)"}}
+    organic(["Yeast or fresh lees recorded:<br/>the lot is organic, for good"])
+
+    waiting -->|"start recorded, or clear drop"| going
+    waiting -->|"48, 72 or 120 h without a start"| notStarted
+    notStarted -->|"start recorded, or clear drop"| going
+    going -->|"start recorded, no must weight since"| few
+    few -->|"new must weight"| going
+    going <-->|"drops much less, or faster again"| slowing
+    going -->|"no more drop, sugar left"| stopped
+    slowing -->|"no more drop, sugar left"| stopped
+    stopped -->|"drops again"| going
+    going -->|"no more drop, density 1.000 or less"| finished
+    finished -->|"no sugar test yet, or below 2 g/L"| done
+    finished -->|"test at 2 g/L or more"| sugarLeft
+    sugarLeft -->|"test below 2 g/L"| done
+    stopped -->|"test below 2 g/L"| done
+    notStarted -.-> options
+    stopped -.-> options
+    options -.-> organic
+    organic -.->|"48 h to work, then the readings decide"| going
+```
+
+Not drawn, to keep it readable: advice on a temperature out of range (until the end); a request for a new reading when the last must weight is 48 h old (from "Not started" until the end); and yeast recorded without an advice, which makes the lot organic in any state (D19).
+
 | Level | When it is offered | Advice (examples) |
 | --- | --- | --- |
 | 1 — Biodynamic | Always; the only level while the curve is normal or "Slowing" | Before harvest: prepare a pied de cuve (reminder two weeks before the estimated harvest, D14). At crush and pressing: protect the must with argon. During: keep the temperature in range (heat or cool), aerate once about 50 g/L of sugar is gone, Demeter/organic yeast hulls at ⅓ of the fermentation, measure twice a day, no SO₂ during fermentation. After: inert tanks and headspace with argon, one SO₂ dose of 4–6 g/hL at the end of fermentation, within the lot's limit. |
