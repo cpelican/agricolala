@@ -31,8 +31,6 @@
 		"studio": "npx prisma studio",
 		"aggregations:rebuild": "npx tsx scripts/rebuild-aggregations.ts",
 		"aggregations:rebuild:prod": "scripts/with-prod-db.sh npx tsx scripts/rebuild-aggregations.ts",
-		"research:scan": "npx tsx scripts/research-scan.ts",
-		"research:triage": "npx tsx scripts/research-triage.ts",
 		"fallow": "fallow",
 		"fallow:audit": "fallow audit --base origin/main"
 	},

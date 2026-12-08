@@ -1,10 +1,10 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { Errors } from "@/lib/constants";
+import { isCronRequestAuthorized } from "@/lib/cron-auth";
 import { fetchWeatherHistory } from "@/lib/cron-fetch-weather-history";
 
 export async function GET(request: NextRequest) {
-	const authHeader = request.headers.get("authorization");
-	if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+	if (!isCronRequestAuthorized(request.headers.get("authorization"))) {
 		return NextResponse.json({ error: Errors.UNAUTHORIZED }, { status: 401 });
 	}
 
