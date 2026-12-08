@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { Errors } from "@/lib/constants";
+import { isCronRequestAuthorized } from "@/lib/cron-auth";
 import { suggestTreatments } from "@/lib/cron-suggest-treatments";
 
 /** Vitest/CI only: x-cron-as-of when CRON_ALLOW_AS_OF=true and not Vercel production. */
@@ -24,8 +25,7 @@ function resolveCronReferenceDate(request: NextRequest): Date {
 }
 
 export async function GET(request: NextRequest) {
-	const authHeader = request.headers.get("authorization");
-	if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+	if (!isCronRequestAuthorized(request.headers.get("authorization"))) {
 		return NextResponse.json({ error: Errors.UNAUTHORIZED }, { status: 401 });
 	}
 
