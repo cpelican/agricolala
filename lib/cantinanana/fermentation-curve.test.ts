@@ -126,6 +126,66 @@ describe("must weight", () => {
 		expect(getStatuses(buildVat(daily(mustWeights)))).toEqual([status]);
 	});
 
+	describe("a plateau with sugar left", () => {
+		const getStatusesAfter = (
+			start: number[],
+			plateau: number[],
+			color: WineColor,
+		) =>
+			plateau.map(
+				(_, index) =>
+					getStatuses(
+						buildVat(daily([...start, ...plateau.slice(0, index + 1)]), {
+							color,
+							mustWeightUnit: MustWeightUnit.OECHSLE,
+						}),
+					)[0],
+			);
+
+		it("stops a white after four days, and says it is slowing until then", () => {
+			expect(
+				getStatusesAfter([90, 70, 50, 30], [30, 30, 30, 30], WineColor.WHITE),
+			).toEqual(["SLOWING", "SLOWING", "SLOWING", "STUCK"]);
+		});
+
+		it("stops a white near the end after four days too", () => {
+			expect(
+				getStatusesAfter([90, 60, 30, 6], [6, 6, 6, 6], WineColor.WHITE),
+			).toEqual(["NORMAL", "NORMAL", "NORMAL", "STUCK"]);
+		});
+
+		it.each([WineColor.ROSE, WineColor.RED])("stops a %s at once", (color) => {
+			expect(getStatusesAfter([90, 70, 50, 30], [30], color)).toEqual([
+				"STUCK",
+			]);
+		});
+
+		it("never stops a white that keeps dropping slowly", () => {
+			const tail = [7.2, 6.4, 5.6, 4.8, 4, 3.2, 2.4, 1.6, 0.8];
+			expect(getStatusesAfter([90, 60, 30, 8], tail, WineColor.WHITE)).toEqual(
+				tail.map(() => "NORMAL"),
+			);
+		});
+
+		it("needs a reading from four days before to stop a white", () => {
+			const vat = buildVat(
+				[
+					{ hours: 0, mustWeight: 20 },
+					{ hours: 48, mustWeight: 5 },
+					{ hours: 143, mustWeight: 5 },
+				],
+				{ color: WineColor.WHITE },
+			);
+			expect(getStatuses(vat)).toEqual(["SLOWING"]);
+		});
+
+		it("still calls a dry white finished at the first plateau", () => {
+			expect(getStatusesAfter([90, 60, 30, -5], [-5], WineColor.WHITE)).toEqual(
+				["FINISHED"],
+			);
+		});
+	});
+
 	it("compares daily rates, not readings, on uneven intervals", () => {
 		// 5 °Babo in one day, then 5 in four days, then 2.5 in half a day.
 		const measures = [

@@ -47,6 +47,16 @@ const HOUR_MS = 60 * 60 * 1000;
 const MIN_HOURS_APART = 12;
 /** Two readings less than this apart, in °Oechsle, are the same: a plateau (BNIC 2024). */
 const PLATEAU_OECHSLE = 1;
+/**
+ * How long a plateau with sugar left lasts before the vat counts as stopped. Cool whites
+ * can pause for days and still finish dry, so they get the four days without change that
+ * Parpinello et al. (2020) wait for before calling a fermentation over.
+ */
+const STUCK_HOURS: Record<WineColor, number> = {
+	WHITE: 96,
+	ROSE: MIN_HOURS_APART,
+	RED: MIN_HOURS_APART,
+};
 /** Near the end every fermentation slows down, so "slowing" is only checked above this. */
 const SLOWING_ABOVE_OECHSLE = 10;
 /** Slowing: the daily drop is below this share of the best one so far (idea from AWRI). */
@@ -83,20 +93,26 @@ function getPoints({ readings, mustWeightUnit }: CheckedVat): Point[] {
 	});
 }
 
-/** The change up to a reading, since the last one taken at least 12 hours before it. */
-function getDrop(points: Point[], index: number) {
+/** The change up to a reading, since the last one taken at least `minHours` before it. */
+function getDrop(points: Point[], index: number, minHours = MIN_HOURS_APART) {
 	const point = points.at(index);
 	if (!point) {
 		return null;
 	}
 	const previous = points
 		.slice(0, index)
-		.findLast(({ hours }) => point.hours - hours >= MIN_HOURS_APART);
+		.findLast(({ hours }) => point.hours - hours >= minHours);
 	if (!previous) {
 		return null;
 	}
 	const oechsle = round(previous.oechsle - point.oechsle);
 	return { oechsle, perDay: (oechsle * 24) / (point.hours - previous.hours) };
+}
+
+/** No real change between the last reading and the one at least `minHours` before it. */
+function hasPlateau(points: Point[], minHours: number) {
+	const drop = getDrop(points, points.length - 1, minHours);
+	return drop !== null && Math.abs(drop.oechsle) < PLATEAU_OECHSLE;
 }
 
 function isSlowing(points: Point[], last: Point, dropPerDay: number) {
@@ -133,7 +149,7 @@ function checkMustWeight(vat: CheckedVat): FermentationStatus {
 	if (hasSugar && round(first.oechsle - last.oechsle) < PLATEAU_OECHSLE) {
 		return checkStart(first, last, vat.mode);
 	}
-	if (Math.abs(lastDrop.oechsle) < PLATEAU_OECHSLE) {
+	if (hasPlateau(points, hasSugar ? STUCK_HOURS[vat.color] : MIN_HOURS_APART)) {
 		return hasSugar ? "STUCK" : "FINISHED";
 	}
 	return isSlowing(points, last, lastDrop.perDay) ? "SLOWING" : "NORMAL";
