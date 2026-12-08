@@ -41,6 +41,13 @@ Vitest local: `test:db:start` first (Next **3001**, `.env.test`). E2e: `npm run 
 
 `npm run tsc` auto-runs `pretsc`, which regenerates the Prisma client from the checked-out schema, removes stale `.next/dev/types` left by a stopped dev server, and regenerates route types with `next typegen`. A fresh session (or a session in a worktree with a different schema) needs no manual setup; run `npm install` first if dependencies are missing or out of sync with `package.json`.
 
+## When to write tests
+
+- Prefer e2e for user-facing behaviour: extend an existing spec before adding a new one.
+- Add a Vitest test only when the logic is complicated: calculations, date or stage rules, many branches, access rules across users.
+- No tests for simple code: one-line checks, thin wrappers, constants, plain rendering.
+- Never add a test only to satisfy fallow or raise coverage. `health.maxCrap` in `.fallowrc.json` is set to 110 so untested functions are flagged from about 10 branches (the default, 30, flags them from 5). fallow does not see e2e coverage: if it still flags a function, simplify it, or test it if the logic is complicated.
+
 ## Before finishing
 
 - **API / lib / server:** integration tests above (local: `test:db:start` first).
