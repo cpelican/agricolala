@@ -42,7 +42,7 @@
 			"emptyDescription": "Una vasca per ogni mosto che fermenta. Per crearla servono la data di raccolta e una prima lettura di zuccheri e temperatura.",
 			"vintage": "Annata {year}",
 			"day": "Giorno {day}",
-			"startedToday": "Iniziata nelle ultime 24 ore",
+			"inVatFor": "In vasca da {time}",
 			"lastRead": "letta {ago}",
 			"noReadings": "Ancora nessuna lettura",
 			"toCheck": "Da controllare",
@@ -128,8 +128,7 @@
 			"inoculatedWarning": "Demeter non ammette i lieviti selezionati all’inizio. Per questa vasca è più adatto il biologico.",
 			"harvestedAt": "Uva raccolta il",
 			"harvestedAtHint": "L’ultimo giorno, se più di uno",
-			"startedAt": "Fermentazione iniziata il",
-			"startedAtHint": "O il mosto è entrato in vasca",
+			"filledAt": "Quando è entrato il mosto in vasca?",
 			"firstReading": "Prima lettura",
 			"unit": "Unità",
 			"volume": "Volume in vasca",
@@ -155,7 +154,7 @@
 		"vat": {
 			"standard": "Regole",
 			"harvestedAt": "Uva raccolta",
-			"startedAt": "Inizio",
+			"filledAt": "Mosto in vasca",
 			"volume": "Volume",
 			"volumeValue": "{litres} L",
 			"grapeHealth": "Uve",
@@ -167,7 +166,7 @@
 				"HEATING": "Si può scaldare",
 				"BOTH": "Si può raffreddare e scaldare"
 			},
-			"atTheStart": "All’inizio",
+			"about": "Dati della vasca",
 			"lastReading": "Ultima lettura",
 			"status": "Stato"
 		},
@@ -178,11 +177,11 @@
 			},
 			"STUCK": {
 				"label": "Ferma",
-				"description": "Gli zuccheri non scendono più, ma ne restano ancora."
+				"description": "Gli zuccheri non scendono, ma ne restano ancora."
 			},
 			"NOT_STARTED": {
 				"label": "Non partita",
-				"description": "Nessun calo dalla prima lettura, e il tempo abituale per partire è passato."
+				"description": "Nessuna partenza registrata e nessun calo netto degli zuccheri, e il tempo abituale per partire è passato."
 			},
 			"SLOWING": {
 				"label": "Rallenta",
@@ -206,7 +205,15 @@
 			},
 			"TOO_FEW_READINGS": {
 				"label": "Poche letture",
-				"description": "Per lo stato servono due letture degli zuccheri ad almeno 12 ore di distanza."
+				"description": "Aggiungi una lettura degli zuccheri per vedere come procede: per lo stato ne servono due ad almeno 12 ore di distanza."
+			},
+			"WAITING": {
+				"label": "In attesa di partire",
+				"description": "La fermentazione non è ancora partita. Il tempo è ancora quello abituale."
+			},
+			"FERMENTING": {
+				"label": "In fermentazione",
+				"description": "È partita. Le prossime letture degli zuccheri diranno come procede."
 			},
 			"NORMAL": {
 				"label": "Nella norma",
@@ -216,7 +223,7 @@
 		"curve": {
 			"title": "Curva",
 			"chartLabel": "Zuccheri e temperatura per giorno",
-			"days": "Giorni dall’inizio",
+			"days": "Giorni da quando il mosto è in vasca",
 			"leftAxis": "a sinistra",
 			"rightAxis": "a destra",
 			"normalBand": "Fermentazione normale",
@@ -229,7 +236,23 @@
 				"INSIDE": "L’ultima lettura degli zuccheri è dentro la fascia normale.",
 				"ABOVE": "L’ultima lettura degli zuccheri è sopra la fascia normale: più lenta del solito.",
 				"BELOW": "L’ultima lettura degli zuccheri è sotto la fascia normale: più veloce del solito."
-			}
+			},
+			"start": "Fermentazione partita, giorno {day}"
+		},
+		"start": {
+			"record": "È partita",
+			"undo": "Annulla",
+			"saving": "Salvataggio…",
+			"recorded": "Partenza registrata",
+			"startedAt": "Fermentazione partita",
+			"notRecorded": "data non registrata",
+			"edit": "Modifica la partenza della fermentazione",
+			"newTitle": "Partenza della fermentazione",
+			"editTitle": "Partenza della fermentazione",
+			"description": "Quando l’hai vista partire: schiuma, bollicine, calore o cappello che sale.",
+			"saved": "Partenza salvata",
+			"deleted": "Partenza rimossa",
+			"deleteTitle": "Rimuovere la partenza registrata?"
 		},
 		"readings": {
 			"title": "Letture",
@@ -274,8 +297,8 @@
 			"name": "Dai un nome alla vasca",
 			"color": "Scegli un colore",
 			"date": "Scegli una data tra il 2000 e oggi",
-			"beforeStart": "Scegli il giorno d’inizio della fermentazione o uno successivo",
-			"startBeforeHarvest": "Più di due settimane prima della raccolta. Controlla le due date.",
+			"beforeFilling": "Scegli il giorno in cui il mosto è entrato in vasca o uno successivo",
+			"filledBeforeHarvest": "Più di due settimane prima della raccolta. Controlla le due date.",
 			"mustWeight": "Scrivi un valore adatto all’unità",
 			"temperature": "Tra −5 e 50 °C",
 			"ph": "Tra 2 e 5",

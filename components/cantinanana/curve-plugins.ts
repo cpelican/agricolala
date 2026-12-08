@@ -5,8 +5,8 @@ import type {
 } from "@/lib/cantinanana/fermentation-chart";
 import { curveColors } from "./curve-colors";
 
-// What Chart.js does not draw by itself: the normal ranges behind the readings and the
-// numbered additions above them.
+// What Chart.js does not draw by itself: the normal ranges and the start of the fermentation
+// behind the readings, and the numbered additions above them.
 
 const MARKER_RADIUS = 9;
 const MARKER_SPACING = 2 * MARKER_RADIUS + 1;
@@ -77,6 +77,36 @@ export function createRangesPlugin(
 					curveColors.temperature,
 				);
 			}
+		},
+	};
+}
+
+const START_DIAMOND_RADIUS = 6;
+
+/** A line on the day the fermentation started, with a diamond on the axis of the days. */
+export function createStartPlugin(start: number | null): Plugin<"line"> {
+	return {
+		id: "start",
+		beforeDatasetsDraw({ ctx, chartArea: { top, bottom }, scales }) {
+			if (start === null) {
+				return;
+			}
+			const x = scales.x.getPixelForValue(start);
+			ctx.save();
+			ctx.strokeStyle = curveColors.start;
+			ctx.fillStyle = curveColors.start;
+			ctx.lineWidth = 2;
+			ctx.beginPath();
+			ctx.moveTo(x, top);
+			ctx.lineTo(x, bottom);
+			ctx.stroke();
+			ctx.beginPath();
+			ctx.moveTo(x, bottom - START_DIAMOND_RADIUS);
+			ctx.lineTo(x + START_DIAMOND_RADIUS, bottom);
+			ctx.lineTo(x, bottom + START_DIAMOND_RADIUS);
+			ctx.lineTo(x - START_DIAMOND_RADIUS, bottom);
+			ctx.fill();
+			ctx.restore();
 		},
 	};
 }

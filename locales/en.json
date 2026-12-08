@@ -42,7 +42,7 @@
 			"emptyDescription": "One vat for each must that ferments. To create one, you need the picking date and a first reading of sugar and temperature.",
 			"vintage": "Vintage {year}",
 			"day": "Day {day}",
-			"startedToday": "Started in the last 24 hours",
+			"inVatFor": "In the vat for {time}",
 			"lastRead": "read {ago}",
 			"noReadings": "No readings yet",
 			"toCheck": "To check",
@@ -128,8 +128,7 @@
 			"inoculatedWarning": "Demeter does not allow selected yeast at the start. Organic fits this vat better.",
 			"harvestedAt": "Grapes picked on",
 			"harvestedAtHint": "Last day, if several",
-			"startedAt": "Fermentation started on",
-			"startedAtHint": "Or the must went into the vat",
+			"filledAt": "When did the must go into the vat?",
 			"firstReading": "First reading",
 			"unit": "Unit",
 			"volume": "Volume in the vat",
@@ -155,7 +154,7 @@
 		"vat": {
 			"standard": "Rules",
 			"harvestedAt": "Grapes picked",
-			"startedAt": "Started",
+			"filledAt": "Must in the vat",
 			"volume": "Volume",
 			"volumeValue": "{litres} L",
 			"grapeHealth": "Grapes",
@@ -167,7 +166,7 @@
 				"HEATING": "Can be heated",
 				"BOTH": "Can be cooled and heated"
 			},
-			"atTheStart": "At the start",
+			"about": "About this vat",
 			"lastReading": "Last reading",
 			"status": "Status"
 		},
@@ -178,11 +177,11 @@
 			},
 			"STUCK": {
 				"label": "Stopped",
-				"description": "The must weight has stopped dropping and there is sugar left."
+				"description": "The must weight is not dropping and there is sugar left."
 			},
 			"NOT_STARTED": {
 				"label": "Not started",
-				"description": "No drop since the first reading, and the usual time to start has passed."
+				"description": "No start recorded and no clear drop in must weight, and the usual time to start has passed."
 			},
 			"SLOWING": {
 				"label": "Slowing",
@@ -206,7 +205,15 @@
 			},
 			"TOO_FEW_READINGS": {
 				"label": "Too few readings",
-				"description": "The status needs two must weights at least 12 hours apart."
+				"description": "Add a must weight to see how it is going: the status needs two, at least 12 hours apart."
+			},
+			"WAITING": {
+				"label": "Waiting to start",
+				"description": "The fermentation has not started yet. Still within the usual time."
+			},
+			"FERMENTING": {
+				"label": "Fermenting",
+				"description": "It has started. The next must weights will show how it is going."
 			},
 			"NORMAL": {
 				"label": "Normal",
@@ -216,7 +223,7 @@
 		"curve": {
 			"title": "Curve",
 			"chartLabel": "Must weight and temperature by day",
-			"days": "Days since the start",
+			"days": "Days since the must went into the vat",
 			"leftAxis": "left",
 			"rightAxis": "right",
 			"normalBand": "Normal fermentation",
@@ -229,7 +236,23 @@
 				"INSIDE": "The last must weight is inside the normal band.",
 				"ABOVE": "The last must weight is above the normal band: slower than usual.",
 				"BELOW": "The last must weight is below the normal band: faster than usual."
-			}
+			},
+			"start": "Fermentation started, day {day}"
+		},
+		"start": {
+			"record": "It has started",
+			"undo": "Undo",
+			"saving": "Saving…",
+			"recorded": "Start recorded",
+			"startedAt": "Fermentation started",
+			"notRecorded": "not recorded",
+			"edit": "Edit the start of the fermentation",
+			"newTitle": "Start of the fermentation",
+			"editTitle": "Start of the fermentation",
+			"description": "When you saw it start: foam, bubbles, warmth or a rising cap.",
+			"saved": "Start saved",
+			"deleted": "Start removed",
+			"deleteTitle": "Remove the recorded start?"
 		},
 		"readings": {
 			"title": "Readings",
@@ -274,8 +297,8 @@
 			"name": "Give the vat a name",
 			"color": "Choose a colour",
 			"date": "Choose a date between 2000 and today",
-			"beforeStart": "Choose the day the fermentation started, or a later one",
-			"startBeforeHarvest": "More than two weeks before the picking date. Check both dates.",
+			"beforeFilling": "Choose the day the must went into the vat, or a later one",
+			"filledBeforeHarvest": "More than two weeks before the picking date. Check both dates.",
 			"mustWeight": "Type a value that fits the unit",
 			"temperature": "Between −5 and 50 °C",
 			"ph": "Between 2 and 5",

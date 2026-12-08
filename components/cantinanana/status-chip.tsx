@@ -5,11 +5,13 @@ import {
 	CirclePause,
 	Droplet,
 	Flag,
+	Clock,
 	Hourglass,
 	type LucideIcon,
 	ThermometerSnowflake,
 	ThermometerSun,
 	TrendingDown,
+	Waves,
 } from "lucide-react";
 import type { FermentationStatus } from "@/lib/cantinanana/fermentation-curve";
 import type { TranslationType } from "@/lib/i18n/dictionaries";
@@ -32,6 +34,8 @@ const styles: Record<FermentationStatus, { Icon: LucideIcon; color: string }> =
 		LOW_PH: { Icon: Droplet, color: WARNING },
 		FINISHED: { Icon: Flag, color: INFO },
 		TOO_FEW_READINGS: { Icon: CircleHelp, color: NEUTRAL },
+		WAITING: { Icon: Clock, color: NEUTRAL },
+		FERMENTING: { Icon: Waves, color: SUCCESS },
 		NORMAL: { Icon: CheckCircle2, color: SUCCESS },
 	};
 

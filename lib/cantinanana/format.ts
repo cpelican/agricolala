@@ -70,12 +70,36 @@ export function formatReading(
 		.join(" · ");
 }
 
-/** Full days since the start, the time axis of the fermentation: "Day 6". */
-export function formatDay(startedAt: Date, now: Date, texts: CellarTexts) {
-	const day = Math.floor((now.getTime() - startedAt.getTime()) / DAY_MS);
-	return day < 1
-		? texts.vats.startedToday
-		: texts.vats.day.replace("{day}", String(day));
+/** "20 minutes", "5 hours", "2 days": full units, at least one minute. */
+function formatDuration(ms: number, locale: Locale) {
+	const [unit, unitMs] =
+		ms >= DAY_MS
+			? (["day", DAY_MS] as const)
+			: ms >= HOUR_MS
+				? (["hour", HOUR_MS] as const)
+				: (["minute", 60_000] as const);
+	return formatNumber(Math.max(1, Math.floor(ms / unitMs)), locale, {
+		style: "unit",
+		unit,
+		unitDisplay: "long",
+	});
+}
+
+/**
+ * The time axis of the fermentation, in full days since the must went into the vat: "Day 6".
+ * On the first day, and while it waits to start: "In the vat for 5 hours".
+ */
+export function formatTimeInVat(
+	filledAt: Date,
+	isWaiting: boolean,
+	now: Date,
+	locale: Locale,
+	texts: CellarTexts,
+) {
+	const elapsed = now.getTime() - filledAt.getTime();
+	return isWaiting || elapsed < DAY_MS
+		? texts.vats.inVatFor.replace("{time}", formatDuration(elapsed, locale))
+		: texts.vats.day.replace("{day}", String(Math.floor(elapsed / DAY_MS)));
 }
 
 /** "3 hours ago", "2 days ago". Does not depend on the time zone, so the server can write it. */

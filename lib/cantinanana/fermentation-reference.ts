@@ -17,8 +17,9 @@ const NORMAL_DROP_SHARE = [
 export const DRY_DENSITY = 0.995;
 
 /**
- * How long each mode can take to start, in hours. Proposals: spontaneous starts took up to
- * about 4 days in López et al. 2000, and 7 to 10 days or more at UC Davis.
+ * How long each mode can take to start once the must is in the vat, in hours. Proposals:
+ * spontaneous starts took up to about 4 days in López et al. 2000, and 7 to 10 days or more
+ * at UC Davis.
  */
 export const START_WINDOW_HOURS: Record<FermentationMode, number> = {
 	[FermentationMode.INOCULATED]: 48,
@@ -75,8 +76,9 @@ function getDropShare(progress: number) {
 }
 
 /**
- * The fastest and the slowest normal density over time, from the first must weight on the
- * start day to dry. The points are where either curve bends: straight lines join them.
+ * The fastest and the slowest normal density over time, from the first must weight, on the
+ * day the vat was filled, to dry. The points are where either curve bends: straight lines
+ * join them.
  * Empty when the first must weight is already that of a dry wine.
  */
 export function getNormalBand(

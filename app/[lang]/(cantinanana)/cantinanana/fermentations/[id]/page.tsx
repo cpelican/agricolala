@@ -10,7 +10,15 @@ import { Header } from "@/components/layout/header";
 import { LocaleLink } from "@/components/locale/locale-link";
 import { apps } from "@/lib/app-shell";
 import { getFermentation } from "@/lib/cantinanana/data-fetcher";
-import { formatAgo, formatDay, formatReading } from "@/lib/cantinanana/format";
+import {
+	getStatuses,
+	isWaitingToStart,
+} from "@/lib/cantinanana/fermentation-curve";
+import {
+	formatAgo,
+	formatReading,
+	formatTimeInVat,
+} from "@/lib/cantinanana/format";
 import { requireCantinananaAccess } from "@/lib/cantinanana/require-access";
 import { getLanguageAsLocale } from "@/lib/i18n/locale";
 import { tServer } from "@/lib/i18n/server";
@@ -41,11 +49,20 @@ export default async function FermentationPage({
 				<ChevronLeft aria-hidden="true" className="size-[18px]" />
 				{texts.vats.title}
 			</LocaleLink>
-			<Header title={vat.name} eyebrow={formatDay(vat.startedAt, now, texts)} />
+			<Header
+				title={vat.name}
+				eyebrow={formatTimeInVat(
+					vat.filledAt,
+					isWaitingToStart(getStatuses(vat, now)),
+					now,
+					locale,
+					texts,
+				)}
+			/>
 			{/* Room at the bottom for the floating "Add reading" button. */}
 			<div className="flex flex-col gap-4 px-4 pb-24">
 				<VatType vat={vat} locale={locale} texts={texts} />
-				<VatStatus vat={vat} texts={texts} />
+				<VatStatus vat={vat} now={now} />
 				{lastReading && (
 					<p className="m-0 flex flex-col gap-0.5">
 						<span className="text-[13px] leading-[18px] text-neutral-600">

@@ -18,7 +18,7 @@ const form: NewVatForm = {
 	name: "Vat 1",
 	color: WineColor.RED,
 	harvestedOn: "2026-09-19",
-	startedOn: "2026-09-20",
+	filledOn: "2026-09-20",
 	mustWeight: "21,5",
 	temperature: "20",
 };
@@ -43,7 +43,7 @@ test("reports missing answers and a picking date in the future together", () => 
 		name: "",
 		color: null,
 		harvestedOn: tomorrow,
-		startedOn: toDayInput(new Date()),
+		filledOn: toDayInput(new Date()),
 	});
 	expect(vat).toBeNull();
 	expect([...errors].sort()).toEqual(["color", "harvestedAt", "name"]);
@@ -52,7 +52,7 @@ test("reports missing answers and a picking date in the future together", () => 
 test("refuses tomorrow as the picking date, even with every other answer right", () => {
 	const { vat, errors } = validate({
 		harvestedOn: toDayInput(addDays(new Date(), 1)),
-		startedOn: toDayInput(new Date()),
+		filledOn: toDayInput(new Date()),
 	});
 	expect(vat).toBeNull();
 	expect([...errors]).toEqual(["harvestedAt"]);
@@ -73,7 +73,7 @@ test("only keeps the details of the chosen mode", () => {
 	expect(spontaneous?.yeast).toBeUndefined();
 
 	const piedDeCuve = getDetails(FermentationMode.PIED_DE_CUVE);
-	// Without a date of its own, it is added when the vat starts.
+	// Without a date of its own, it is added with the must.
 	expect(piedDeCuve?.piedDeCuve).toEqual({
 		addedAt: new Date("2026-09-20T12:00"),
 		dose: 5,

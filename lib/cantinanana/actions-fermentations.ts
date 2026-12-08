@@ -18,15 +18,17 @@ import {
 	mustWeightUnitSchema,
 	readingSchema,
 	type ReadingInput,
+	startSchema,
+	type StartInput,
 } from "./fermentation-schemas";
 import { getCantinananaSession } from "./require-access";
 
 const idSchema = z.string().min(1);
 
-// A reading can be taken any time on the day the vat started. The dialog checks the
-// grower's own day; the server does not know it, so it allows one day (25 h when clocks change).
-const getEarliestReading = (startedAt: Date) =>
-	new Date(startedAt.getTime() - 25 * 60 * 60 * 1000);
+// Readings and the start count from any time on the day the vat was filled. The dialogs check
+// the grower's own day; the server does not know it, so it allows one day (25 h when clocks change).
+const getEarliestMoment = (filledAt: Date) =>
+	new Date(filledAt.getTime() - 25 * 60 * 60 * 1000);
 
 // Checks access, runs the change for the signed-in user, then refreshes Cantinanana's pages.
 async function runAsUser<Result>(
@@ -64,7 +66,7 @@ async function getOwnLot(
 ) {
 	const lot = await db.fermentation.findFirst({
 		where: { id: idSchema.parse(fermentationId), userId },
-		select: { id: true, mustWeightUnit: true, startedAt: true },
+		select: { id: true, mustWeightUnit: true, filledAt: true },
 	});
 	if (!lot) {
 		throw new Error(Errors.RESOURCE_NOT_FOUND);
@@ -84,11 +86,11 @@ export async function createFermentation(input: CreateFermentationInput) {
 				...piedDeCuve,
 				kind: FermentationAdditionKind.PIED_DE_CUVE,
 			},
-			// The form asks no date: selected yeast goes in when the fermentation starts.
+			// The form asks no date: selected yeast goes in with the must.
 			yeast && {
 				...yeast,
 				kind: FermentationAdditionKind.YEAST,
-				addedAt: lot.startedAt,
+				addedAt: lot.filledAt,
 			},
 		].filter((addition) => addition !== undefined);
 
@@ -99,13 +101,45 @@ export async function createFermentation(input: CreateFermentationInput) {
 				userId,
 				vintage: lot.harvestedAt.getUTCFullYear(),
 				readings: {
-					// The baseline of the curve: taken at the start.
-					create: { measuredAt: lot.startedAt, mustWeight, temperatureC, ph },
+					// The baseline of the curve: taken when the vat was filled.
+					create: { measuredAt: lot.filledAt, mustWeight, temperatureC, ph },
 				},
 				additions: { create: additions.map(toAdditionData) },
 			},
 			select: { id: true },
 		});
+	});
+}
+
+/** Records that the fermentation has started, now. A start already recorded is kept. */
+export async function recordStart(fermentationId: string) {
+	await runAsUser("recording start", async (userId) => {
+		const lot = await getOwnLot(prisma, fermentationId, userId);
+		await prisma.fermentation.updateMany({
+			where: { id: lot.id, userId, startObservedAt: null },
+			data: { startObservedAt: new Date() },
+		});
+	});
+}
+
+export async function updateStart(fermentationId: string, input: StartInput) {
+	await runAsUser("updating start", async (userId) => {
+		const lot = await getOwnLot(prisma, fermentationId, userId);
+		const { count } = await prisma.fermentation.updateMany({
+			where: { id: lot.id, userId },
+			data: startSchema(getEarliestMoment(lot.filledAt)).parse(input),
+		});
+		assertFound(count);
+	});
+}
+
+export async function removeStart(fermentationId: string) {
+	await runAsUser("removing start", async (userId) => {
+		const { count } = await prisma.fermentation.updateMany({
+			where: { id: idSchema.parse(fermentationId), userId },
+			data: { startObservedAt: null },
+		});
+		assertFound(count);
 	});
 }
 
@@ -131,7 +165,7 @@ export async function createReading(
 			);
 			const reading = readingSchema(
 				mustWeightUnit,
-				getEarliestReading(lot.startedAt),
+				getEarliestMoment(lot.filledAt),
 			).parse(input);
 
 			if (mustWeightUnit !== lot.mustWeightUnit) {
@@ -160,7 +194,7 @@ export async function updateReading(readingId: string, input: ReadingInput) {
 		const current = await prisma.fermentationReading.findFirst({
 			where,
 			select: {
-				fermentation: { select: { mustWeightUnit: true, startedAt: true } },
+				fermentation: { select: { mustWeightUnit: true, filledAt: true } },
 			},
 		});
 		if (!current) {
@@ -168,7 +202,7 @@ export async function updateReading(readingId: string, input: ReadingInput) {
 		}
 		const { measuredAt, mustWeight, temperatureC, ph, sugarGL } = readingSchema(
 			current.fermentation.mustWeightUnit,
-			getEarliestReading(current.fermentation.startedAt),
+			getEarliestMoment(current.fermentation.filledAt),
 		).parse(input);
 
 		const { count } = await prisma.fermentationReading.updateMany({

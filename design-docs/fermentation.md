@@ -38,6 +38,8 @@ Files the feature reads from, extends or copies patterns from.
 | Oechsle (°Oe) | Must-weight unit used in Switzerland and Germany: (density − 1) × 1000, so 1.090 is 90 °Oe. One of the units a grower can pick, and the step used to convert between the others. |
 | Fermentation curve | Must weight (in the unit the winemaker chose) and temperature plotted against time. |
 | Lag phase | Hours to days before the must weight starts dropping. |
+| Filling (messa in vasca, mise en cuve) | When the must goes into the vat: day 0 of the curve. The fermentation usually starts later. |
+| Observed start | When the winemaker sees the fermentation start (foam, bubbles, warmth, a rising cap) and records it. |
 | Sluggish fermentation (fermentazione stentata, fermentation languissante) | The drop slows down well before the must is dry. |
 | Stuck fermentation (arresto fermentativo, arrêt de fermentation) | The drop stops with sugar still left. |
 | Spontaneous fermentation | Uses the yeasts naturally on the grapes and in the cellar (indigenous yeasts). |
@@ -81,15 +83,17 @@ Review of this doc (product owner, 4 Nov and 7 Dec 2026):
 - "Slowing" is decided by the daily drop, not by the normal band. Organic options are offered as soon as a vat is "Not started".
 - Readings and additions can be edited and deleted.
 - The pied de cuve reminder follows the **harvest**, estimated at about 100 days after flowering.
+- Winemakers add a vat when they come back from harvest, when the fermentation has usually **not started yet** (8 Dec 2026). The vat's card shows that it still has to start, and they record the start directly from the card, without a modal.
 
 ## Status
 
-As of 8 Dec 2026. PR 1 is merged and PR 2 is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
+As of 8 Dec 2026. PR 1 and PR 2 are merged; recording the start from the card is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
 
 | Phase | PR | State |
 | --- | --- | --- |
 | v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | Merged |
-| v1 · PR 2 — curve with the "normal fermentation" band and status chip | [#126](https://github.com/cpelican/agricolala/pull/126) | In review |
+| v1 · PR 2 — curve with the "normal fermentation" band and status chip | [#126](https://github.com/cpelican/agricolala/pull/126) | Merged |
+| v1 · Start from the card — vats added on harvest day, waiting to start, start recorded with one tap | PR_LINK | In review |
 | v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
 
@@ -339,11 +343,11 @@ The grower creates a lot in the cellar, on the phone, often with wet hands. So t
 | --- | --- | --- | --- | --- |
 | Q1 | Name of the vat | Text ("Vasca 1") | List | `name` |
 | Q2 | White, rosé or red? | White · Rosé · Red | Potential alcohol factor (17 vs 18 g/L per % vol), temperature ranges (whites 12–18 °C, reds 20–28 °C, alert > 32 °C), SO₂ limit (Demeter 140 vs 100 mg/L dry), normal band | `color` |
-| Q3 | How will it ferment? | Spontaneous (default) · Pied de cuve · Selected yeast | "Not started" window, advice ladder, Demeter status | `mode` |
+| Q3 | How will it ferment? | Spontaneous (default) · Pied de cuve · Selected yeast | How long the vat can wait before "Not started", advice ladder, Demeter status | `mode` |
 | Q4 | Which rules do you follow? | Biodynamic (default) · Organic | Highest advice level shown, SO₂ limit, allowed inputs. With "Selected yeast" (Q3), the form says Demeter does not allow it at the start and suggests Organic; the grower decides | `standard` |
 | Q5 | When were the grapes picked? | Date (last picking day if several) | Days between last sulfur/copper spray and harvest, rain in the 30 days before harvest (season summary, later) | `harvestedAt` |
-| Q6 | When did the fermentation start (or the must go into the vat)? | Date, default today | Time axis of the curve, "not started" window | `startedAt` |
-| Q7 | First reading | Unit (Babo · Brix · Oechsle · density; default: the one used for the last lot, Babo for the first), must weight, temperature | Baseline of the curve: ⅓ of the drop for the yeast-hulls hint, "not started" check, potential alcohol (17 g/L of sugar per % vol for white and rosé, 18 g/L for red) | `mustWeightUnit`, first `FermentationReading` |
+| Q6 | When did the must go into the vat? | Date, default today | Day 0 of the curve and of the band, start of the "Not started" window | `filledAt` |
+| Q7 | First reading | Unit (Babo · Brix · Oechsle · density; default: the one used for the last lot, Babo for the first), must weight, temperature | Baseline of the curve: ⅓ of the drop for the yeast-hulls hint, the drop that shows the fermentation has started, potential alcohol (17 g/L of sugar per % vol for white and rosé, 18 g/L for red) | `mustWeightUnit`, first `FermentationReading` |
 
 **Recommended (step 2 — "Add details", each skippable):**
 
@@ -352,12 +356,14 @@ The grower creates a lot in the cellar, on the phone, often with wet hands. So t
 | Q8 | Volume in the vat | Always | Litres | Turns g/hL advice into grams to weigh (yeast hulls, SO₂) | `volumeL` |
 | Q9 | How healthy were the grapes? Were they sorted? | Always | Healthy · Some rot · Much rot (botrytis / sour rot); sorting: none · in the vineyard · at the sorting table | SO₂ dose (4 g/hL healthy vs 5–6 damaged), higher SO₂ need with botrytis (OIV); later together with the botrytis treatments recorded in the vineyard (D15) | `grapeHealth`, `sorting` |
 | Q10 | Did you protect the must at crush or in the press? | Always | Nothing · Argon / inert gas · SO₂: dose (g/hL of SO₂ or metabisulfite), date | Argon: curve marker. SO₂: starts the SO₂ budget | first `INERT_GAS` or `SO2` addition |
-| Q11 | Pied de cuve: when was it started, what share of the volume? | Mode = pied de cuve | Date; % of the vat's volume (often 5–10 %) | Curve marker, start window | `PIED_DE_CUVE` addition, dose in % of volume |
-| Q12 | Which yeast, how much? | Mode = selected yeast | Product, g/hL; organic? | Curve marker; Demeter allows only certified-organic neutral yeast for a stuck fermentation | `YEAST` addition |
+| Q11 | Pied de cuve: when was it started, what share of the volume? | Mode = pied de cuve | Date; % of the vat's volume (often 5–10 %) | Curve marker | `PIED_DE_CUVE` addition, dose in % of volume |
+| Q12 | Which yeast, how much? | Mode = selected yeast | Product, g/hL; organic? | Curve marker on the day the must went into the vat; Demeter allows only certified-organic neutral yeast for a stuck fermentation | `YEAST` addition |
 | Q13 | Can you cool or heat the vat? | Always | No · Cool · Heat · Both | Only shows temperature advice the grower can act on (Demeter allows heating/cooling to steer the fermentation, red mash up to 35 °C) | `temperatureControl` |
 | Q14 | pH of the must | Always | Number | pH ≤ 3.0 warning | first reading (`ph`) |
 
-Not asked here: soil reserve and irrigation (they belong to the parcel, for the water balance, later), and the style of wine: v1 assumes every lot is meant to be dry. Skin maceration, whole bunches, cap management and vat material are left for later: nothing in v1 uses them.
+Not asked here: when the fermentation started. The vat is created on harvest day, usually before that; the grower records the start later, from the vat's card (D18).
+
+Not asked either: soil reserve and irrigation (they belong to the parcel, for the water balance, later), and the style of wine: v1 assumes every lot is meant to be dry. Skin maceration, whole bunches, cap management and vat material are left for later: nothing in v1 uses them.
 
 ### Data model
 
@@ -432,7 +438,8 @@ model Fermentation {
   standard    FermentationStandard @default(BIODYNAMIC)
   color       WineColor
   harvestedAt DateTime         // Q5: pre-harvest windows
-  startedAt   DateTime         // Q6
+  filledAt    DateTime         @map("startedAt") // Q6: when the must went into the vat, day 0 of the curve
+  startObservedAt DateTime?    // D18: when the grower saw the fermentation start; null until recorded
   mustWeightUnit MustWeightUnit // Q7: fixed once the lot has readings
   // Optional details (Q8–Q14)
   volumeL            Float?
@@ -483,7 +490,7 @@ model FermentationAddition {
 }
 ```
 
-Run `npx prisma migrate dev --name add_fermentation` after editing the schema; no hand-written SQL.
+Migrations come from `npx prisma migrate dev --name <short_description>` after editing the schema; no hand-written SQL. The column behind `filledAt` is called `startedAt`: only the Prisma field has the clearer name, so production never renames or drops a column.
 
 ### Decisions
 
@@ -505,7 +512,8 @@ Run `npx prisma migrate dev --name add_fermentation` after editing the schema; n
 | D14 | Pied de cuve reminder: estimated harvest = first `FLOWERING` observation of the year + 100 days, on the parcel that flowered first; reminder 14 days before | Tied to the harvest, which follows flowering by about 100 days (product owner). 14 days leaves time to pick the starter up to a week early, and some margin if harvest comes sooner than 100 days. No `FLOWERING` observation, no reminder |
 | D15 | Later: add Botrytis and Sour rot to the disease catalogue (seed), with Botrytis stage levels from the matrix in `design-docs/phenological-stage.md` | Growers record their treatments against botrytis like any other; the season summary reads them instead of guessing from rain |
 | D16 | "Slowing" comes from the daily drop only; the normal band is a visual guide and never sets a status | The band is not validated yet; comparing a vat with itself does not depend on it (product owner) |
-| D17 | A reading can be taken from the day the vat started, at any time that day, never on an earlier day. The **baseline** is the earliest reading with a must weight; at the same time, the one created first | A past start day is stored as noon, so a reading from that morning is real and comes before the creation reading. The dialog checks the grower's local day; the server, which does not know it, allows 25 h before `startedAt` |
+| D17 | A reading can be taken from the day the must went into the vat, at any time that day, never on an earlier day. The **baseline** is the earliest reading with a must weight; at the same time, the one created first | A past filling day is stored as noon, so a reading from that morning is real and comes before the creation reading. The dialog checks the grower's local day; the server, which does not know it, allows 25 h before `filledAt` |
+| D18 | The **observed start** is its own optional date, recorded with one tap on the card. A clear drop in must weight (3 °Oe) also counts as started, without a tap. Day N, the band and the curve keep counting from the filling | The vat is created before the fermentation starts (product owner). The band's slowest curve already includes the start delay, so moving day 0 to the observed start would count it twice. A grower who forgets to tap still gets the right status. The tap saves the server's time; a corrected date follows the same rule as readings (D17) and is never in the future |
 
 ### Normal fermentation band (`lib/cantinanana/fermentation-reference.ts`)
 
@@ -520,8 +528,8 @@ The band is the area between a **fastest** and a **slowest** normal curve. Both 
 | Slowest, pied de cuve: days to dry | 45 | 17 | Proposal, between the two |
 | Slowest, spontaneous: days to dry | 49 | 21 | UC Davis: about a week more than with added yeast |
 
-- **Start:** the baseline (D17), usually the first reading (Q7), drawn at `startedAt`. Earlier readings from the start day are drawn at day 0. **End:** density 0.995 (dry).
-- **Start delay:** none on the fastest curve. The slowest curve stays flat for the "Not started" window of the mode (48 h, 72 h or 120 h), then drops over the remaining days. The delay is part of the days above.
+- **Start:** the baseline (D17), usually the first reading (Q7), drawn at `filledAt`. Earlier readings from the filling day are drawn at day 0. The observed start (D18) is marked on the curve and does not move the band. **End:** density 0.995 (dry).
+- **Start delay** (from the filling): none on the fastest curve. The slowest curve stays flat for the "Not started" window of the mode (48 h, 72 h or 120 h), then drops over the remaining days. The delay is part of the days above.
 - Rosé uses the white durations (proposal; no source found). Temperature does not change the band in v1.
 - Additions are markers only; the band does not move when the grower adds something.
 - The band says "inside / outside normal". It is not a prediction and never sets the status (D16).
@@ -545,7 +553,15 @@ Between two points the curve is a straight line. Density at time *t* = first den
 
 ### Curve checks (`lib/cantinanana/fermentation-curve.ts`)
 
-Pure functions over the readings, unit-tested like `lib/phenology.ts`. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is a drop of less than 1 °Oe, or a rise, between two readings at least 12 h apart (proposal), so two readings taken minutes apart never count as one. With sugar left, a white only counts as stopped once the plateau has lasted four days: less than 1 °Oe since a reading at least 96 h older.
+Pure functions over the vat, its readings and the time now, unit-tested like `lib/phenology.ts`. Only the wait for the start and the time given to a recorded start depend on now; the other checks are about the last reading. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is a drop of less than 1 °Oe, or a rise, between two readings at least 12 h apart (proposal), so two readings taken minutes apart never count as one. With sugar left, a white only counts as stopped once the plateau has lasted four days: less than 1 °Oe since a reading at least 96 h older.
+
+A vat has **started** as soon as one of these is true:
+
+- the last must weight is at least 3 °Oe below the highest one (proposal). Less can be one step of the hydrometer; the highest counts because a must can get sweeter after the first reading;
+- the last density is 1.000 or less;
+- the grower recorded the start (D18).
+
+Vats without a recorded start follow the first two rules, so one that is dropping or finished never waits for a tap.
 
 Two values are used by several checks:
 
@@ -554,9 +570,12 @@ Two values are used by several checks:
 
 | Check | Rule (proposal) | Source |
 | --- | --- | --- |
-| Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous), and the last reading is not dropping either (a must can get sweeter after the first one). Before that, a total drop under 3 °Oe is still a normal start, so one step of the hydrometer never leads to "Stopped" | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
+| Waiting to start | Not started, and less than 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous) since the must went into the vat. Normal, even with one reading or none | Same windows as "Not started" |
+| Not started | Still not started once that window has passed | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
+| Fermenting | Started, but too early to say how it goes: a recorded start without a clear drop yet, for 48 h (whites: 96 h) or while the must weight still drops slowly; or a clear drop between readings less than 12 h apart. Normal | Proposal |
+| Too few readings | A recorded start older than that, with no must weight taken since to confirm it; or a single must weight at density 1.000 or less. To check: the grower has to take a reading | Proposal |
 | Slowing | Daily drop below ⅓ of the best daily drop so far while density > 1.010 | Idea from AWRI "see the slowdown before the stop"; thresholds to validate. Known false alarm: UC Davis' healthy spontaneous curve has one very fast day, after which this rule would say "Slowing". The only effect is level 1 advice |
-| Stopped / stuck | Plateau with density > 1.000, once the drop has started (before that, "Not started" applies). Whites: only after four days; until then "Slowing" can show above 1.010, and nothing below it | BNIC plateau rule; four days for whites from Parpinello et al. 2020. Rosés keep the short rule: no source for them yet |
+| Stopped / stuck | Plateau with density > 1.000, once the must weight has clearly dropped. After a recorded start without a clear drop: only from a reading taken at least 48 h after it (whites: 96 h), so the must weight has time to drop, and a vat that never drops is not hidden. Whites: only after four days; until then "Slowing" can show above 1.010, and nothing below it | BNIC plateau rule; four days for whites from Parpinello et al. 2020. Rosés keep the short rule: no source for them yet |
 | Finished? | Plateau with density ≤ 1.000: "confirm with a sugar test (< 2 g/L)" | BNIC |
 | Temperature | Range shaded on the chart: white 12–18 °C, rosé 14–20 °C (proposal), red 20–28 °C. "Too cold" below the range; for whites a note that activity drops below 15 °C. "Too hot" above the range for whites and rosés; for reds warn above 30 °C, alert above 32 °C | AWRI; Vinetur; Réussir Vigne |
 | pH | Warn at ≤ 3.0 | AWRI |
@@ -585,7 +604,7 @@ Every advice belongs to one level. The app shows the lowest level that fits the 
 - **Limit** from the lot's `standard` and `color`: the dry-wine rows of the table in the research section (D11).
 - **Near the limit** from 80 % of it: "consider not adding more".
 - **Added so far**: the sum of `SO2` additions in mg/L, shown as "at least" (yeasts make SO₂ too).
-- **Hints:** "No SO₂ during fermentation" when a reading shows the fermentation is active; "Good moment to sulphite" once the fermentation is finished, with the note "if you want malolactic fermentation, wait until it is over" (OIV); "Above 80 % of the limit" before any further addition; "Restarting a stuck fermentation: a small SO₂ addition first, with yeast hulls" (OIV).
+- **Hints:** "No SO₂ during fermentation" once the vat has started (by a drop or a recorded start) and until it is finished; "Good moment to sulphite" once the fermentation is finished, with the note "if you want malolactic fermentation, wait until it is over" (OIV); "Above 80 % of the limit" before any further addition; "Restarting a stuck fermentation: a small SO₂ addition first, with yeast hulls" (OIV).
 - Dose shown at the end of fermentation: 4–6 g/hL (Réussir Vigne 2025), capped so that the sum stays under the lot's limit.
 
 **Later:** measured free and total SO₂ replacing the sum, molecular SO₂ from free SO₂ and pH, and a dose helper from a free SO₂ target.
@@ -604,25 +623,32 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 ### UX
 
 - The fermentation app is **Cantinanana**, its own app inside agricolala's deployment, sharing users and data ([design-docs/cantinanana-app.md](cantinanana-app.md), PR #113). Design: [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu), made before the 7 Dec 2026 review. Where the mockups differ from this doc (name, Babo only, four advice levels, conventional rules, questions since removed), this doc wins. Same shell as agricolala with the "Cantinanana" wordmark; the app name in the header ("Cantinanana ▾", "Agricolala ▾") opens an app switcher in both apps ("Le tue app": Agricolala for the vineyard, Cantinanana for the cellar). Bottom navigation **Vasche · Profilo**; the switcher is the way back to agricolala. Desktop: the same two entries in the sidebar.
-- List page ("Vasche"): lots grouped into **Da controllare** (not normal: not started, too hot, too cold, stuck, slowing) and **Nella norma**; each card shows name, colour, mode, day and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New vat" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
+- List page ("Vasche"): lots grouped into **Da controllare** (not started, too hot, too cold, low pH, stuck, slowing, too few readings) and **Nella norma** (waiting to start, fermenting, normal, probably finished); each card shows name, colour, mode, day (while waiting: how long the must has been in the vat) and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New vat" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
+- Recording the start, on the card and on the lot page:
+  - While the vat is "Waiting to start" or "Not started", it has an **"It has started"** button. A tap saves at once: no modal, no confirmation. Other problems (temperature, pH) keep their chips next to the waiting one.
+  - The chip changes to "Fermenting" straight away and the button becomes "Undo" for 8 seconds. During that time the card keeps its place in the list. If the save fails, the app says so and the vat goes back to waiting. A double tap saves once and never presses "Undo".
+  - The link to the vat covers the rest of the card; the button is beside it, not inside it.
 - Lot page:
   - Header with status chip and the current hint.
-  - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Chart.js via `components/ui/chart-wrapper.tsx`, with must weight in the upper part of the chart and temperature below it, so the two shaded ranges never overlap.
+  - Once started, the date and time of the observed start, or "not recorded". A dialog corrects or removes it.
+  - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, a line on the observed start, the "normal fermentation" band shaded behind the readings. Chart.js via `components/ui/chart-wrapper.tsx`, with must weight in the upper part of the chart and temperature below it, so the two shaded ranges never overlap.
   - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH, optional sugar test (g/L). Big numeric inputs for wet hands.
   - "New addition" dialog: kind, product, dose (g/hL; % of volume for a pied de cuve).
   - Readings and additions can be edited (same dialogs, filled in) and deleted.
   - Later: season summary card, with the "experimental" label used for coverage.
-- All new strings in `locales/en.json` and `locales/it.json`.
+- All new strings in `locales/en.json`, `locales/it.json` and `locales/fr.json`.
 
 ### Testing
 
 - Unit: the normal band for each colour × mode (start delay, days to dry, the fastest curve never above the slowest), and every curve check on synthetic series (normal inoculated, slow spontaneous start with identical first readings, plateau at 5 °Babo, plateau at −0.5 °Babo, finished at −1.5 °Babo, two readings an hour apart, red at 33 °C).
+- Unit: the wait for the start (each mode just before and after its window, with one reading or none, next to a cold vat), a start shown by a drop, and a recorded start (just after the tap, flat readings before and after 48 h or 96 h, no reading since).
 - Unit: unit conversions (known pairs, below-zero values), and the same fermentation typed in each of the four units giving the same statuses.
 - Unit: the pied de cuve reminder date from `FLOWERING` observations (several parcels, none).
-- Integration: server actions reject creating, editing or deleting readings and additions on another user's lot; creating a lot with only Q1–Q7 works, and the conditional questions (e.g. Q11 for a lot that is not a pied de cuve) are rejected or ignored; the unit cannot change once the lot has readings.
+- Integration: server actions reject creating, editing or deleting readings and additions on another user's lot; creating a lot with only Q1–Q7 works, and the conditional questions (e.g. Q11 for a lot that is not a pied de cuve) are rejected or ignored; the unit cannot change once the lot has readings. Recording, correcting and removing the start: refused on another user's lot, in the future or before the filling day; a second tap keeps the first start.
 - Unit: SO₂ sum of additions against the dry-wine limit by standard and colour; the end-of-fermentation dose never exceeding the limit.
 - Unit: the aeration hint at 50 g/L fermented, not before, not past half, not after an aeration; both hints due at once give one card.
 - Unit: the advice ladder never returns level 2 for a biodynamic lot unless opted in; a "Not started" lot offers it at once; a stuck lot at 40 g/L stays at level 1, at 80 g/L reaches level 2.
+- E2e: create a lot, see it wait, start it from the card without leaving the list, undo, correct the date on the lot page; a failed save goes back to waiting.
 - E2e: create a lot (spontaneous and biodynamic by default), add three readings and a yeast-hulls addition, see the curve inside the normal band and a level-1 hint; opt in to non-biodynamic options and see the warning.
 
 ## Rollout plan
@@ -633,9 +659,10 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 | --- | --- | --- |
 | PR 1 | Models + migration, Zod schemas, actions; lot creation (Q1–Q7, optional details), choice of unit and conversions; add, edit and delete readings and additions; list page and lot page with a table of readings; reached from the cantinanana menu (PR #113) | Yes — usable as a digital fermentation sheet |
 | PR 2 | Curve (must weight + temperature, additions as markers), the "normal fermentation" band by colour and mode, curve checks and status chip, behind the "experimental" label | Yes |
+| Start from the card | Filling date instead of a start date at creation; "Waiting to start" and "Fermenting"; the start recorded from the card, with undo, and corrected on the lot page; the start on the curve | Yes |
 | PR 3 | Advice on when to add substances: level 1 (pied de cuve reminder, argon at crush, aeration at 50 g/L, yeast hulls at ⅓, temperature, no SO₂ during fermentation, SO₂ at the end within the limit), level 2 with the opt-in and certification warning | Yes |
 
-PR 1 and 2 before the next vintage starts; PR 3 tuned on that vintage's real curves.
+PR 1, PR 2 and the start from the card before the next vintage starts; PR 3, whose advice depends on whether a vat has started, tuned on that vintage's real curves.
 
 **Later (not planned yet), roughly in this order**
 

@@ -30,7 +30,7 @@ export const getInitialForm = (unit: MustWeightUnit) => ({
 	mode: answer<FermentationMode>(FermentationMode.SPONTANEOUS),
 	standard: answer<FermentationStandard>(FermentationStandard.BIODYNAMIC),
 	harvestedOn: "",
-	startedOn: toDayInput(new Date()),
+	filledOn: toDayInput(new Date()),
 	mustWeightUnit: unit,
 	mustWeight: "",
 	temperature: "",
@@ -59,7 +59,7 @@ const toRequiredAnswers = (form: NewVatForm) => ({
 	mode: form.mode,
 	standard: form.standard,
 	harvestedAt: form.harvestedOn,
-	startedAt: dayToInstant(form.startedOn),
+	filledAt: dayToInstant(form.filledOn),
 	mustWeightUnit: form.mustWeightUnit,
 	mustWeight: parseDecimal(form.mustWeight),
 	temperatureC: parseDecimal(form.temperature),
@@ -91,7 +91,7 @@ function toPiedDeCuve(form: NewVatForm) {
 		return undefined;
 	}
 	return {
-		addedAt: dayToInstant(form.piedDeCuveOn || form.startedOn),
+		addedAt: dayToInstant(form.piedDeCuveOn || form.filledOn),
 		dose: parseDecimal(form.piedDeCuveShare),
 	};
 }

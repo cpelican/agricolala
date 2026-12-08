@@ -30,7 +30,7 @@ export function ReadingDialog({
 	reading,
 	onClose,
 }: {
-	vat: Pick<FermentationDetail, "id" | "mustWeightUnit" | "startedAt"> & {
+	vat: Pick<FermentationDetail, "id" | "mustWeightUnit" | "filledAt"> & {
 		hasReadings: boolean;
 	};
 	reading?: VatReading;
@@ -47,7 +47,7 @@ export function ReadingDialog({
 	const [form, setForm] = useState(() => getReadingForm(reading, unit, locale));
 
 	const getSave = () => {
-		const result = readingSchema(unit, startOfDay(vat.startedAt)).safeParse(
+		const result = readingSchema(unit, startOfDay(vat.filledAt)).safeParse(
 			toReadingAnswers(form, getMoment()),
 		);
 		if (!result.success) {
@@ -96,7 +96,7 @@ export function ReadingDialog({
 				label={texts.form.when}
 				error={getErrorText(errors, {
 					measuredAt: texts.errors.date,
-					"measuredAt.beforeStart": texts.errors.beforeStart,
+					"measuredAt.beforeFilling": texts.errors.beforeFilling,
 				})}
 			/>
 		</EntryDialog>

@@ -27,15 +27,12 @@ export function getFermentations(userId: string) {
 			vintage: true,
 			color: true,
 			mode: true,
-			startedAt: true,
+			filledAt: true,
+			startObservedAt: true,
 			mustWeightUnit: true,
 			readings: { select: readingSelect, orderBy: readingOrder },
 		},
-		orderBy: [
-			{ vintage: "desc" },
-			{ startedAt: "desc" },
-			{ createdAt: "desc" },
-		],
+		orderBy: [{ vintage: "desc" }, { filledAt: "desc" }, { createdAt: "desc" }],
 	});
 }
 export type FermentationListItem = Awaited<
@@ -53,7 +50,8 @@ export function getFermentation(id: string, userId: string) {
 			mode: true,
 			standard: true,
 			harvestedAt: true,
-			startedAt: true,
+			filledAt: true,
+			startObservedAt: true,
 			mustWeightUnit: true,
 			volumeL: true,
 			grapeHealth: true,
