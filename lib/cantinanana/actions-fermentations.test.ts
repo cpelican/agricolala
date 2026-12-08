@@ -15,15 +15,20 @@ import { cleanDatabase } from "@/test/setup-utilities";
 import { getTestPrisma } from "@/test/test-prisma-client";
 import {
 	createAddition,
+	deleteAddition,
+	hideOrganicOptions,
+	showOrganicOptions,
+	updateAddition,
+} from "./actions-additions";
+import {
 	createFermentation,
 	createReading,
-	deleteAddition,
 	deleteReading,
 	recordStart,
 	removeStart,
-	updateAddition,
 	updateReading,
 	updateStart,
+	updateVatDetails,
 } from "./actions-fermentations";
 import {
 	getDefaultMustWeightUnit,
@@ -154,14 +159,16 @@ describe("[Integration] fermentation actions", () => {
 			]);
 		});
 
-		test("saves the selected yeast with the must", async () => {
+		test("saves the selected yeast with the must, in an organic vat", async () => {
 			const { id } = await createFermentation({
 				...requiredAnswers,
 				mode: FermentationMode.INOCULATED,
 				details: { yeast: { productName: "Yeast A", dose: 20, organic: true } },
 			});
 
-			expect((await getOwnVat(id)).additions).toMatchObject([
+			const vat = await getOwnVat(id);
+			expect(vat.standard).toBe(FermentationStandard.ORGANIC);
+			expect(vat.additions).toMatchObject([
 				{
 					kind: FermentationAdditionKind.YEAST,
 					addedAt: filledAt,
@@ -268,6 +275,10 @@ describe("[Integration] fermentation actions", () => {
 			() => recordStart(vatId),
 			() => updateStart(vatId, { startObservedAt: measuredAt }),
 			() => removeStart(vatId),
+			() => createAddition(vatId, addition, "YEAST_HULLS"),
+			() => showOrganicOptions(vatId),
+			() => hideOrganicOptions(vatId),
+			() => updateVatDetails(vatId, { volumeL: 500 }),
 		];
 
 		test("another grower cannot see or change it", async () => {
@@ -490,6 +501,7 @@ describe("[Integration] fermentation actions", () => {
 					dose: null,
 					doseUnit: null,
 					organic: null,
+					adviceLevel: null,
 				},
 			]);
 

@@ -1,8 +1,10 @@
 import { ChevronLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AdditionsSection } from "@/components/cantinanana/additions-section";
+import { AdviceSection } from "@/components/cantinanana/advice-section";
 import { CurveSection } from "@/components/cantinanana/curve-section";
 import { ReadingsSection } from "@/components/cantinanana/readings-section";
+import { So2Section } from "@/components/cantinanana/so2-section";
 import { VatStatus } from "@/components/cantinanana/vat-status";
 import { VatSummary } from "@/components/cantinanana/vat-summary";
 import { VatType } from "@/components/cantinanana/vat-type";
@@ -10,10 +12,8 @@ import { Header } from "@/components/layout/header";
 import { LocaleLink } from "@/components/locale/locale-link";
 import { apps } from "@/lib/app-shell";
 import { getFermentation } from "@/lib/cantinanana/data-fetcher";
-import {
-	getStatuses,
-	isWaitingToStart,
-} from "@/lib/cantinanana/fermentation-curve";
+import { getAdvice } from "@/lib/cantinanana/fermentation-advice";
+import { isWaitingToStart } from "@/lib/cantinanana/fermentation-curve";
 import {
 	formatAgo,
 	formatReading,
@@ -38,6 +38,7 @@ export default async function FermentationPage({
 
 	const texts = tServer(locale).cantinanana;
 	const now = new Date();
+	const advice = getAdvice(vat, now);
 	const lastReading = vat.readings.at(0);
 
 	return (
@@ -53,7 +54,7 @@ export default async function FermentationPage({
 				title={vat.name}
 				eyebrow={formatTimeInVat(
 					vat.filledAt,
-					isWaitingToStart(getStatuses(vat, now)),
+					isWaitingToStart(advice.statuses),
 					now,
 					locale,
 					texts,
@@ -63,6 +64,7 @@ export default async function FermentationPage({
 			<div className="flex flex-col gap-4 px-4 pb-24">
 				<VatType vat={vat} locale={locale} texts={texts} />
 				<VatStatus vat={vat} now={now} />
+				<AdviceSection vat={vat} advice={advice} />
 				{lastReading && (
 					<p className="m-0 flex flex-col gap-0.5">
 						<span className="text-[13px] leading-[18px] text-neutral-600">
@@ -77,6 +79,7 @@ export default async function FermentationPage({
 				<CurveSection vat={vat} texts={texts} />
 				<ReadingsSection vat={vat} />
 				<AdditionsSection vat={vat} />
+				<So2Section vat={vat} phase={advice.phase} />
 				<VatSummary vat={vat} locale={locale} texts={texts} />
 			</div>
 		</>

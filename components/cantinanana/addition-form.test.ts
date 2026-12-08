@@ -54,6 +54,7 @@ test("opens a saved addition with its own answers", () => {
 		dose: 2.5,
 		doseUnit: DoseUnit.G_PER_HL,
 		organic: null,
+		adviceLevel: null,
 	} satisfies Partial<VatAddition>;
 	expect(getAdditionForm(saved, "fr")).toEqual({
 		kind: FermentationAdditionKind.SO2,

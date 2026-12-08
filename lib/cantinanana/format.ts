@@ -13,6 +13,12 @@ export const formatNumber = (
 	options: Intl.NumberFormatOptions = { maximumFractionDigits: 2 },
 ) => new Intl.NumberFormat(locale, options).format(value);
 
+/** Puts the values in a text's {placeholders}. */
+export const fillText = (text: string, values: Record<string, string>) =>
+	text.replace(/\{(\w+)\}/g, (placeholder, name: string) =>
+		Object.hasOwn(values, name) ? values[name] : placeholder,
+	);
+
 // Density is written with three decimals: 1.090, not 1.09.
 const mustWeightDigits = (unit: MustWeightUnit) =>
 	unit === MustWeightUnit.DENSITY

@@ -7,6 +7,7 @@ import {
 	createObservationsForParcels,
 	createStandaloneObservation,
 	getCurrentStagesByParcel,
+	getFirstFlowering,
 	getObservationsForPeriod,
 } from "./phenology-observations";
 import {
@@ -254,5 +255,34 @@ describe("[Integration] phenology observations", () => {
 			PhenologicalStage.DORMANT,
 			PhenologicalStage.FLOWERING,
 		]);
+	});
+
+	test("finds the first flowering on the grower's own and shared vineyards only", async () => {
+		const { testUser } = testData;
+		const getFirst = () =>
+			getFirstFlowering(testPrisma, testUser.id, daysAgo(30), NOW);
+		const flower = (parcelId: string, days: number) =>
+			testPrisma.phenologyObservation.create({
+				data: {
+					parcelId,
+					stage: PhenologicalStage.FLOWERING,
+					observedAt: daysAgo(days),
+				},
+			});
+		const otherUser = await createOtherUser();
+		const otherParcel = await createParcel(otherUser.id);
+		await flower(otherParcel.id, 10);
+		const orchard = await createParcel(testUser.id);
+		await testPrisma.parcel.update({
+			where: { id: orchard.id },
+			data: { type: "PEACHES" },
+		});
+		await flower(orchard.id, 12);
+		expect(await getFirst()).toBeNull();
+
+		await testPrisma.parcelMember.create({
+			data: { parcelId: otherParcel.id, userId: testUser.id },
+		});
+		expect((await getFirst())?.observedAt).toEqual(daysAgo(10));
 	});
 });

@@ -23,10 +23,11 @@ const emptyForm: AdditionForm = {
 	isOrganic: false,
 };
 
-/** What the dialog's fields hold when it opens. */
+/** What the dialog's fields hold when it opens, for a saved addition or a new one. */
 export const getAdditionForm = (
 	addition: VatAddition | undefined,
 	locale: Locale,
+	prefilled: Partial<AdditionForm> = {},
 ): AdditionForm =>
 	addition
 		? {
@@ -36,7 +37,7 @@ export const getAdditionForm = (
 				so2Form: "SO2",
 				isOrganic: addition.organic ?? false,
 			}
-		: emptyForm;
+		: { ...emptyForm, ...prefilled };
 
 /** A saved dose is already converted to SO₂: asking what was weighed would convert it twice. */
 export const hasSavedSo2Dose = (addition: VatAddition | undefined) =>

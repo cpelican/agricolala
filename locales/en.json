@@ -125,7 +125,7 @@
 			"color": "Colour",
 			"mode": "How will it ferment?",
 			"standard": "Which rules do you follow?",
-			"inoculatedWarning": "Demeter does not allow selected yeast at the start. Organic fits this vat better.",
+			"inoculatedWarning": "Demeter does not allow selected yeast, so this vat is organic.",
 			"harvestedAt": "Grapes picked on",
 			"harvestedAtHint": "Last day, if several",
 			"filledAt": "When did the must go into the vat?",
@@ -308,6 +308,137 @@
 			"dosePercent": "Between 0 and 100 %",
 			"product": "100 characters at most",
 			"measures": "Fill in at least one measure"
+		},
+		"advice": {
+			"title": "To consider now",
+			"levels": {
+				"BIODYNAMIC": "Within Demeter",
+				"ORGANIC": "Organic, not Demeter"
+			},
+			"sources": "Sources",
+			"disclaimer": "Guidance, not a rule: your certifier has the last word.",
+			"record": "Record: {kind}",
+			"dose": "Usual dose: {dose}.",
+			"hullsLimit": "EU limit: {limit}. For Demeter, only Demeter or organic hulls.",
+			"grams": "For {litres} L: {grams}.",
+			"so2Grams": "For {litres} L: {grams} of SO₂, or {metabisulfite} of metabisulfite.",
+			"so2Limit": "Recorded so far: at least {added} mg/L. Limit for this vat: {limit} mg/L.",
+			"cappedDose": "Less than usual, to stay within the limit.",
+			"confirmEnd": "First confirm the end with a sugar test: below 2 g/L.",
+			"restartSo2": "Before restarting, the OIV recommends a small SO₂ addition against bacteria, together with yeast hulls.",
+			"roseRange": "We found no source for rosés: this range is our estimate.",
+			"crushSo2": "If you also want SO₂ at crush",
+			"crushSo2Text": "Keep it small and adapted to the pH. It can delay a spontaneous start.",
+			"leesLitres": "At most {litres} L for this vat.",
+			"freshLees": "Fresh lees",
+			"items": {
+				"NEW_MUST_WEIGHT": {
+					"title": "Consider a new reading first",
+					"text": "There is no must weight from the last two days, so nothing says how the vat is going now. Measure the must weight and the temperature before deciding."
+				},
+				"NEW_TEMPERATURE": {
+					"title": "Consider measuring the temperature again",
+					"text": "The last one was outside the normal range, but it is more than two days old."
+				},
+				"MEASURE": {
+					"title": "Consider measuring twice a day",
+					"text": "Must weight and temperature, at least once a day and ideally twice, until the must weight stops dropping."
+				},
+				"COOL": {
+					"title": "Consider cooling the vat",
+					"text": "The usual range for this colour is {min}–{max} °C. Demeter allows cooling and heating to steer the fermentation."
+				},
+				"HEAT": {
+					"title": "Consider warming the vat",
+					"text": "The usual range for this colour is {min}–{max} °C. Demeter allows cooling and heating to steer the fermentation."
+				},
+				"SUGAR_TEST": {
+					"title": "Consider a sugar test",
+					"text": "It shows how much sugar is really left: near the end, alcohol changes what the hydrometer shows. Below 2 g/L the fermentation is over, and nothing needs restarting."
+				},
+				"SUGAR_LEFT": {
+					"title": "Consider waiting before any SO₂",
+					"text": "The must weight has stopped dropping, but the sugar test still shows {sugar} g/L. The fermentation is over below 2 g/L: consider testing again."
+				},
+				"AERATION": {
+					"title": "Good moment to aerate the must",
+					"text": "About 50 g/L of sugar is gone. Consider giving the yeasts some air, with an aerated pump-over for example: it helps them withstand the alcohol."
+				},
+				"YEAST_HULLS": {
+					"title": "Good moment for yeast hulls",
+					"text": "Consider yeast hulls: they help the yeasts finish, above all when the fermentation struggles."
+				},
+				"AERATION_AND_HULLS": {
+					"title": "Good moment for air and yeast hulls",
+					"text": "Consider giving the yeasts some air, with an aerated pump-over for example, and yeast hulls. Both help them finish."
+				},
+				"CRUSH_ARGON": {
+					"title": "Consider argon to protect the must",
+					"text": "Before the fermentation, an inert gas keeps air away from the must while you press it, move it or let it settle."
+				},
+				"END_SO2": {
+					"title": "Good moment to sulphite",
+					"text": "Consider one dose rather than several: splitting it raises bound SO₂. If you want malolactic fermentation, wait until it is over."
+				},
+				"NO_MORE_SO2": {
+					"title": "Consider adding no more SO₂",
+					"text": "The SO₂ recorded is already at 80 % of the limit or more, and yeasts make some too."
+				},
+				"SO2_DOSE_MISSING": {
+					"title": "Consider filling in the missing SO₂ dose",
+					"text": "An SO₂ addition was recorded without its dose. Without it, the app cannot say how much this vat can still take."
+				},
+				"END_ARGON": {
+					"title": "Consider argon in the tank and headspace",
+					"text": "It keeps air away from the wine and helps you use less SO₂. A full vessel protects better than any gas. The organic rules do not allow bubbling argon through the wine."
+				},
+				"ORGANIC_YEAST": {
+					"title": "Consider selected organic yeast",
+					"text": "To get the fermentation going. Follow the dose on the packet."
+				},
+				"FRESH_LEES": {
+					"title": "Consider fresh lees from a dry wine",
+					"text": "Organic lees, up to the EU organic limit: 5 % of the vat’s volume."
+				}
+			},
+			"options": {
+				"title": "Non-biodynamic options",
+				"organicTitle": "Organic options",
+				"available": "The organic rules allow more for a vat in this state. Demeter does not.",
+				"show": "Show non-biodynamic options",
+				"warningTitle": "These options are not biodynamic",
+				"warning": "If you follow one of them, this vat loses Demeter certification. Looking changes nothing. Once you record one, the vat becomes organic and cannot go back to biodynamic in the app. Your other vats are not affected.",
+				"understand": "I understand",
+				"confirm": "Show the options",
+				"shown": "Options shown",
+				"shownSince": "Shown since {date}",
+				"hide": "Hide non-biodynamic options",
+				"hidden": "Options hidden",
+				"so2Limit": "Under the organic rules, the SO₂ limit for this vat would be {organic} mg/L instead of {biodynamic}."
+			},
+			"followWarning": "If you save this, the vat becomes organic and loses Demeter. Deleting the addition later does not change that.",
+			"staysOrganic": "The vat stays organic, even if you change or delete this addition."
+		},
+		"so2": {
+			"title": "SO₂ added",
+			"amount": "At least {added} of {limit} mg/L",
+			"explanation": "The limit is on total SO₂ in a dry wine of this colour ({standard}). Yeasts make SO₂ too, so only an analysis gives the real total.",
+			"nearLimit": "At 80 % of the limit or more. Consider adding no more.",
+			"overLimit": "Above the limit ({standard}).",
+			"missingDose": "One SO₂ addition has no dose, so the real sum is higher.",
+			"during": "No SO₂ during the fermentation: it would be bound for nothing, and yeasts can turn it into H₂S, the smell of rotten eggs. The one exception is just before restarting a stuck fermentation.",
+			"withThis": "With this dose: at least {added} of {limit} mg/L."
+		},
+		"piedDeCuve": {
+			"title": "Consider preparing a pied de cuve",
+			"when": "Harvest could be around {harvest}: about {days} days after the first flowering, seen on {parcel} on {flowering}.",
+			"how": "Pick a small share of your grapes a few days to a week early (often 5–10 % of the volume) and let it ferment on its own. It then starts your vats with your own yeasts, more safely than waiting for a spontaneous start."
+		},
+		"details": {
+			"edit": "Edit the details",
+			"description": "The advice uses these answers.",
+			"saved": "Details saved",
+			"title": "Details of the vat"
 		}
 	},
 	"parcels": {

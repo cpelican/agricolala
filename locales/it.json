@@ -125,7 +125,7 @@
 			"color": "Colore",
 			"mode": "Come fermenterà?",
 			"standard": "Quali regole segui?",
-			"inoculatedWarning": "Demeter non ammette i lieviti selezionati all’inizio. Per questa vasca è più adatto il biologico.",
+			"inoculatedWarning": "Demeter non ammette i lieviti selezionati: questa vasca è biologica.",
 			"harvestedAt": "Uva raccolta il",
 			"harvestedAtHint": "L’ultimo giorno, se più di uno",
 			"filledAt": "Quando è entrato il mosto in vasca?",
@@ -308,6 +308,137 @@
 			"dosePercent": "Tra 0 e 100 %",
 			"product": "Al massimo 100 caratteri",
 			"measures": "Compila almeno una misura"
+		},
+		"advice": {
+			"title": "Da valutare ora",
+			"levels": {
+				"BIODYNAMIC": "Ammesso da Demeter",
+				"ORGANIC": "Biologico, non Demeter"
+			},
+			"sources": "Fonti",
+			"disclaimer": "Indicazioni, non regole: l’ultima parola è del tuo ente certificatore.",
+			"record": "Registra: {kind}",
+			"dose": "Dose abituale: {dose}.",
+			"hullsLimit": "Limite UE: {limit}. Per Demeter, solo scorze Demeter o biologiche.",
+			"grams": "Per {litres} L: {grams}.",
+			"so2Grams": "Per {litres} L: {grams} di SO₂, oppure {metabisulfite} di metabisolfito.",
+			"so2Limit": "Registrati finora: almeno {added} mg/L. Limite per questa vasca: {limit} mg/L.",
+			"cappedDose": "Meno del solito, per restare entro il limite.",
+			"confirmEnd": "Prima conferma la fine con un test zuccheri: sotto 2 g/L.",
+			"restartSo2": "Prima di farla ripartire, l’OIV raccomanda una piccola aggiunta di SO₂ contro i batteri, insieme alle scorze di lievito.",
+			"roseRange": "Non abbiamo trovato fonti per i rosati: questo intervallo è una nostra stima.",
+			"crushSo2": "Se vuoi anche SO₂ alla pigiatura",
+			"crushSo2Text": "Tieni la dose bassa e adatta al pH. Può ritardare una partenza spontanea.",
+			"leesLitres": "Al massimo {litres} L per questa vasca.",
+			"freshLees": "Fecce fresche",
+			"items": {
+				"NEW_MUST_WEIGHT": {
+					"title": "Valuta prima una nuova lettura",
+					"text": "Non c’è una lettura degli zuccheri degli ultimi due giorni: nulla dice come va la vasca adesso. Misura zuccheri e temperatura prima di decidere."
+				},
+				"NEW_TEMPERATURE": {
+					"title": "Valuta di rimisurare la temperatura",
+					"text": "L’ultima era fuori dall’intervallo normale, ma ha più di due giorni."
+				},
+				"MEASURE": {
+					"title": "Valuta di misurare due volte al giorno",
+					"text": "Zuccheri e temperatura, almeno una volta al giorno e meglio due, finché gli zuccheri non smettono di scendere."
+				},
+				"COOL": {
+					"title": "Valuta di raffreddare la vasca",
+					"text": "L’intervallo abituale per questo colore è {min}–{max} °C. Demeter ammette di raffreddare e scaldare per guidare la fermentazione."
+				},
+				"HEAT": {
+					"title": "Valuta di scaldare la vasca",
+					"text": "L’intervallo abituale per questo colore è {min}–{max} °C. Demeter ammette di raffreddare e scaldare per guidare la fermentazione."
+				},
+				"SUGAR_TEST": {
+					"title": "Valuta un test zuccheri",
+					"text": "Dice quanti zuccheri restano davvero: verso la fine l’alcol altera la lettura del mostimetro. Sotto 2 g/L la fermentazione è finita e non c’è nulla da far ripartire."
+				},
+				"SUGAR_LEFT": {
+					"title": "Valuta di aspettare prima di aggiungere SO₂",
+					"text": "Gli zuccheri non scendono più, ma il test ne trova ancora {sugar} g/L. La fermentazione è finita sotto 2 g/L: valuta di ripetere il test."
+				},
+				"AERATION": {
+					"title": "Buon momento per arieggiare il mosto",
+					"text": "Circa 50 g/L di zuccheri sono già fermentati. Valuta di dare un po’ d’aria ai lieviti, per esempio con un rimontaggio all’aria: li aiuta a resistere all’alcol."
+				},
+				"YEAST_HULLS": {
+					"title": "Buon momento per le scorze di lievito",
+					"text": "Valuta le scorze di lievito: aiutano i lieviti a finire, soprattutto quando la fermentazione fatica."
+				},
+				"AERATION_AND_HULLS": {
+					"title": "Buon momento per aria e scorze di lievito",
+					"text": "Valuta di dare un po’ d’aria ai lieviti, per esempio con un rimontaggio all’aria, e di aggiungere scorze di lievito. Entrambe li aiutano a finire."
+				},
+				"CRUSH_ARGON": {
+					"title": "Valuta l’argon per proteggere il mosto",
+					"text": "Prima della fermentazione, un gas inerte tiene l’aria lontana dal mosto mentre lo pressi, lo sposti o lo lasci decantare."
+				},
+				"END_SO2": {
+					"title": "Buon momento per solfitare",
+					"text": "Valuta una sola dose invece di più dosi: dividerla aumenta la SO₂ combinata. Se vuoi la fermentazione malolattica, aspetta che sia finita."
+				},
+				"NO_MORE_SO2": {
+					"title": "Valuta di non aggiungere altra SO₂",
+					"text": "La SO₂ registrata è già all’80 % del limite o più, e anche i lieviti ne producono."
+				},
+				"SO2_DOSE_MISSING": {
+					"title": "Valuta di completare la dose di SO₂ mancante",
+					"text": "Un’aggiunta di SO₂ è registrata senza dose. Senza quel dato l’app non può dire quanta ne regge ancora questa vasca."
+				},
+				"END_ARGON": {
+					"title": "Valuta l’argon nel serbatoio e nello spazio di testa",
+					"text": "Tiene l’aria lontana dal vino e aiuta a usare meno SO₂. Un recipiente pieno protegge meglio di qualsiasi gas. Le regole del biologico non ammettono di far gorgogliare l’argon nel vino."
+				},
+				"ORGANIC_YEAST": {
+					"title": "Valuta un lievito selezionato biologico",
+					"text": "Per far partire o ripartire la fermentazione. Segui la dose sulla confezione."
+				},
+				"FRESH_LEES": {
+					"title": "Valuta le fecce fresche di un vino secco",
+					"text": "Fecce biologiche, fino al limite UE del biologico: 5 % del volume della vasca."
+				}
+			},
+			"options": {
+				"title": "Opzioni non biodinamiche",
+				"organicTitle": "Opzioni biologiche",
+				"available": "Per una vasca in questo stato le regole del biologico ammettono di più. Demeter no.",
+				"show": "Mostra le opzioni non biodinamiche",
+				"warningTitle": "Queste opzioni non sono biodinamiche",
+				"warning": "Se ne segui una, questa vasca perde la certificazione Demeter. Guardarle non cambia nulla. Quando ne registri una, la vasca diventa biologica e nell’app non può tornare biodinamica. Le altre vasche non cambiano.",
+				"understand": "Ho capito",
+				"confirm": "Mostra le opzioni",
+				"shown": "Opzioni mostrate",
+				"shownSince": "Visibili dal {date}",
+				"hide": "Nascondi le opzioni non biodinamiche",
+				"hidden": "Opzioni nascoste",
+				"so2Limit": "Con le regole del biologico, il limite di SO₂ per questa vasca sarebbe {organic} mg/L invece di {biodynamic}."
+			},
+			"followWarning": "Se salvi, la vasca diventa biologica e perde Demeter. Eliminare l’aggiunta più tardi non lo cambia.",
+			"staysOrganic": "La vasca resta biologica, anche se modifichi o elimini questa aggiunta."
+		},
+		"so2": {
+			"title": "SO₂ aggiunta",
+			"amount": "Almeno {added} di {limit} mg/L",
+			"explanation": "Il limite riguarda la SO₂ totale in un vino secco di questo colore ({standard}). Anche i lieviti producono SO₂: solo un’analisi dà il totale reale.",
+			"nearLimit": "All’80 % del limite o più. Valuta di non aggiungerne altra.",
+			"overLimit": "Sopra il limite ({standard}).",
+			"missingDose": "Un’aggiunta di SO₂ è senza dose: la somma reale è più alta.",
+			"during": "Niente SO₂ durante la fermentazione: si combinerebbe inutilmente, e i lieviti possono trasformarla in H₂S, l’odore di uova marce. L’unica eccezione è subito prima di far ripartire una fermentazione ferma.",
+			"withThis": "Con questa dose: almeno {added} di {limit} mg/L."
+		},
+		"piedDeCuve": {
+			"title": "Valuta di preparare un pied de cuve",
+			"when": "La vendemmia potrebbe essere intorno al {harvest}: circa {days} giorni dopo la prima fioritura, vista su {parcel} il {flowering}.",
+			"how": "Raccogli una piccola parte dell’uva da qualche giorno a una settimana prima (spesso il 5–10 % del volume) e lasciala fermentare da sola. Poi avvia le vasche con i tuoi lieviti, in modo più sicuro che aspettare una partenza spontanea."
+		},
+		"details": {
+			"edit": "Modifica i dettagli",
+			"description": "I consigli usano queste risposte.",
+			"saved": "Dettagli salvati",
+			"title": "Dettagli della vasca"
 		}
 	},
 	"parcels": {

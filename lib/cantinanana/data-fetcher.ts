@@ -57,6 +57,7 @@ export function getFermentation(id: string, userId: string) {
 			grapeHealth: true,
 			sorting: true,
 			temperatureControl: true,
+			optedInAt: true,
 			readings: { select: readingSelect, orderBy: readingOrder },
 			additions: {
 				select: {
@@ -67,6 +68,7 @@ export function getFermentation(id: string, userId: string) {
 					dose: true,
 					doseUnit: true,
 					organic: true,
+					adviceLevel: true,
 				},
 				orderBy: [{ addedAt: "desc" }, { createdAt: "desc" }],
 			},

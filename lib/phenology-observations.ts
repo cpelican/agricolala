@@ -1,5 +1,6 @@
 import {
-	type PhenologicalStage,
+	CultureType,
+	PhenologicalStage,
 	type Prisma,
 	type PrismaClient,
 } from "@prisma/client";
@@ -96,5 +97,24 @@ export async function getObservationsForPeriod(
 		},
 		orderBy: [{ observedAt: "asc" }, { createdAt: "asc" }],
 		select: { parcelId: true, stage: true, observedAt: true },
+	});
+}
+
+// The first time flowering was seen in [from, to] on a vineyard the user is a member of, with
+// the parcel that flowered first, or null.
+export async function getFirstFlowering(
+	db: DbClient,
+	userId: string,
+	from: Date,
+	to: Date,
+) {
+	return db.phenologyObservation.findFirst({
+		where: {
+			parcel: { ...parcelAccessWhere(userId), type: CultureType.VINEYARD },
+			stage: PhenologicalStage.FLOWERING,
+			observedAt: { gte: from, lte: to },
+		},
+		orderBy: [{ observedAt: "asc" }, { createdAt: "asc" }],
+		select: { observedAt: true, parcel: { select: { name: true } } },
 	});
 }

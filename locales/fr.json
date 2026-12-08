@@ -125,7 +125,7 @@
 			"color": "Couleur",
 			"mode": "Comment va-t-elle fermenter ?",
 			"standard": "Quelles règles suivez-vous ?",
-			"inoculatedWarning": "Demeter n’autorise pas les levures sélectionnées au départ. Le bio convient mieux à cette cuve.",
+			"inoculatedWarning": "Demeter n’autorise pas les levures sélectionnées : cette cuve est donc en bio.",
 			"harvestedAt": "Raisin récolté le",
 			"harvestedAtHint": "Dernier jour, s’il y en a plusieurs",
 			"filledAt": "Quand le moût a-t-il été mis en cuve ?",
@@ -308,6 +308,137 @@
 			"dosePercent": "Entre 0 et 100 %",
 			"product": "100 caractères au maximum",
 			"measures": "Remplissez au moins une mesure"
+		},
+		"advice": {
+			"title": "À envisager maintenant",
+			"levels": {
+				"BIODYNAMIC": "Admis par Demeter",
+				"ORGANIC": "Bio, pas Demeter"
+			},
+			"sources": "Sources",
+			"disclaimer": "Des repères, pas des règles : votre certificateur a le dernier mot.",
+			"record": "Noter : {kind}",
+			"dose": "Dose habituelle : {dose}.",
+			"hullsLimit": "Limite UE : {limit}. Pour Demeter, seulement des écorces Demeter ou bio.",
+			"grams": "Pour {litres} L : {grams}.",
+			"so2Grams": "Pour {litres} L : {grams} de SO₂, ou {metabisulfite} de métabisulfite.",
+			"so2Limit": "Noté jusqu’ici : au moins {added} mg/L. Limite pour cette cuve : {limit} mg/L.",
+			"cappedDose": "Moins que d’habitude, pour rester dans la limite.",
+			"confirmEnd": "Confirmez d’abord la fin par un test de sucre : moins de 2 g/L.",
+			"restartSo2": "Avant de relancer, l’OIV recommande un petit ajout de SO₂ contre les bactéries, avec des écorces de levure.",
+			"roseRange": "Nous n’avons pas trouvé de source pour les rosés : cette plage est notre estimation.",
+			"crushSo2": "Si vous voulez aussi du SO₂ au foulage",
+			"crushSo2Text": "Gardez une dose faible et adaptée au pH. Il peut retarder un départ spontané.",
+			"leesLitres": "Au plus {litres} L pour cette cuve.",
+			"freshLees": "Lies fraîches",
+			"items": {
+				"NEW_MUST_WEIGHT": {
+					"title": "Envisagez d’abord un nouveau relevé",
+					"text": "Aucun relevé du sucre depuis deux jours : rien ne dit où en est la cuve. Mesurez le sucre et la température avant de décider."
+				},
+				"NEW_TEMPERATURE": {
+					"title": "Envisagez de remesurer la température",
+					"text": "La dernière était hors de la plage normale, mais elle date de plus de deux jours."
+				},
+				"MEASURE": {
+					"title": "Envisagez de mesurer deux fois par jour",
+					"text": "Sucre et température, au moins une fois par jour et si possible deux, jusqu’à ce que le sucre ne baisse plus."
+				},
+				"COOL": {
+					"title": "Envisagez de refroidir la cuve",
+					"text": "La plage habituelle pour cette couleur est de {min}–{max} °C. Demeter permet de refroidir et de chauffer pour conduire la fermentation."
+				},
+				"HEAT": {
+					"title": "Envisagez de réchauffer la cuve",
+					"text": "La plage habituelle pour cette couleur est de {min}–{max} °C. Demeter permet de refroidir et de chauffer pour conduire la fermentation."
+				},
+				"SUGAR_TEST": {
+					"title": "Envisagez un test de sucre",
+					"text": "Il dit combien de sucre il reste vraiment : vers la fin, l’alcool fausse la lecture du densimètre. Sous 2 g/L, la fermentation est finie et il n’y a rien à relancer."
+				},
+				"SUGAR_LEFT": {
+					"title": "Envisagez d’attendre avant tout SO₂",
+					"text": "Le sucre ne baisse plus au densimètre, mais le test en trouve encore {sugar} g/L. La fermentation est finie en dessous de 2 g/L : envisagez un nouveau test."
+				},
+				"AERATION": {
+					"title": "Bon moment pour aérer le moût",
+					"text": "Environ 50 g/L de sucre ont déjà fermenté. Envisagez de donner un peu d’air aux levures, par un remontage à l’air par exemple : cela les aide à supporter l’alcool."
+				},
+				"YEAST_HULLS": {
+					"title": "Bon moment pour les écorces de levure",
+					"text": "Envisagez des écorces de levure : elles aident les levures à finir, surtout quand la fermentation peine."
+				},
+				"AERATION_AND_HULLS": {
+					"title": "Bon moment pour l’air et les écorces de levure",
+					"text": "Envisagez de donner un peu d’air aux levures, par un remontage à l’air par exemple, et d’ajouter des écorces de levure. Les deux les aident à finir."
+				},
+				"CRUSH_ARGON": {
+					"title": "Envisagez l’argon pour protéger le moût",
+					"text": "Avant la fermentation, un gaz inerte tient l’air à l’écart du moût pendant que vous le pressez, le déplacez ou le laissez décanter."
+				},
+				"END_SO2": {
+					"title": "Bon moment pour sulfiter",
+					"text": "Envisagez une seule dose plutôt que plusieurs : la diviser augmente le SO₂ combiné. Si vous voulez une fermentation malolactique, attendez qu’elle soit finie."
+				},
+				"NO_MORE_SO2": {
+					"title": "Envisagez de ne plus ajouter de SO₂",
+					"text": "Le SO₂ noté atteint déjà 80 % de la limite ou plus, et les levures en produisent aussi."
+				},
+				"SO2_DOSE_MISSING": {
+					"title": "Envisagez de compléter la dose de SO₂ manquante",
+					"text": "Un ajout de SO₂ a été noté sans sa dose. Sans elle, l’app ne peut pas dire ce que cette cuve peut encore recevoir."
+				},
+				"END_ARGON": {
+					"title": "Envisagez l’argon dans la cuve et l’espace de tête",
+					"text": "Il tient l’air à l’écart du vin et aide à utiliser moins de SO₂. Un contenant plein protège mieux que n’importe quel gaz. Les règles bio n’autorisent pas à faire barboter l’argon dans le vin."
+				},
+				"ORGANIC_YEAST": {
+					"title": "Envisagez une levure sélectionnée bio",
+					"text": "Pour lancer ou relancer la fermentation. Suivez la dose de l’emballage."
+				},
+				"FRESH_LEES": {
+					"title": "Envisagez des lies fraîches d’un vin sec",
+					"text": "Des lies bio, jusqu’à la limite UE du bio : 5 % du volume de la cuve."
+				}
+			},
+			"options": {
+				"title": "Options non biodynamiques",
+				"organicTitle": "Options bio",
+				"available": "Pour une cuve dans cet état, les règles bio permettent davantage. Pas Demeter.",
+				"show": "Voir les options non biodynamiques",
+				"warningTitle": "Ces options ne sont pas biodynamiques",
+				"warning": "Si vous en suivez une, cette cuve perd la certification Demeter. Les regarder ne change rien. Dès que vous en notez une, la cuve devient bio et ne peut plus redevenir biodynamique dans l’app. Vos autres cuves ne changent pas.",
+				"understand": "J’ai compris",
+				"confirm": "Voir les options",
+				"shown": "Options affichées",
+				"shownSince": "Affichées depuis le {date}",
+				"hide": "Masquer les options non biodynamiques",
+				"hidden": "Options masquées",
+				"so2Limit": "Avec les règles bio, la limite de SO₂ pour cette cuve serait de {organic} mg/L au lieu de {biodynamic}."
+			},
+			"followWarning": "Si vous enregistrez, la cuve devient bio et perd Demeter. Supprimer l’ajout plus tard n’y change rien.",
+			"staysOrganic": "La cuve reste bio, même si vous modifiez ou supprimez cet ajout."
+		},
+		"so2": {
+			"title": "SO₂ ajouté",
+			"amount": "Au moins {added} sur {limit} mg/L",
+			"explanation": "La limite porte sur le SO₂ total d’un vin sec de cette couleur ({standard}). Les levures en produisent aussi : seule une analyse donne le vrai total.",
+			"nearLimit": "À 80 % de la limite ou plus. Envisagez de ne plus en ajouter.",
+			"overLimit": "Au-dessus de la limite ({standard}).",
+			"missingDose": "Un ajout de SO₂ n’a pas de dose : la vraie somme est plus élevée.",
+			"during": "Pas de SO₂ pendant la fermentation : il se combinerait pour rien, et les levures peuvent le transformer en H₂S, l’odeur d’œuf pourri. Seule exception : juste avant de relancer une fermentation arrêtée.",
+			"withThis": "Avec cette dose : au moins {added} sur {limit} mg/L."
+		},
+		"piedDeCuve": {
+			"title": "Envisagez de préparer un pied de cuve",
+			"when": "La vendange pourrait tomber vers le {harvest} : environ {days} jours après la première floraison, vue sur {parcel} le {flowering}.",
+			"how": "Récoltez une petite part du raisin de quelques jours à une semaine plus tôt (souvent 5–10 % du volume) et laissez-la fermenter seule. Elle lance ensuite vos cuves avec vos propres levures, plus sûrement qu’un départ spontané."
+		},
+		"details": {
+			"edit": "Modifier les détails",
+			"description": "Les conseils utilisent ces réponses.",
+			"saved": "Détails enregistrés",
+			"title": "Détails de la cuve"
 		}
 	},
 	"parcels": {

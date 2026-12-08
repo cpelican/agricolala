@@ -1,13 +1,15 @@
 import {
 	type Fermentation,
 	type FermentationReading,
+	MustWeightUnit,
 	WineColor,
 } from "@prisma/client";
 import {
+	DRY_DENSITY,
 	START_WINDOW_HOURS,
 	TEMPERATURE_RANGE,
 } from "./fermentation-reference";
-import { mustWeightToDensity } from "./must-weight";
+import { densityToMustWeight, mustWeightToDensity } from "./must-weight";
 
 // How a fermentation is going (see design-docs/fermentation.md, "Curve checks"). The checks
 // compare the vat with itself: the normal band never sets a status. They are about the last
@@ -86,6 +88,7 @@ const LOW_PH = 3;
 const round = (oechsle: number) => Number(oechsle.toFixed(3));
 
 interface Point {
+	measuredAt: Date;
 	hours: number;
 	/** (density − 1) × 1000, whatever unit the vat is read in. */
 	oechsle: number;
@@ -100,6 +103,7 @@ function getPoints({ readings, mustWeightUnit }: CheckedVat): Point[] {
 		}
 		const density = mustWeightToDensity(mustWeight, mustWeightUnit);
 		return {
+			measuredAt,
 			hours: measuredAt.getTime() / HOUR_MS,
 			oechsle: round((density - 1) * 1000),
 		};
@@ -316,3 +320,43 @@ export function hasLowActivity(vat: CheckedVat, now: Date) {
 		checkMustWeight(vat, now) !== "FINISHED"
 	);
 }
+
+/**
+ * How far the fermentation is, from the first must weight to the last: the share of the
+ * drop to a dry wine, and the sugar gone in g/L. Null without sugar to start from.
+ */
+export function getProgress(vat: CheckedVat) {
+	const points = getPoints(vat);
+	const first = points.at(0);
+	const last = points.at(-1);
+	if (!first || !last || first.oechsle <= 0) {
+		return null;
+	}
+	const dryOechsle = (DRY_DENSITY - 1) * 1000;
+	const share = Math.min(
+		Math.max((first.oechsle - last.oechsle) / (first.oechsle - dryOechsle), 0),
+		1,
+	);
+	// 1 °Babo is about 10 g of sugar per kg of must (Pisciotta 2018).
+	const density = 1 + first.oechsle / 1000;
+	const startingSugarGL =
+		densityToMustWeight(density, MustWeightUnit.BABO) * 10 * density;
+	return { share: round(share), sugarGL: round(share * startingSugarGL) };
+}
+
+/** Since when the must weight has been where it is now: a later sugar test is still right. */
+export function getPlateauStart(vat: CheckedVat) {
+	const points = getPoints(vat);
+	const last = points.at(-1);
+	if (!last) {
+		return null;
+	}
+	const lastAbove = points.findLastIndex(
+		({ oechsle }) => round(oechsle - last.oechsle) >= PLATEAU_OECHSLE,
+	);
+	return points[lastAbove + 1].measuredAt;
+}
+
+/** The first reading with almost no sugar left: a density of 1.000 or less. */
+export const getLittleSugarAt = (vat: CheckedVat) =>
+	getPoints(vat).find(({ oechsle }) => oechsle <= 0)?.measuredAt ?? null;

@@ -20,6 +20,10 @@ export function toSo2Dose(dose: number, form: So2Form) {
 		: dose;
 }
 
+/** How much metabisulfite gives this much SO₂. */
+export const toMetabisulfite = (so2: number) =>
+	so2 / SO2_SHARE_OF_METABISULFITE;
+
 /**
  * The row to save for an addition. Fields that do not apply to its kind are emptied, so
  * that changing the kind of a saved addition leaves nothing of the old one.

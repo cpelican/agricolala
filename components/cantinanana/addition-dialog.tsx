@@ -7,11 +7,16 @@ import {
 	createAddition,
 	deleteAddition,
 	updateAddition,
-} from "@/lib/cantinanana/actions-fermentations";
+} from "@/lib/cantinanana/actions-additions";
+import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
+import { formatDose } from "@/lib/cantinanana/dose";
+import type { AdvisedAddition } from "@/lib/cantinanana/advice-levels";
+import { HULLS_DOSE } from "@/lib/cantinanana/fermentation-advice";
 import {
 	additionSchema,
 	hasDose,
 } from "@/lib/cantinanana/fermentation-schemas";
+import { fillText } from "@/lib/cantinanana/format";
 import { getErrorText, getIssuePaths } from "@/lib/cantinanana/issue-paths";
 import {
 	type AdditionForm,
@@ -21,10 +26,16 @@ import {
 	toAdditionAnswers,
 	type VatAddition,
 } from "./addition-form";
+import {
+	DemeterWarning,
+	getNewTitle,
+	getPrefilledForm,
+} from "./advised-addition";
 import { EntryDialog } from "./entry-dialog";
 import { ChoiceField, NumberField, TextField } from "./form-fields";
 import { OrganicYeastField } from "./new-vat-details";
 import { So2DoseFields } from "./so2-dose-fields";
+import { So2DoseNote } from "./so2-dose-note";
 import { useMomentField } from "./use-moment-field";
 
 // Most likely first, for a vat that already ferments.
@@ -38,14 +49,19 @@ const kinds = [
 	FermentationAdditionKind.OTHER,
 ];
 
-/** Adds an addition, or edits `addition`. Mount it while open. */
+/**
+ * Adds an addition, or edits `addition`. `advised` is the advice it is recorded from, which
+ * settles what was added. Mount it while open.
+ */
 export function AdditionDialog({
-	vatId,
+	vat,
 	addition,
+	advised,
 	onClose,
 }: {
-	vatId: string;
+	vat: Pick<FermentationDetail, "id" | "standard" | "color" | "additions">;
 	addition?: VatAddition;
+	advised?: AdvisedAddition;
 	onClose: () => void;
 }) {
 	const { translations, locale } = useTranslations();
@@ -54,7 +70,9 @@ export function AdditionDialog({
 	const { getMoment, ...momentField } = useMomentField(addition?.addedAt, () =>
 		setErrors(new Set()),
 	);
-	const [form, setForm] = useState(() => getAdditionForm(addition, locale));
+	const [form, setForm] = useState(() =>
+		getAdditionForm(addition, locale, getPrefilledForm(advised, texts)),
+	);
 
 	const change = (changes: Partial<AdditionForm>) => {
 		setErrors(new Set());
@@ -73,35 +91,49 @@ export function AdditionDialog({
 			if (addition) {
 				await updateAddition(addition.id, result.data);
 			} else {
-				await createAddition(vatId, result.data);
+				await createAddition(vat.id, result.data, advised);
 			}
 		};
 	};
 
 	return (
 		<EntryDialog
-			texts={texts.additions}
+			texts={{ ...texts.additions, newTitle: getNewTitle(advised, texts) }}
 			errors={errors}
 			getSave={getSave}
 			remove={addition && (() => deleteAddition(addition.id))}
 			onClose={onClose}
 		>
-			<ChoiceField
-				label={texts.additions.kind}
-				className="grid-cols-2"
-				choices={kinds.map((value) => ({
-					value,
-					label: texts.additionKinds[value],
-				}))}
-				value={form.kind}
-				onChange={(picked) => picked && change(changeKind(form, picked))}
+			<DemeterWarning
+				vat={vat}
+				kind={form.kind}
+				addition={addition}
+				advised={advised}
 			/>
-			<DoseFields
-				form={form}
-				onChange={change}
-				errors={errors}
-				isAlreadySo2={hasSavedSo2Dose(addition)}
-			/>
+			{!advised && (
+				<ChoiceField
+					label={texts.additions.kind}
+					className="grid-cols-2"
+					choices={kinds.map((value) => ({
+						value,
+						label: texts.additionKinds[value],
+					}))}
+					value={form.kind}
+					onChange={(picked) => picked && change(changeKind(form, picked))}
+				/>
+			)}
+			{/* Lees are counted in % of the volume, which this dose is not. */}
+			{advised !== "FRESH_LEES" && (
+				<DoseFields
+					form={form}
+					onChange={change}
+					errors={errors}
+					isAlreadySo2={hasSavedSo2Dose(addition)}
+				/>
+			)}
+			{form.kind === FermentationAdditionKind.SO2 && (
+				<So2DoseNote vat={vat} form={form} editedId={addition?.id} />
+			)}
 			<TextField
 				isOptional
 				label={texts.additions.product}
@@ -110,7 +142,7 @@ export function AdditionDialog({
 				onChange={(productName) => change({ productName })}
 				error={getErrorText(errors, { productName: texts.errors.product })}
 			/>
-			{form.kind === FermentationAdditionKind.YEAST && (
+			{form.kind === FermentationAdditionKind.YEAST && !advised && (
 				<OrganicYeastField
 					checked={form.isOrganic}
 					onChange={(isOrganic) => change({ isOrganic })}
@@ -137,7 +169,8 @@ function DoseFields({
 	errors: ReadonlySet<string>;
 	isAlreadySo2: boolean;
 }) {
-	const texts = useTranslations().translations.cantinanana;
+	const { translations, locale } = useTranslations();
+	const texts = translations.cantinanana;
 
 	if (!hasDose(kind)) {
 		return null;
@@ -169,6 +202,16 @@ function DoseFields({
 			suffix={unit.label}
 			value={dose}
 			onChange={(typed) => onChange({ dose: typed })}
+			hint={
+				kind === FermentationAdditionKind.YEAST_HULLS
+					? fillText(texts.advice.hullsLimit, {
+							limit: formatDose(
+								{ min: HULLS_DOSE.max, max: HULLS_DOSE.max },
+								locale,
+							),
+						})
+					: undefined
+			}
 			error={getErrorText(errors, { dose: unit.error })}
 		/>
 	);
