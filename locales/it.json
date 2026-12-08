@@ -44,7 +44,9 @@
 			"day": "Giorno {day}",
 			"startedToday": "Iniziata nelle ultime 24 ore",
 			"lastRead": "letta {ago}",
-			"noReadings": "Ancora nessuna lettura"
+			"noReadings": "Ancora nessuna lettura",
+			"toCheck": "Da controllare",
+			"normal": "Nella norma"
 		},
 		"colors": {
 			"WHITE": "Bianco",
@@ -166,7 +168,68 @@
 				"BOTH": "Si può raffreddare e scaldare"
 			},
 			"atTheStart": "All’inizio",
-			"lastReading": "Ultima lettura"
+			"lastReading": "Ultima lettura",
+			"status": "Stato"
+		},
+		"statuses": {
+			"FAR_TOO_HOT": {
+				"label": "Molto troppo calda",
+				"description": "L’ultima temperatura supera i 32 °C: i lieviti faticano."
+			},
+			"STUCK": {
+				"label": "Ferma",
+				"description": "Gli zuccheri non scendono più, ma ne restano ancora."
+			},
+			"NOT_STARTED": {
+				"label": "Non partita",
+				"description": "Nessun calo dalla prima lettura, e il tempo abituale per partire è passato."
+			},
+			"SLOWING": {
+				"label": "Rallenta",
+				"description": "Il calo giornaliero è meno di un terzo del migliore finora."
+			},
+			"TOO_HOT": {
+				"label": "Troppo calda",
+				"description": "L’ultima temperatura è sopra l’intervallo normale."
+			},
+			"TOO_COLD": {
+				"label": "Troppo fredda",
+				"description": "L’ultima temperatura è sotto l’intervallo normale."
+			},
+			"LOW_PH": {
+				"label": "pH basso",
+				"description": "Con pH 3,0 o meno, alcuni lieviti non riescono a fermentare."
+			},
+			"FINISHED": {
+				"label": "Finita?",
+				"description": "Gli zuccheri non scendono più e ne restano pochi. Conferma con un test zuccheri: sotto 2 g/L."
+			},
+			"TOO_FEW_READINGS": {
+				"label": "Poche letture",
+				"description": "Per lo stato servono due letture degli zuccheri ad almeno 12 ore di distanza."
+			},
+			"NORMAL": {
+				"label": "Nella norma",
+				"description": "Niente di insolito nelle letture finora."
+			}
+		},
+		"curve": {
+			"title": "Curva",
+			"chartLabel": "Zuccheri e temperatura per giorno",
+			"days": "Giorni dall’inizio",
+			"leftAxis": "a sinistra",
+			"rightAxis": "a destra",
+			"normalBand": "Fermentazione normale",
+			"normalTemperature": "Temperatura normale",
+			"daysToDry": "Una fermentazione normale di questo tipo arriva a secco in {fastest}–{slowest} giorni.",
+			"lowActivity": "Sotto i 15 °C i lieviti sono meno attivi nei mosti bianchi.",
+			"empty": "Aggiungi una lettura degli zuccheri o della temperatura per vedere la curva.",
+			"disclaimer": "Gli stati e la fascia normale sono stime, non ancora verificate su vendemmie reali. Usali come indicazione.",
+			"positions": {
+				"INSIDE": "L’ultima lettura degli zuccheri è dentro la fascia normale.",
+				"ABOVE": "L’ultima lettura degli zuccheri è sopra la fascia normale: più lenta del solito.",
+				"BELOW": "L’ultima lettura degli zuccheri è sotto la fascia normale: più veloce del solito."
+			}
 		},
 		"readings": {
 			"title": "Letture",

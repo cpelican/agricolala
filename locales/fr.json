@@ -44,7 +44,9 @@
 			"day": "Jour {day}",
 			"startedToday": "Commencée il y a moins de 24 heures",
 			"lastRead": "relevé {ago}",
-			"noReadings": "Pas encore de relevé"
+			"noReadings": "Pas encore de relevé",
+			"toCheck": "À vérifier",
+			"normal": "Normales"
 		},
 		"colors": {
 			"WHITE": "Blanc",
@@ -166,7 +168,68 @@
 				"BOTH": "Refroidissement et chauffage possibles"
 			},
 			"atTheStart": "Au départ",
-			"lastReading": "Dernier relevé"
+			"lastReading": "Dernier relevé",
+			"status": "Statut"
+		},
+		"statuses": {
+			"FAR_TOO_HOT": {
+				"label": "Beaucoup trop chaude",
+				"description": "La dernière température dépasse 32 °C : les levures peinent."
+			},
+			"STUCK": {
+				"label": "Arrêtée",
+				"description": "Le sucre ne baisse plus, mais il en reste."
+			},
+			"NOT_STARTED": {
+				"label": "Pas démarrée",
+				"description": "Aucune baisse depuis le premier relevé, et le délai habituel de départ est passé."
+			},
+			"SLOWING": {
+				"label": "Ralentit",
+				"description": "La baisse par jour est inférieure au tiers de la meilleure jusqu’ici."
+			},
+			"TOO_HOT": {
+				"label": "Trop chaude",
+				"description": "La dernière température est au-dessus de la plage normale."
+			},
+			"TOO_COLD": {
+				"label": "Trop froide",
+				"description": "La dernière température est en dessous de la plage normale."
+			},
+			"LOW_PH": {
+				"label": "pH bas",
+				"description": "À pH 3,0 ou moins, certaines levures ne peuvent pas fermenter."
+			},
+			"FINISHED": {
+				"label": "Terminée ?",
+				"description": "Le sucre ne baisse plus et il en reste peu. Confirmez par un test de sucre : moins de 2 g/L."
+			},
+			"TOO_FEW_READINGS": {
+				"label": "Trop peu de relevés",
+				"description": "Pour le statut, il faut deux relevés du sucre à au moins 12 heures d’écart."
+			},
+			"NORMAL": {
+				"label": "Normale",
+				"description": "Rien d’inhabituel dans les relevés jusqu’ici."
+			}
+		},
+		"curve": {
+			"title": "Courbe",
+			"chartLabel": "Sucre du moût et température par jour",
+			"days": "Jours depuis le début",
+			"leftAxis": "à gauche",
+			"rightAxis": "à droite",
+			"normalBand": "Fermentation normale",
+			"normalTemperature": "Température normale",
+			"daysToDry": "Une fermentation normale de ce type est sèche après {fastest} à {slowest} jours.",
+			"lowActivity": "En dessous de 15 °C, les levures sont moins actives dans les moûts blancs.",
+			"empty": "Ajoutez un relevé du sucre ou de la température pour voir la courbe.",
+			"disclaimer": "Les statuts et la bande normale sont des estimations, pas encore vérifiées sur de vraies vendanges. Utilisez-les comme repère.",
+			"positions": {
+				"INSIDE": "Le dernier relevé du sucre est dans la bande normale.",
+				"ABOVE": "Le dernier relevé du sucre est au-dessus de la bande normale : plus lent que d’habitude.",
+				"BELOW": "Le dernier relevé du sucre est en dessous de la bande normale : plus rapide que d’habitude."
+			}
 		},
 		"readings": {
 			"title": "Relevés",

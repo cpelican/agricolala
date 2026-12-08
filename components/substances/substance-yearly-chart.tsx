@@ -6,12 +6,14 @@ import { useTranslations } from "@/contexts/translations-context";
 import { GRAMS_PER_KILOGRAM } from "@/lib/constants";
 import { type getAllYearsSubstanceAggregations } from "@/lib/data-fetcher";
 import type { ChartData, ChartOptions } from "chart.js";
-import { ChartSkeleton } from "./chart-wrapper";
+import { ChartSkeleton } from "@/components/ui/chart-wrapper";
 import { SUBSTANCE_FALLBACK_COLOR } from "@/lib/substance-colors";
 
 const ChartWrapper = dynamic(
 	() =>
-		import("./chart-wrapper").then((mod) => ({ default: mod.ChartWrapper })),
+		import("@/components/ui/chart-wrapper").then((mod) => ({
+			default: mod.ChartWrapper,
+		})),
 	{
 		ssr: false,
 		loading: () => <ChartSkeleton />,

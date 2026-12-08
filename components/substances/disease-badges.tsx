@@ -1,6 +1,7 @@
 "use client";
 
-import { AlertTriangle, FlaskConical } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
+import { ExperimentalLabel } from "@/components/ui/experimental-label";
 import {
 	Popover,
 	PopoverContent,
@@ -9,16 +10,6 @@ import {
 import { useDiseases } from "@/contexts/cached-data-context";
 import { useTranslations } from "@/contexts/translations-context";
 import { type SubstanceStageRisk } from "@/lib/disease-stage-sensitivity";
-
-export function ExperimentalLabel() {
-	const { t } = useTranslations();
-	return (
-		<span className="inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 text-[11px] leading-4 font-medium text-neutral-600">
-			<FlaskConical className="size-3" aria-hidden />
-			{t("coverage.experimental")}
-		</span>
-	);
-}
 
 // Translated disease name, or the catalogue name when it has no translation.
 export function useDiseaseLabel() {

@@ -11,8 +11,8 @@ import {
 	Tooltip,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
-import type { ChartData, ChartOptions } from "chart.js";
-import { Skeleton } from "../ui/skeleton";
+import type { ChartData, ChartOptions, Plugin } from "chart.js";
+import { Skeleton } from "./skeleton";
 import { useId } from "react";
 import { inter } from "@/lib/fonts";
 
@@ -37,6 +37,8 @@ const CHART_HEIGHT_PX = 400;
 interface ChartWrapperProps {
 	data: ChartData<"line">;
 	options: ChartOptions<"line">;
+	/** Read once: give the chart a new `key` when they change. */
+	plugins?: Plugin<"line">[];
 	emptyMessage?: string;
 	ariaLabel: string;
 }
@@ -68,6 +70,7 @@ export function ChartSkeleton() {
 export function ChartWrapper({
 	data,
 	options,
+	plugins,
 	emptyMessage,
 	ariaLabel,
 }: ChartWrapperProps) {
@@ -102,6 +105,7 @@ export function ChartWrapper({
 			<div className="h-full w-full">
 				<Line
 					data={data}
+					plugins={plugins}
 					options={{
 						...options,
 						maintainAspectRatio: false,

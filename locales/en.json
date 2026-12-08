@@ -44,7 +44,9 @@
 			"day": "Day {day}",
 			"startedToday": "Started in the last 24 hours",
 			"lastRead": "read {ago}",
-			"noReadings": "No readings yet"
+			"noReadings": "No readings yet",
+			"toCheck": "To check",
+			"normal": "Normal"
 		},
 		"colors": {
 			"WHITE": "White",
@@ -166,7 +168,68 @@
 				"BOTH": "Can be cooled and heated"
 			},
 			"atTheStart": "At the start",
-			"lastReading": "Last reading"
+			"lastReading": "Last reading",
+			"status": "Status"
+		},
+		"statuses": {
+			"FAR_TOO_HOT": {
+				"label": "Much too hot",
+				"description": "The last temperature is above 32 °C, where yeasts struggle."
+			},
+			"STUCK": {
+				"label": "Stopped",
+				"description": "The must weight has stopped dropping and there is sugar left."
+			},
+			"NOT_STARTED": {
+				"label": "Not started",
+				"description": "No drop since the first reading, and the usual time to start has passed."
+			},
+			"SLOWING": {
+				"label": "Slowing",
+				"description": "The daily drop is less than a third of the best one so far."
+			},
+			"TOO_HOT": {
+				"label": "Too hot",
+				"description": "The last temperature is above the normal range."
+			},
+			"TOO_COLD": {
+				"label": "Too cold",
+				"description": "The last temperature is below the normal range."
+			},
+			"LOW_PH": {
+				"label": "Low pH",
+				"description": "At pH 3.0 or below, some yeasts cannot ferment."
+			},
+			"FINISHED": {
+				"label": "Finished?",
+				"description": "The must weight has stopped dropping, with little sugar left. Confirm with a sugar test: below 2 g/L."
+			},
+			"TOO_FEW_READINGS": {
+				"label": "Too few readings",
+				"description": "The status needs two must weights at least 12 hours apart."
+			},
+			"NORMAL": {
+				"label": "Normal",
+				"description": "Nothing unusual in the readings so far."
+			}
+		},
+		"curve": {
+			"title": "Curve",
+			"chartLabel": "Must weight and temperature by day",
+			"days": "Days since the start",
+			"leftAxis": "left",
+			"rightAxis": "right",
+			"normalBand": "Normal fermentation",
+			"normalTemperature": "Normal temperature",
+			"daysToDry": "A normal fermentation of this kind is dry after {fastest} to {slowest} days.",
+			"lowActivity": "Below 15 °C, yeasts are less active in white musts.",
+			"empty": "Add a must weight or a temperature to see the curve.",
+			"disclaimer": "Statuses and the normal band are estimates, not yet checked on real vintages. Use them as a guide.",
+			"positions": {
+				"INSIDE": "The last must weight is inside the normal band.",
+				"ABOVE": "The last must weight is above the normal band: slower than usual.",
+				"BELOW": "The last must weight is below the normal band: faster than usual."
+			}
 		},
 		"readings": {
 			"title": "Readings",

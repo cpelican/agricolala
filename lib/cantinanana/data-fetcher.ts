@@ -17,7 +17,7 @@ const readingOrder = [
 	{ createdAt: "desc" },
 ] satisfies Prisma.FermentationReadingOrderByWithRelationInput[];
 
-/** The user's vats, latest first, each with its last reading. */
+/** The user's vats, latest first, each with its readings, newest first. */
 export function getFermentations(userId: string) {
 	return prisma.fermentation.findMany({
 		where: { userId },
@@ -29,7 +29,7 @@ export function getFermentations(userId: string) {
 			mode: true,
 			startedAt: true,
 			mustWeightUnit: true,
-			readings: { select: readingSelect, orderBy: readingOrder, take: 1 },
+			readings: { select: readingSelect, orderBy: readingOrder },
 		},
 		orderBy: [
 			{ vintage: "desc" },
