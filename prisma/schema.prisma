@@ -58,6 +58,7 @@ model User {
   sessions      Session[]
   treatments    Treatment[]
   accessRequest AccessRequest?
+  fermentations Fermentation[]
 }
 
 // A new user's introduction, sent from the waiting screen. One per account.
@@ -345,4 +346,124 @@ model WeatherHistory {
   cumulativePrecipitation             Float?
 
   @@unique([weatherHistoryTaskId, dateTime])
+}
+
+enum FermentationMode {
+  SPONTANEOUS
+  PIED_DE_CUVE
+  INOCULATED
+}
+
+/// How far the grower accepts advice to go (see the advice ladder).
+enum FermentationStandard {
+  BIODYNAMIC
+  ORGANIC
+}
+
+enum WineColor {
+  WHITE
+  ROSE
+  RED
+}
+
+/// The unit the grower reads on their hydrometer.
+enum MustWeightUnit {
+  BABO
+  BRIX
+  OECHSLE
+  DENSITY
+}
+
+enum GrapeHealth {
+  HEALTHY
+  SOME_ROT
+  MUCH_ROT
+}
+
+enum GrapeSorting {
+  NONE
+  VINEYARD
+  SORTING_TABLE
+}
+
+enum TemperatureControl {
+  NONE
+  COOLING
+  HEATING
+  BOTH
+}
+
+enum DoseUnit {
+  G_PER_HL
+  PERCENT_VOLUME
+}
+
+enum FermentationAdditionKind {
+  YEAST
+  PIED_DE_CUVE
+  YEAST_HULLS
+  AERATION
+  SO2
+  INERT_GAS
+  OTHER
+}
+
+/// One container of must followed as one alcoholic fermentation.
+model Fermentation {
+  id                 String                 @id @default(cuid())
+  userId             String
+  name               String // "Vasca 1"
+  vintage            Int
+  mode               FermentationMode       @default(SPONTANEOUS)
+  standard           FermentationStandard   @default(BIODYNAMIC)
+  color              WineColor
+  harvestedAt        DateTime // last picking day; pre-harvest windows
+  startedAt          DateTime
+  mustWeightUnit     MustWeightUnit // fixed once the lot has readings
+  // Optional details
+  volumeL            Float?
+  grapeHealth        GrapeHealth?
+  sorting            GrapeSorting?
+  temperatureControl TemperatureControl?
+  optedInAt          DateTime? // when the grower chose to see advice beyond `standard`
+  endedAt            DateTime?
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  user               User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  readings           FermentationReading[]
+  additions          FermentationAddition[]
+
+  @@index([userId, vintage])
+}
+
+/// A reading of the must at a point in time; at least one measure is set.
+model FermentationReading {
+  id             String       @id @default(cuid())
+  fermentationId String
+  measuredAt     DateTime
+  mustWeight     Float? // as read, in the lot's mustWeightUnit; below 0 (density: below 1) near the end
+  temperatureC   Float?
+  ph             Float?
+  sugarGL        Float? // sugar test (end of fermentation, Demeter 50 g/L rule)
+  createdAt      DateTime     @default(now())
+  fermentation   Fermentation @relation(fields: [fermentationId], references: [id], onDelete: Cascade)
+
+  @@index([fermentationId, measuredAt])
+}
+
+/// Something added to the must: yeast, yeast hulls, SO₂…
+model FermentationAddition {
+  id             String                   @id @default(cuid())
+  fermentationId String
+  addedAt        DateTime
+  kind           FermentationAdditionKind
+  productName    String?
+  dose           Float?
+  doseUnit       DoseUnit? // g/hL by default; % of volume for a pied de cuve
+  organic        Boolean? // certified-organic yeast
+  adviceLevel    FermentationStandard? // set when recorded from an advice; ORGANIC on a biodynamic lot makes the lot organic
+  createdAt      DateTime                 @default(now())
+  fermentation   Fermentation             @relation(fields: [fermentationId], references: [id], onDelete: Cascade)
+
+  @@index([fermentationId, addedAt])
 }

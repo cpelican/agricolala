@@ -1,6 +1,6 @@
 import "server-only";
 import { redirect } from "next/navigation";
-import { requireAuth } from "@/lib/auth-utils";
+import { getAuthorizedSession, requireAuth } from "@/lib/auth-utils";
 import { isInCantinananaBeta } from "@/lib/cantinanana-beta";
 import type { Locale } from "@/lib/i18n/locale";
 
@@ -19,4 +19,14 @@ export async function requireCantinananaAccess(locale: Locale) {
 	}
 
 	return session;
+}
+
+/**
+ * For server actions: the same conditions as `requireCantinananaAccess` (signed in, approved,
+ * in the beta), but returns null instead of redirecting, so each action picks its own error.
+ */
+export async function getCantinananaSession() {
+	const session = await getAuthorizedSession();
+
+	return session && isInCantinananaBeta(session.user.email) ? session : null;
 }

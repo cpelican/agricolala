@@ -39,7 +39,189 @@
 		"vats": {
 			"title": "Vats",
 			"emptyTitle": "No vats yet",
-			"emptyDescription": "Soon you will be able to create a vat here for each must that ferments, and follow its sugar and temperature day by day."
+			"emptyDescription": "One vat for each must that ferments. To create one, you need the picking date and a first reading of sugar and temperature.",
+			"vintage": "Vintage {year}",
+			"day": "Day {day}",
+			"startedToday": "Started in the last 24 hours",
+			"lastRead": "read {ago}",
+			"noReadings": "No readings yet"
+		},
+		"colors": {
+			"WHITE": "White",
+			"ROSE": "Rosé",
+			"RED": "Red"
+		},
+		"modes": {
+			"SPONTANEOUS": "Spontaneous",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"INOCULATED": "Selected yeast"
+		},
+		"modeDescriptions": {
+			"SPONTANEOUS": "With the yeasts of the grapes and the cellar",
+			"PIED_DE_CUVE": "Started with some of your own grapes, already fermenting",
+			"INOCULATED": "Yeast bought and added to the must"
+		},
+		"standards": {
+			"BIODYNAMIC": "Biodynamic",
+			"ORGANIC": "Organic"
+		},
+		"units": {
+			"BABO": "°Babo",
+			"BRIX": "°Brix",
+			"OECHSLE": "°Oechsle",
+			"DENSITY": "Density"
+		},
+		"grapeHealth": {
+			"HEALTHY": "Healthy",
+			"SOME_ROT": "Some rot",
+			"MUCH_ROT": "Much rot"
+		},
+		"sorting": {
+			"NONE": "Not sorted",
+			"VINEYARD": "In the vineyard",
+			"SORTING_TABLE": "At the sorting table"
+		},
+		"temperatureControl": {
+			"NONE": "No",
+			"COOLING": "Cool",
+			"HEATING": "Heat",
+			"BOTH": "Both"
+		},
+		"additionKinds": {
+			"YEAST": "Yeast",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"YEAST_HULLS": "Yeast hulls",
+			"AERATION": "Aeration",
+			"SO2": "SO₂",
+			"INERT_GAS": "Argon / inert gas",
+			"OTHER": "Other"
+		},
+		"doseUnits": {
+			"G_PER_HL": "g/hL",
+			"PERCENT_VOLUME": "% of volume"
+		},
+		"so2Forms": {
+			"SO2": "SO₂ (gas or solution)",
+			"METABISULFITE": "Metabisulfite"
+		},
+		"measures": {
+			"mustWeight": "Must weight",
+			"temperature": "Temperature",
+			"ph": "pH",
+			"sugar": "Sugar test",
+			"optional": "optional",
+			"changeSign": "Change the sign (+/−)",
+			"hydrometerHint": "Type what your hydrometer shows, without temperature correction."
+		},
+		"newVat": {
+			"title": "New vat",
+			"step": "Step {step} of 2",
+			"detailsTitle": "Add details",
+			"detailsDescription": "Answer what you know and skip the rest.",
+			"name": "Name of the vat",
+			"namePlaceholder": "Vat 1",
+			"color": "Colour",
+			"mode": "How will it ferment?",
+			"standard": "Which rules do you follow?",
+			"inoculatedWarning": "Demeter does not allow selected yeast at the start. Organic fits this vat better.",
+			"harvestedAt": "Grapes picked on",
+			"harvestedAtHint": "Last day, if several",
+			"startedAt": "Fermentation started on",
+			"startedAtHint": "Or the must went into the vat",
+			"firstReading": "First reading",
+			"unit": "Unit",
+			"volume": "Volume in the vat",
+			"litres": "litres",
+			"grapeHealth": "How healthy were the grapes?",
+			"sorting": "Were they sorted?",
+			"protection": "Did you protect the must at crush or in the press?",
+			"protectionNone": "Nothing",
+			"protectedAt": "Protected on",
+			"piedDeCuveStartedAt": "Pied de cuve started on",
+			"piedDeCuveShare": "Share of the vat’s volume",
+			"yeastProduct": "Which yeast?",
+			"yeastDose": "How much yeast?",
+			"organicYeast": "Certified-organic yeast",
+			"temperatureControl": "Can you cool or heat the vat?",
+			"ph": "pH of the must",
+			"next": "Continue",
+			"back": "Back",
+			"skip": "Skip",
+			"create": "Create the vat",
+			"created": "Vat created"
+		},
+		"vat": {
+			"standard": "Rules",
+			"harvestedAt": "Grapes picked",
+			"startedAt": "Started",
+			"volume": "Volume",
+			"volumeValue": "{litres} L",
+			"grapeHealth": "Grapes",
+			"sorting": "Sorting",
+			"temperatureControl": "Temperature control",
+			"temperatureControls": {
+				"NONE": "None",
+				"COOLING": "Can be cooled",
+				"HEATING": "Can be heated",
+				"BOTH": "Can be cooled and heated"
+			},
+			"atTheStart": "At the start",
+			"lastReading": "Last reading"
+		},
+		"readings": {
+			"title": "Readings",
+			"when": "When",
+			"add": "Add reading",
+			"newTitle": "New reading",
+			"editTitle": "Edit reading",
+			"edit": "Edit the reading of {date}",
+			"description": "Fill in what you measured: one value is enough.",
+			"empty": "No readings yet. Add the first one to start the sheet.",
+			"saved": "Reading saved",
+			"deleted": "Reading deleted",
+			"deleteTitle": "Delete this reading?"
+		},
+		"additions": {
+			"title": "Additions",
+			"add": "Record an addition",
+			"newTitle": "New addition",
+			"editTitle": "Edit addition",
+			"edit": "Edit {kind} of {date}",
+			"description": "What went into the vat, and when.",
+			"kind": "What did you add?",
+			"product": "Product",
+			"dose": "Dose",
+			"so2Form": "What did you weigh?",
+			"so2Equivalent": "Saved as {dose} g/hL of SO₂: metabisulfite gives 57.6 % of its weight.",
+			"organic": "Organic",
+			"empty": "Nothing added yet.",
+			"saved": "Addition saved",
+			"deleted": "Addition deleted",
+			"deleteTitle": "Delete this addition?"
+		},
+		"form": {
+			"when": "Date and time",
+			"save": "Save",
+			"cancel": "Cancel",
+			"delete": "Delete",
+			"deleteDescription": "This cannot be undone.",
+			"saveFailed": "Could not save. Check your connection and try again."
+		},
+		"errors": {
+			"name": "Give the vat a name",
+			"color": "Choose a colour",
+			"date": "Choose a date between 2000 and today",
+			"beforeStart": "Choose the day the fermentation started, or a later one",
+			"startBeforeHarvest": "More than two weeks before the picking date. Check both dates.",
+			"mustWeight": "Type a value that fits the unit",
+			"temperature": "Between −5 and 50 °C",
+			"ph": "Between 2 and 5",
+			"sugar": "Between 0 and 400 g/L",
+			"volume": "Type a number of litres",
+			"doseGPerHl": "Between 0 and 1000 g/hL",
+			"dosePercent": "Between 0 and 100 %",
+			"product": "100 characters at most",
+			"measures": "Fill in at least one measure"
 		}
 	},
 	"parcels": {

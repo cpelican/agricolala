@@ -39,7 +39,189 @@
 		"vats": {
 			"title": "Vasche",
 			"emptyTitle": "Ancora nessuna vasca",
-			"emptyDescription": "Presto potrai creare qui una vasca per ogni mosto che fermenta e seguirne zuccheri e temperatura giorno per giorno."
+			"emptyDescription": "Una vasca per ogni mosto che fermenta. Per crearla servono la data di raccolta e una prima lettura di zuccheri e temperatura.",
+			"vintage": "Annata {year}",
+			"day": "Giorno {day}",
+			"startedToday": "Iniziata nelle ultime 24 ore",
+			"lastRead": "letta {ago}",
+			"noReadings": "Ancora nessuna lettura"
+		},
+		"colors": {
+			"WHITE": "Bianco",
+			"ROSE": "Rosato",
+			"RED": "Rosso"
+		},
+		"modes": {
+			"SPONTANEOUS": "Spontanea",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"INOCULATED": "Lieviti selezionati"
+		},
+		"modeDescriptions": {
+			"SPONTANEOUS": "Con i lieviti dell’uva e della cantina",
+			"PIED_DE_CUVE": "Avviata con un po’ della tua uva già in fermentazione",
+			"INOCULATED": "Lievito acquistato e aggiunto al mosto"
+		},
+		"standards": {
+			"BIODYNAMIC": "Biodinamico",
+			"ORGANIC": "Biologico"
+		},
+		"units": {
+			"BABO": "°Babo",
+			"BRIX": "°Brix",
+			"OECHSLE": "°Oechsle",
+			"DENSITY": "Densità"
+		},
+		"grapeHealth": {
+			"HEALTHY": "Sane",
+			"SOME_ROT": "Un po’ di marciume",
+			"MUCH_ROT": "Molto marciume"
+		},
+		"sorting": {
+			"NONE": "Nessuna",
+			"VINEYARD": "In vigna",
+			"SORTING_TABLE": "Al tavolo"
+		},
+		"temperatureControl": {
+			"NONE": "No",
+			"COOLING": "Raffreddare",
+			"HEATING": "Scaldare",
+			"BOTH": "Entrambi"
+		},
+		"additionKinds": {
+			"YEAST": "Lievito",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"YEAST_HULLS": "Scorze di lievito",
+			"AERATION": "Aerazione",
+			"SO2": "SO₂",
+			"INERT_GAS": "Argon / gas inerte",
+			"OTHER": "Altro"
+		},
+		"doseUnits": {
+			"G_PER_HL": "g/hL",
+			"PERCENT_VOLUME": "% del volume"
+		},
+		"so2Forms": {
+			"SO2": "SO₂ (gas o soluzione)",
+			"METABISULFITE": "Metabisolfito"
+		},
+		"measures": {
+			"mustWeight": "Zuccheri",
+			"temperature": "Temperatura",
+			"ph": "pH",
+			"sugar": "Test zuccheri",
+			"optional": "facoltativo",
+			"changeSign": "Cambia il segno (+/−)",
+			"hydrometerHint": "Scrivi ciò che segna il mostimetro, senza correggere per la temperatura."
+		},
+		"newVat": {
+			"title": "Nuova vasca",
+			"step": "Passo {step} di 2",
+			"detailsTitle": "Aggiungi dettagli",
+			"detailsDescription": "Rispondi a ciò che sai, salta il resto.",
+			"name": "Nome della vasca",
+			"namePlaceholder": "Vasca 1",
+			"color": "Colore",
+			"mode": "Come fermenterà?",
+			"standard": "Quali regole segui?",
+			"inoculatedWarning": "Demeter non ammette i lieviti selezionati all’inizio. Per questa vasca è più adatto il biologico.",
+			"harvestedAt": "Uva raccolta il",
+			"harvestedAtHint": "L’ultimo giorno, se più di uno",
+			"startedAt": "Fermentazione iniziata il",
+			"startedAtHint": "O il mosto è entrato in vasca",
+			"firstReading": "Prima lettura",
+			"unit": "Unità",
+			"volume": "Volume in vasca",
+			"litres": "litri",
+			"grapeHealth": "Com’erano le uve?",
+			"sorting": "Cernita",
+			"protection": "Hai protetto il mosto alla pigiatura o in pressa?",
+			"protectionNone": "Niente",
+			"protectedAt": "Protetto il",
+			"piedDeCuveStartedAt": "Pied de cuve avviato il",
+			"piedDeCuveShare": "Parte del volume della vasca",
+			"yeastProduct": "Quale lievito?",
+			"yeastDose": "Quanto lievito?",
+			"organicYeast": "Lievito certificato biologico",
+			"temperatureControl": "Puoi raffreddare o scaldare la vasca?",
+			"ph": "pH del mosto",
+			"next": "Continua",
+			"back": "Indietro",
+			"skip": "Salta",
+			"create": "Crea la vasca",
+			"created": "Vasca creata"
+		},
+		"vat": {
+			"standard": "Regole",
+			"harvestedAt": "Uva raccolta",
+			"startedAt": "Inizio",
+			"volume": "Volume",
+			"volumeValue": "{litres} L",
+			"grapeHealth": "Uve",
+			"sorting": "Cernita",
+			"temperatureControl": "Controllo della temperatura",
+			"temperatureControls": {
+				"NONE": "Nessuno",
+				"COOLING": "Si può raffreddare",
+				"HEATING": "Si può scaldare",
+				"BOTH": "Si può raffreddare e scaldare"
+			},
+			"atTheStart": "All’inizio",
+			"lastReading": "Ultima lettura"
+		},
+		"readings": {
+			"title": "Letture",
+			"when": "Quando",
+			"add": "Aggiungi lettura",
+			"newTitle": "Nuova lettura",
+			"editTitle": "Modifica lettura",
+			"edit": "Modifica la lettura del {date}",
+			"description": "Compila ciò che hai misurato: basta un valore.",
+			"empty": "Ancora nessuna lettura. Aggiungi la prima per iniziare la scheda.",
+			"saved": "Lettura salvata",
+			"deleted": "Lettura eliminata",
+			"deleteTitle": "Eliminare questa lettura?"
+		},
+		"additions": {
+			"title": "Aggiunte",
+			"add": "Registra aggiunta",
+			"newTitle": "Nuova aggiunta",
+			"editTitle": "Modifica aggiunta",
+			"edit": "Modifica {kind} del {date}",
+			"description": "Cosa è entrato in vasca, e quando.",
+			"kind": "Cosa hai aggiunto?",
+			"product": "Prodotto",
+			"dose": "Dose",
+			"so2Form": "Che cosa hai pesato?",
+			"so2Equivalent": "Salvato come {dose} g/hL di SO₂: il metabisolfito ne dà il 57,6 % del suo peso.",
+			"organic": "Biologico",
+			"empty": "Ancora nessuna aggiunta.",
+			"saved": "Aggiunta salvata",
+			"deleted": "Aggiunta eliminata",
+			"deleteTitle": "Eliminare questa aggiunta?"
+		},
+		"form": {
+			"when": "Data e ora",
+			"save": "Salva",
+			"cancel": "Annulla",
+			"delete": "Elimina",
+			"deleteDescription": "L’operazione non può essere annullata.",
+			"saveFailed": "Salvataggio non riuscito. Controlla la connessione e riprova."
+		},
+		"errors": {
+			"name": "Dai un nome alla vasca",
+			"color": "Scegli un colore",
+			"date": "Scegli una data tra il 2000 e oggi",
+			"beforeStart": "Scegli il giorno d’inizio della fermentazione o uno successivo",
+			"startBeforeHarvest": "Più di due settimane prima della raccolta. Controlla le due date.",
+			"mustWeight": "Scrivi un valore adatto all’unità",
+			"temperature": "Tra −5 e 50 °C",
+			"ph": "Tra 2 e 5",
+			"sugar": "Tra 0 e 400 g/L",
+			"volume": "Scrivi un numero di litri",
+			"doseGPerHl": "Tra 0 e 1000 g/hL",
+			"dosePercent": "Tra 0 e 100 %",
+			"product": "Al massimo 100 caratteri",
+			"measures": "Compila almeno una misura"
 		}
 	},
 	"parcels": {

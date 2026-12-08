@@ -84,11 +84,11 @@ Review of this doc (product owner, 4 Nov and 7 Dec 2026):
 
 ## Status
 
-As of 7 Dec 2026. Design only; nothing started. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
+As of 8 Dec 2026. PR 1 is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
 
 | Phase | PR | State |
 | --- | --- | --- |
-| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | — | Not started |
+| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | In review |
 | v1 · PR 2 — curve with the "normal fermentation" band and status chip | — | Not started |
 | v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
@@ -99,7 +99,7 @@ The app stops at the vineyard. Nothing about the cellar exists, but most of what
 
 | Area | Where | What it does today | Gap for #99 |
 | --- | --- | --- | --- |
-| Data model | `prisma/schema.prisma` | Parcels, treatments, products, diseases, stages, weather | No lot, reading or addition |
+| Data model | `prisma/schema.prisma` | Parcels, treatments, products, diseases, stages, weather | No lot, reading or addition (added by PR 1) |
 | Rain | `WeatherHistory.cumulativePrecipitation`, daily per `WeatherHistoryTask`, from 1 March (`lib/weather-history.ts`) | Feeds the phenology estimate and coverage | Never summed over the season |
 | Diseases | `Treatment.diseaseIds`, `Disease` (Oidium, Peronospora) | Each treatment says which disease it targets | No "diseases this season" view. Botrytis and sour rot, the diseases that matter most for fermentation, are not in the catalogue yet (D15 adds them) |
 | Copper / sulfur | `ProductApplication` → `SubstanceDose` | Totals per year, coverage after rain | No "days between last sulfur and harvest" |
@@ -504,6 +504,7 @@ Run `npx prisma migrate dev --name add_fermentation` after editing the schema; n
 | D14 | Pied de cuve reminder: estimated harvest = first `FLOWERING` observation of the year + 100 days, on the parcel that flowered first; reminder 14 days before | Tied to the harvest, which follows flowering by about 100 days (product owner). 14 days leaves time to pick the starter up to a week early, and some margin if harvest comes sooner than 100 days. No `FLOWERING` observation, no reminder |
 | D15 | Later: add Botrytis and Sour rot to the disease catalogue (seed), with Botrytis stage levels from the matrix in `design-docs/phenological-stage.md` | Growers record their treatments against botrytis like any other; the season summary reads them instead of guessing from rain |
 | D16 | "Slowing" comes from the daily drop only; the normal band is a visual guide and never sets a status | The band is not validated yet; comparing a vat with itself does not depend on it (product owner) |
+| D17 | A reading can be taken from the day the vat started, at any time that day, never on an earlier day. The **baseline** is the earliest reading with a must weight; at the same time, the one created first | A past start day is stored as noon, so a reading from that morning is real and comes before the creation reading. The dialog checks the grower's local day; the server, which does not know it, allows 25 h before `startedAt` |
 
 ### Normal fermentation band (`lib/cantinanana/fermentation-reference.ts`)
 
@@ -518,7 +519,7 @@ The band is the area between a **fastest** and a **slowest** normal curve. Both 
 | Slowest, pied de cuve: days to dry | 45 | 17 | Proposal, between the two |
 | Slowest, spontaneous: days to dry | 49 | 21 | UC Davis: about a week more than with added yeast |
 
-- **Start:** the first reading (Q7), at `startedAt`. **End:** density 0.995 (dry).
+- **Start:** the baseline (D17), usually the first reading (Q7), drawn at `startedAt`. Earlier readings from the start day are drawn at day 0. **End:** density 0.995 (dry).
 - **Start delay:** none on the fastest curve. The slowest curve stays flat for the "Not started" window of the mode (48 h, 72 h or 120 h), then drops over the remaining days. The delay is part of the days above.
 - Rosé uses the white durations (proposal; no source found). Temperature does not change the band in v1.
 - Additions are markers only; the band does not move when the grower adds something.
@@ -602,12 +603,12 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 ### UX
 
 - The fermentation app is **Cantinanana**, its own app inside agricolala's deployment, sharing users and data ([design-docs/cantinanana-app.md](cantinanana-app.md), PR #113). Design: [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu), made before the 7 Dec 2026 review. Where the mockups differ from this doc (name, Babo only, four advice levels, conventional rules, questions since removed), this doc wins. Same shell as agricolala with the "Cantinanana" wordmark; the app name in the header ("Cantinanana ▾", "Agricolala ▾") opens an app switcher in both apps ("Le tue app": Agricolala for the vineyard, Cantinanana for the cellar). Bottom navigation **Vasche · Profilo**; the switcher is the way back to agricolala. Desktop: the same two entries in the sidebar.
-- List page ("Vasche"): lots grouped into **Da controllare** (not normal: not started, too hot, too cold, stuck, slowing) and **Nella norma**; each card shows name, colour, mode, day and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New fermentation" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
+- List page ("Vasche"): lots grouped into **Da controllare** (not normal: not started, too hot, too cold, stuck, slowing) and **Nella norma**; each card shows name, colour, mode, day and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New vat" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
 - Lot page:
   - Header with status chip and the current hint.
   - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Recharts via `components/ui/chart.tsx`.
   - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH, optional sugar test (g/L). Big numeric inputs for wet hands.
-  - "Add addition" dialog: kind, product, dose (g/hL; % of volume for a pied de cuve).
+  - "New addition" dialog: kind, product, dose (g/hL; % of volume for a pied de cuve).
   - Readings and additions can be edited (same dialogs, filled in) and deleted.
   - Later: season summary card, with the "experimental" label used for coverage.
 - All new strings in `locales/en.json` and `locales/it.json`.

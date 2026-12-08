@@ -1,0 +1,63 @@
+import { ChevronLeft } from "lucide-react";
+import { notFound } from "next/navigation";
+import { AdditionsSection } from "@/components/cantinanana/additions-section";
+import { ReadingsSection } from "@/components/cantinanana/readings-section";
+import { VatSummary } from "@/components/cantinanana/vat-summary";
+import { VatType } from "@/components/cantinanana/vat-type";
+import { Header } from "@/components/layout/header";
+import { LocaleLink } from "@/components/locale/locale-link";
+import { apps } from "@/lib/app-shell";
+import { getFermentation } from "@/lib/cantinanana/data-fetcher";
+import { formatAgo, formatDay, formatReading } from "@/lib/cantinanana/format";
+import { requireCantinananaAccess } from "@/lib/cantinanana/require-access";
+import { getLanguageAsLocale } from "@/lib/i18n/locale";
+import { tServer } from "@/lib/i18n/server";
+
+export default async function FermentationPage({
+	params,
+}: {
+	params: Promise<{ lang: string; id: string }>;
+}) {
+	const { lang, id } = await params;
+	const locale = getLanguageAsLocale(lang);
+	const session = await requireCantinananaAccess(locale);
+	const vat = await getFermentation(id, session.user.id);
+	if (!vat) {
+		notFound();
+	}
+
+	const texts = tServer(locale).cantinanana;
+	const now = new Date();
+	const lastReading = vat.readings.at(0);
+
+	return (
+		<>
+			<LocaleLink
+				href={apps.cantinanana.homeHref}
+				className="mt-2 -mb-5 ml-2 inline-flex h-11 items-center gap-0.5 rounded-md px-2 text-sm font-medium text-primary no-underline"
+			>
+				<ChevronLeft aria-hidden="true" className="size-[18px]" />
+				{texts.vats.title}
+			</LocaleLink>
+			<Header title={vat.name} eyebrow={formatDay(vat.startedAt, now, texts)} />
+			{/* Room at the bottom for the floating "Add reading" button. */}
+			<div className="flex flex-col gap-4 px-4 pb-24">
+				<VatType vat={vat} locale={locale} texts={texts} />
+				{lastReading && (
+					<p className="m-0 flex flex-col gap-0.5">
+						<span className="text-[13px] leading-[18px] text-neutral-600">
+							{texts.vat.lastReading} ·{" "}
+							{formatAgo(lastReading.measuredAt, now, locale)}
+						</span>
+						<span className="text-2xl leading-8 font-semibold tabular-nums">
+							{formatReading(lastReading, vat.mustWeightUnit, locale, texts)}
+						</span>
+					</p>
+				)}
+				<ReadingsSection vat={vat} />
+				<AdditionsSection vat={vat} />
+				<VatSummary vat={vat} locale={locale} texts={texts} />
+			</div>
+		</>
+	);
+}
