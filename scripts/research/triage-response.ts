@@ -8,6 +8,7 @@ import {
 	type ResearchTopicFindings,
 	type TriageFinding,
 } from "./types";
+import { plainText } from "./untrusted-text";
 
 export const MAX_FINDINGS_PER_TOPIC = 3;
 
@@ -111,15 +112,15 @@ export function parseTriageResponse(
 			topicId: topic.topicId,
 			kind,
 			confidence,
-			title: truncate(title, 140),
-			summary: truncate(summary, 1200),
-			evidence: truncate(evidence, 1500),
+			title: truncate(plainText(title), 140),
+			summary: truncate(plainText(summary), 1200),
+			evidence: truncate(plainText(evidence), 1500),
 			affectedAssumptions:
 				affectedAssumptions.length > 0
 					? affectedAssumptions
 					: [...topic.assumptions],
 			codePaths: codePaths.length > 0 ? codePaths : [...topic.codePaths],
-			suggestedAction: truncate(suggestedAction, 900),
+			suggestedAction: truncate(plainText(suggestedAction), 900),
 			paperIds: [...new Set(paperIds)],
 		});
 	}

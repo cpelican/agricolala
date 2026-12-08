@@ -72,6 +72,8 @@ affected assumptions, code paths and paper ids. The response is validated before
 - `paperIds` must exist in the topic's fetched papers — no invented citations.
 - `affectedAssumptions` and `codePaths` must be copied from the config.
 - Missing abstracts, noise and low-confidence findings are dropped.
+- Paper and model text is untrusted: `scripts/research/untrusted-text.ts` escapes Markdown,
+  HTML, mentions and links before it reaches an issue. New external fields must use it.
 - Malformed JSON is retried once; a failed topic is reported, not fatal.
 
 ### Issue quality rules

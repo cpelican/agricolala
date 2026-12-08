@@ -4,6 +4,7 @@ import {
 	type ResearchTopicFindings,
 	type TriageFinding,
 } from "./types";
+import { doiUrl, escapeMarkdown } from "./untrusted-text";
 
 /** Stable key for the hidden paper marker and for cross-issue dedupe. */
 export function paperKey(paper: ResearchPaper): string {
@@ -39,16 +40,24 @@ export function papersForFinding(
 	return papers;
 }
 
+/** The only hosts a citation may link to: doi.org, or openalex.org without a DOI. */
+function citationUrl(paper: ResearchPaper): string | null {
+	if (paper.doi) {
+		return doiUrl(paper.doi);
+	}
+	const shortId = shortPaperId(paper);
+	return /^W\d+$/.test(shortId) ? `https://openalex.org/${shortId}` : null;
+}
+
 export function renderPaperCitation(paper: ResearchPaper): string {
-	const doiDetail =
-		paper.doi && !paper.url.includes("doi.org")
-			? `DOI [${paper.doi}](https://doi.org/${paper.doi})`
-			: null;
+	const url = citationUrl(paper);
+	const title = escapeMarkdown(paper.title);
 	const details = [
 		paper.venue,
 		paper.publishedOn ?? (paper.year === null ? null : String(paper.year)),
-		doiDetail,
-	].filter((detail): detail is string => detail !== null);
+	]
+		.filter((detail): detail is string => detail !== null)
+		.map(escapeMarkdown);
 	const suffix = details.length > 0 ? ` — ${details.join(", ")}` : "";
-	return `- [${paper.title}](${paper.url})${suffix}`;
+	return `- ${url ? `[${title}](${url})` : title}${suffix}`;
 }

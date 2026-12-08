@@ -189,7 +189,10 @@ export function existingFingerprints(issues: TrackedIssue[]): Set<string> {
 
 /** Paper keys already cited by an issue, read from the hidden marker. */
 export function extractPaperKeys(body: string): string[] {
-	const match = body.match(/<!-- research-papers: (\[.*?\]) -->/);
+	// Ours is always the last marker; anything earlier came from the issue text.
+	const match = Array.from(
+		body.matchAll(/<!-- research-papers: (\[.*?\]) -->/g),
+	).at(-1);
 	if (!match) {
 		return [];
 	}

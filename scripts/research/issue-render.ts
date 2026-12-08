@@ -7,6 +7,7 @@ import type {
 	TriageFinding,
 	TriageKind,
 } from "./types";
+import { commentSafeJson, escapeMarkdown } from "./untrusted-text";
 
 export type IssueMeta = {
 	model: string;
@@ -39,15 +40,15 @@ export function renderIssueBody(
 	const runLine = meta.runUrl ? ` [Workflow run](${meta.runUrl}).` : "";
 
 	return [
-		`## ${kindLabel(finding.kind)}: ${finding.title}`,
+		`## ${kindLabel(finding.kind)}: ${escapeMarkdown(finding.title)}`,
 		"",
 		`**Confidence:** ${confidenceLabel(finding.confidence)} · **Kind:** ${kind} · **Topic:** \`${finding.topicId}\``,
 		"",
 		"## What the paper says",
 		"",
-		finding.summary,
+		escapeMarkdown(finding.summary),
 		"",
-		"> " + finding.evidence.replace(/\n/g, "\n> "),
+		`> ${escapeMarkdown(finding.evidence)}`,
 		"",
 		"## Why it matters for Agricolala",
 		"",
@@ -58,7 +59,7 @@ export function renderIssueBody(
 		"",
 		"## Suggested next step",
 		"",
-		finding.suggestedAction,
+		escapeMarkdown(finding.suggestedAction),
 		"",
 		"## Sources",
 		"",
@@ -68,7 +69,7 @@ export function renderIssueBody(
 		`<sub>Opened by the monthly agricultural research scan with \`${meta.model}\` on ${meta.generatedAt.slice(0, 10)}.${runLine} Review the paper before changing agronomic logic.</sub>`,
 		"",
 		fingerprintMarker(fingerprint),
-		`<!-- research-papers: ${JSON.stringify(paperKeys)} -->`,
+		`<!-- research-papers: ${commentSafeJson(paperKeys)} -->`,
 		"",
 	].join("\n");
 }
@@ -152,9 +153,9 @@ export function renderRunSummary(input: {
 	}
 	for (const issue of input.created) {
 		if (issue.url.startsWith("http")) {
-			lines.push(`- Issue: [${issue.title}](${issue.url})`);
+			lines.push(`- Issue: [${escapeMarkdown(issue.title)}](${issue.url})`);
 		} else {
-			lines.push(`- Issue (dry run): ${issue.title}`);
+			lines.push(`- Issue (dry run): ${escapeMarkdown(issue.title)}`);
 		}
 	}
 	lines.push(`- Skipped (duplicate/low confidence/over cap): ${input.skipped}`);
@@ -162,7 +163,7 @@ export function renderRunSummary(input: {
 	if (input.errors.length > 0) {
 		lines.push("", "### Topic errors", "");
 		for (const error of input.errors) {
-			lines.push(`- ${error}`);
+			lines.push(`- ${escapeMarkdown(error)}`);
 		}
 	}
 	return lines.join("\n");

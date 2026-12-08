@@ -47,11 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_REPOSITORY: ${{ github.repository }}
-      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
-      OPENALEX_EMAIL: ${{ secrets.OPENALEX_EMAIL }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
       RESEARCH_MODEL_BASE_URL: ${{ vars.RESEARCH_MODEL_BASE_URL }}
       SINCE_DAYS: ${{ github.event.inputs.since_days || '120' }}
@@ -64,6 +60,8 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -74,21 +72,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # Secrets are set per step so install scripts and the other step cannot read them.
       - name: Scan OpenAlex
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+          OPENALEX_EMAIL: ${{ secrets.OPENALEX_EMAIL }}
         run: |
           args=(--since-days "$SINCE_DAYS" --per-page "$PER_PAGE" --languages "$LANGUAGES")
           if [ -n "$TOPICS" ]; then
             args+=(--topics "$TOPICS")
           fi
-          npx --yes tsx scripts/research-scan.ts "${args[@]}"
+          npx --no-install tsx scripts/research-scan.ts "${args[@]}"
 
       - name: Triage and open issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           args=(--max-issues "$MAX_ISSUES")
           if [ "$DRY_RUN" = "true" ]; then
             args+=(--dry-run)
           fi
-          npx --yes tsx scripts/research-triage.ts "${args[@]}"
+          npx --no-install tsx scripts/research-triage.ts "${args[@]}"
 
       - name: Upload scan output
         if: always()
