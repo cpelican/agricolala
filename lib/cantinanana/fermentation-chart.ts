@@ -131,8 +131,13 @@ export function getBandPosition({
 	if (weighed.length < 2 || last?.mustWeight == null || !normal) {
 		return null;
 	}
-	if (last.mustWeight > normal.slowest + ROUNDING) {
+	// The band stops at a dry wine, but a hydrometer can go a little lower: that is not "faster".
+	const mustWeight = Math.max(
+		last.mustWeight,
+		band.at(-1)?.slowest ?? last.mustWeight,
+	);
+	if (mustWeight > normal.slowest + ROUNDING) {
 		return "ABOVE";
 	}
-	return last.mustWeight < normal.fastest - ROUNDING ? "BELOW" : "INSIDE";
+	return mustWeight < normal.fastest - ROUNDING ? "BELOW" : "INSIDE";
 }

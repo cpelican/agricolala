@@ -86,6 +86,8 @@ describe("getBandPosition", () => {
 		["INSIDE", 5, 10],
 		["ABOVE", 10, 18],
 		["BELOW", 2, 5],
+		["INSIDE", 10, -2],
+		["BELOW", 4, -2],
 		["INSIDE", 30, -1.2],
 		["ABOVE", 30, 5],
 	])("%s: on day %d at %d °Babo", (position, day, mustWeight) => {

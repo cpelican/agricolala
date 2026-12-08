@@ -192,6 +192,12 @@ export function getStatuses(vat: CheckedVat): FermentationStatus[] {
 export const needsChecking = (statuses: FermentationStatus[]) =>
 	statuses.some((status) => status !== "NORMAL" && status !== "FINISHED");
 
+/** Sorts vats by their most urgent status. */
+export const compareUrgency = (
+	[first]: FermentationStatus[],
+	[second]: FermentationStatus[],
+) => STATUSES.indexOf(first) - STATUSES.indexOf(second);
+
 /** A white inside its range but cool enough to slow the yeasts down: a note, not a status. */
 export function hasLowActivity(vat: CheckedVat) {
 	const temperature = getLast(vat, "temperatureC");

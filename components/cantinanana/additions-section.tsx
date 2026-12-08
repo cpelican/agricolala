@@ -54,7 +54,7 @@ export function AdditionsSection({
 			{vat.additions.length === 0 ? (
 				<p className={SECTION_TEXT}>{texts.additions.empty}</p>
 			) : (
-				<ul className="m-0 list-none p-0">
+				<ul aria-label={texts.additions.title} className="m-0 list-none p-0">
 					{vat.additions.map((addition) => {
 						const kind = texts.additionKinds[addition.kind];
 						const date = formatDateTime(addition.addedAt);

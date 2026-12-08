@@ -1,6 +1,6 @@
 import { WineColor } from "@prisma/client";
 import { describe, expect, it } from "vitest";
-import { getAxes } from "./curve-scales";
+import { getAxes, getTemperatureTicks } from "./curve-scales";
 
 const at = (mustWeight: number | null, temperatureC: number | null) => ({
 	day: 0,
@@ -44,5 +44,16 @@ describe("getAxes", () => {
 		const onlyTemperature = getAxesOf([at(null, 22)]);
 		expect(onlyTemperature.mustWeight).toBeNull();
 		expect(onlyTemperature.temperature?.min).toBeLessThan(20);
+	});
+});
+
+describe("getTemperatureTicks", () => {
+	it.each([
+		["only the normal limits", [22, 29], [20, 28]],
+		["the hottest reading", [22, 33.5], [20, 28, 33.5]],
+		["the coldest reading", [12, 22], [20, 28, 12]],
+	])("shows %s", (_, temperatures, ticks) => {
+		const points = temperatures.map((temperature) => at(null, temperature));
+		expect(getTemperatureTicks({ points }, WineColor.RED)).toEqual(ticks);
 	});
 });

@@ -2,6 +2,8 @@ import { FermentationMode, MustWeightUnit, WineColor } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import {
 	type CheckedVat,
+	compareUrgency,
+	type FermentationStatus,
 	getStatuses,
 	hasLowActivity,
 	needsChecking,
@@ -273,5 +275,22 @@ describe("needsChecking", () => {
 		expect(needsChecking(["TOO_HOT", "FINISHED"])).toBe(true);
 		expect(needsChecking(["LOW_PH"])).toBe(true);
 		expect(needsChecking(["TOO_FEW_READINGS"])).toBe(true);
+	});
+});
+
+describe("compareUrgency", () => {
+	it("puts the vat with the most urgent status first", () => {
+		const vats: FermentationStatus[][] = [
+			["TOO_FEW_READINGS"],
+			["SLOWING", "LOW_PH"],
+			["FAR_TOO_HOT"],
+			["STUCK"],
+		];
+		expect(vats.sort(compareUrgency)).toEqual([
+			["FAR_TOO_HOT"],
+			["STUCK"],
+			["SLOWING", "LOW_PH"],
+			["TOO_FEW_READINGS"],
+		]);
 	});
 });

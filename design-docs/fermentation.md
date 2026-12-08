@@ -19,7 +19,7 @@ Files the feature reads from, extends or copies patterns from.
 | Substances | [lib/substance-helpers.ts](../lib/substance-helpers.ts), [lib/product-dose-to-grams.ts](../lib/product-dose-to-grams.ts) | Last copper and sulfur applications before harvest |
 | Navigation (agricolala side) | [lib/app-shell.ts](../lib/app-shell.ts), [components/layout/bottom-navigation.tsx](../components/layout/bottom-navigation.tsx), [components/layout/sidebar-navigation.tsx](../components/layout/sidebar-navigation.tsx) | A link to cantinanana from agricolala: the app switcher in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) |
 | Routes | [app/[lang]/(app)/treatments/page.tsx](../app/%5Blang%5D/%28app%29/treatments/page.tsx), [app/[lang]/(app)/parcels/[parcelId]/page.tsx](../app/%5Blang%5D/%28app%29/parcels/%5BparcelId%5D/page.tsx) | List and detail page patterns for `/cantinanana/fermentations` and `/cantinanana/fermentations/[id]` |
-| Charts | [components/ui/chart.tsx](../components/ui/chart.tsx) (Recharts), [components/substances/chart-wrapper.tsx](../components/substances/chart-wrapper.tsx) (Chart.js) | The fermentation curve |
+| Charts | [components/ui/chart-wrapper.tsx](../components/ui/chart-wrapper.tsx) (Chart.js) | The fermentation curve |
 | Dialogs | [components/phenology/update-stage-dialog.tsx](../components/phenology/update-stage-dialog.tsx), [components/treatments/add-treatment-dialog-form.tsx](../components/treatments/add-treatment-dialog-form.tsx) | Modal + form patterns for "Add reading" / "Add addition" |
 | Translations | [locales/en.json](../locales/en.json), [locales/it.json](../locales/it.json), [lib/i18n](../lib/i18n) | New keys under `cantinanana.*` |
 | Tests | [e2e/TESTING.md](../e2e/TESTING.md), [e2e/phenology-stage.spec.ts](../e2e/phenology-stage.spec.ts), [lib/phenology.test.ts](../lib/phenology.test.ts) | E2e and unit test patterns |
@@ -84,11 +84,11 @@ Review of this doc (product owner, 4 Nov and 7 Dec 2026):
 
 ## Status
 
-As of 8 Dec 2026. PR 1 is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
+As of 8 Dec 2026. PR 1 is merged and PR 2 is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
 
 | Phase | PR | State |
 | --- | --- | --- |
-| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | In review |
+| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | Merged |
 | v1 · PR 2 — curve with the "normal fermentation" band and status chip | — | Not started |
 | v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
@@ -535,7 +535,7 @@ The shape is read off AWRI's chart (approximate). The constants carry their sour
  * AWRI, Fermentation calculator,
  * https://www.awri.com.au/industry_support/winemaking_resources/wine_fermentation/fermentation_calculator/
  */
-export const NORMAL_DROP_SHARE = [
+const NORMAL_DROP_SHARE = [
   0, 0.04, 0.11, 0.23, 0.38, 0.53, 0.69, 0.82, 0.92, 0.96, 1,
 ] as const;
 ```
@@ -606,7 +606,7 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 - List page ("Vasche"): lots grouped into **Da controllare** (not normal: not started, too hot, too cold, stuck, slowing) and **Nella norma**; each card shows name, colour, mode, day and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New vat" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
 - Lot page:
   - Header with status chip and the current hint.
-  - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Recharts via `components/ui/chart.tsx`.
+  - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Chart.js via `components/ui/chart-wrapper.tsx`, with must weight in the upper part of the chart and temperature below it, so the two shaded ranges never overlap.
   - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH, optional sugar test (g/L). Big numeric inputs for wet hands.
   - "New addition" dialog: kind, product, dose (g/hL; % of volume for a pied de cuve).
   - Readings and additions can be edited (same dialogs, filled in) and deleted.

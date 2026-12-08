@@ -14,7 +14,7 @@ import {
 	createRangesPlugin,
 	MARKERS_HEIGHT,
 } from "./curve-plugins";
-import { type Axis, getAxes } from "./curve-scales";
+import { type Axis, getAxes, getTemperatureTicks } from "./curve-scales";
 import { useLocalDateFormat } from "./local-date";
 
 const ChartWrapper = dynamic(
@@ -24,6 +24,9 @@ const ChartWrapper = dynamic(
 		})),
 	{ ssr: false, loading: () => <ChartSkeleton /> },
 );
+
+/** Lets the points at the edges, such as day 0, show whole. */
+const POINT_OVERFLOW = 6;
 
 const getScale = (
 	axis: Axis | null,
@@ -59,6 +62,7 @@ export function CurveChart({
 	const { formatDateTime } = useLocalDateFormat();
 	const { points, band, markers, days } = curve;
 	const axes = getAxes(curve, color);
+	const temperatureTicks = getTemperatureTicks(curve, color);
 
 	const formatWeight = (value: number) =>
 		formatMustWeight(value, mustWeightUnit, locale);
@@ -75,6 +79,7 @@ export function CurveChart({
 				borderColor: curveColors.mustWeight.line,
 				backgroundColor: curveColors.mustWeight.line,
 				borderWidth: 2,
+				clip: POINT_OVERFLOW,
 				pointRadius: 4,
 				spanGaps: true,
 			},
@@ -85,6 +90,7 @@ export function CurveChart({
 				borderColor: curveColors.temperature.line,
 				backgroundColor: curveColors.temperature.line,
 				borderWidth: 2,
+				clip: POINT_OVERFLOW,
 				borderDash: [5, 4],
 				pointStyle: "triangle",
 				pointRadius: 5,
@@ -116,10 +122,15 @@ export function CurveChart({
 				max: days,
 				title: { display: true, text: texts.days },
 				grid: { display: false },
-				ticks: { precision: 0, maxRotation: 0 },
+				ticks: { includeBounds: false, precision: 0, maxRotation: 0 },
 			},
 			mustWeight: getScale(axes.mustWeight, "left", formatWeight),
-			temperature: getScale(axes.temperature, "right", formatTemperature),
+			temperature: {
+				...getScale(axes.temperature, "right", formatTemperature),
+				afterBuildTicks: (scale) => {
+					scale.ticks = temperatureTicks.map((value) => ({ value }));
+				},
+			},
 		},
 	};
 

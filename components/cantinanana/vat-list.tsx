@@ -4,6 +4,7 @@ import { ExperimentalLabel } from "@/components/ui/experimental-label";
 import { EYEBROW } from "@/components/ui/typography";
 import type { FermentationListItem } from "@/lib/cantinanana/data-fetcher";
 import {
+	compareUrgency,
 	type FermentationStatus,
 	getStatuses,
 	needsChecking,
@@ -42,10 +43,15 @@ function VatCard({
 			className="flex items-center gap-3 rounded-lg border bg-card p-4 text-card-foreground no-underline shadow-xs hover:border-primary-200 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden"
 		>
 			<span className="flex min-w-0 flex-1 flex-col gap-2">
-				<span className="text-lg leading-6 font-semibold break-words">
-					{vat.name}
+				<span className="flex items-center justify-between gap-3">
+					<span className="flex min-w-0 flex-col gap-2">
+						<span className="text-lg leading-6 font-semibold break-words">
+							{vat.name}
+						</span>
+						<VatType vat={vat} locale={locale} texts={texts} />
+					</span>
+					<Sparkline vat={vat} />
 				</span>
-				<VatType vat={vat} locale={locale} texts={texts} />
 				<span className="flex flex-wrap gap-1.5">
 					{statuses.map((status) => (
 						<StatusChip key={status} status={status} texts={texts} />
@@ -64,7 +70,6 @@ function VatCard({
 					</span>
 				</span>
 			</span>
-			<Sparkline vat={vat} />
 			<ChevronRight
 				aria-hidden="true"
 				className="size-5 flex-none text-muted-foreground"
@@ -96,7 +101,7 @@ function VatGroup({
 	);
 }
 
-/** The vats under their vintage, which comes sorted from the query, those to check first. */
+/** The vats under their vintage, which comes sorted from the query: first those to check. */
 export function VatList({ vats, ...props }: VatListProps) {
 	const { vats: labels, curve } = props.texts;
 	const vintages = [...new Set(vats.map((vat) => vat.vintage))];
@@ -113,7 +118,9 @@ export function VatList({ vats, ...props }: VatListProps) {
 						</h2>
 						<VatGroup
 							title={labels.toCheck}
-							vats={ofVintage.filter(({ statuses }) => needsChecking(statuses))}
+							vats={ofVintage
+								.filter(({ statuses }) => needsChecking(statuses))
+								.sort((a, b) => compareUrgency(a.statuses, b.statuses))}
 							{...props}
 						/>
 						<VatGroup

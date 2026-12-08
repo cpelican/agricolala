@@ -173,7 +173,7 @@
 		},
 		"statuses": {
 			"FAR_TOO_HOT": {
-				"label": "Molto troppo calda",
+				"label": "Surriscaldata",
 				"description": "L’ultima temperatura supera i 32 °C: i lieviti faticano."
 			},
 			"STUCK": {

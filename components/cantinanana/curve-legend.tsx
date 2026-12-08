@@ -1,4 +1,4 @@
-import type { MustWeightUnit } from "@prisma/client";
+import { MustWeightUnit } from "@prisma/client";
 import type { ReactNode } from "react";
 import type {
 	AdditionMarker,
@@ -54,7 +54,10 @@ export function CurveLegend({
 						</g>
 					}
 				>
-					{measures.mustWeight}, {units[unit]} ({labels.leftAxis})
+					{unit === MustWeightUnit.DENSITY
+						? units.DENSITY
+						: `${measures.mustWeight}, ${units[unit]}`}{" "}
+					({labels.leftAxis})
 				</LegendItem>
 			)}
 			{band.length > 0 && (
@@ -95,10 +98,7 @@ export function AdditionMarkers({
 		return null;
 	}
 	return (
-		<ol
-			aria-label={texts.additions.title}
-			className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[13px] leading-[18px] text-neutral-700"
-		>
+		<ol className="m-0 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[13px] leading-[18px] text-neutral-700">
 			{markers.map(({ number, day, kinds }) => (
 				<li key={number} className="flex items-center gap-1.5">
 					<span

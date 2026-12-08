@@ -56,3 +56,23 @@ export function getAxes({ points, band }: Curve, color: WineColor) {
 	};
 }
 export type Axis = NonNullable<ReturnType<typeof getAxes>["mustWeight"]>;
+
+/** Closer than this, in °C, two numbers on the axis would touch. */
+const MIN_TICK_GAP = 3;
+
+/** The limits of the normal temperature, then the hottest and the coldest if well outside. */
+export function getTemperatureTicks(
+	{ points }: Pick<Curve, "points">,
+	color: WineColor,
+) {
+	const { min, max } = TEMPERATURE_RANGE[color];
+	const temperatures = points.flatMap((point) => point.temperatureC ?? []);
+	const hottest = Math.max(max, ...temperatures);
+	const coldest = Math.min(min, ...temperatures);
+	return [
+		min,
+		max,
+		...(hottest - max >= MIN_TICK_GAP ? [hottest] : []),
+		...(min - coldest >= MIN_TICK_GAP ? [coldest] : []),
+	];
+}
