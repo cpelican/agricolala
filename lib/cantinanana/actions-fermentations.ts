@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { toAdditionData } from "./addition-data";
 import {
 	createFermentationSchema,
+	getStandard,
 	type CreateFermentationInput,
 	mustWeightUnitSchema,
 	readingSchema,
@@ -48,6 +49,7 @@ export async function createFermentation(input: CreateFermentationInput) {
 			data: {
 				...lot,
 				...lotDetails,
+				standard: getStandard(lot.mode, lot.standard),
 				userId,
 				vintage: lot.harvestedAt.getUTCFullYear(),
 				readings: {

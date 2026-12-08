@@ -6,7 +6,6 @@ import { useToast } from "@/hooks/use-toast";
 
 /**
  * Runs a server action once at a time, then shows a toast: `successText`, or that it failed.
- * An action that resolves to `false` has saved nothing yet: no toast, and the dialog stays.
  * `onSaved` runs only when it worked and the dialog is still open. The action itself refreshes the page's data.
  */
 export function useSave() {
@@ -32,9 +31,6 @@ export function useSave() {
 		setIsSaving(true);
 		try {
 			const result = await action();
-			if (result === false) {
-				return;
-			}
 			toast({ title: successText });
 			if (isMounted.current) {
 				onSaved(result);

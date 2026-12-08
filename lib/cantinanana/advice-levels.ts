@@ -14,7 +14,6 @@ export const ADVICE_LEVELS = {
 	HEAT: BIODYNAMIC,
 	SUGAR_TEST: BIODYNAMIC,
 	SUGAR_LEFT: BIODYNAMIC,
-	RESTART_YEAST: BIODYNAMIC,
 	AERATION: BIODYNAMIC,
 	YEAST_HULLS: BIODYNAMIC,
 	AERATION_AND_HULLS: BIODYNAMIC,
@@ -35,7 +34,6 @@ export const ADVISED_ADDITIONS = {
 		kind: FermentationAdditionKind.YEAST_HULLS,
 		level: BIODYNAMIC,
 	},
-	RESTART_YEAST: { kind: FermentationAdditionKind.YEAST, level: BIODYNAMIC },
 	ARGON: { kind: FermentationAdditionKind.INERT_GAS, level: BIODYNAMIC },
 	SO2: { kind: FermentationAdditionKind.SO2, level: BIODYNAMIC },
 	ORGANIC_YEAST: { kind: FermentationAdditionKind.YEAST, level: ORGANIC },
@@ -47,7 +45,6 @@ export const ADVISED_ADDITIONS = {
 export const advisedAdditionSchema = z.enum([
 	"AERATION",
 	"YEAST_HULLS",
-	"RESTART_YEAST",
 	"ARGON",
 	"SO2",
 	"ORGANIC_YEAST",
@@ -57,7 +54,6 @@ export type AdvisedAddition = z.infer<typeof advisedAdditionSchema>;
 
 /** The additions each advice lets the grower record. */
 export const RECORDED_FROM: Partial<Record<AdviceId, AdvisedAddition[]>> = {
-	RESTART_YEAST: ["RESTART_YEAST"],
 	AERATION: ["AERATION"],
 	YEAST_HULLS: ["YEAST_HULLS"],
 	AERATION_AND_HULLS: ["AERATION", "YEAST_HULLS"],

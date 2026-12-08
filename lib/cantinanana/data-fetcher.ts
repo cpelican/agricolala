@@ -2,7 +2,7 @@ import "server-only";
 import { MustWeightUnit, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-export const readingSelect = {
+const readingSelect = {
 	id: true,
 	measuredAt: true,
 	mustWeight: true,
@@ -12,7 +12,7 @@ export const readingSelect = {
 } satisfies Prisma.FermentationReadingSelect;
 
 // Newest first; two readings at the same time keep the order they were typed in.
-export const readingOrder = [
+const readingOrder = [
 	{ measuredAt: "desc" },
 	{ createdAt: "desc" },
 ] satisfies Prisma.FermentationReadingOrderByWithRelationInput[];

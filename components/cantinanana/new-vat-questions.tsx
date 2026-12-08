@@ -7,6 +7,7 @@ import {
 } from "@prisma/client";
 import { useTranslations } from "@/contexts/translations-context";
 import { toDayInput } from "@/lib/cantinanana/date-inputs";
+import { getStandard } from "@/lib/cantinanana/fermentation-schemas";
 import { getErrorText } from "@/lib/cantinanana/issue-paths";
 import { ChoiceField, TextField } from "./form-fields";
 import { MustWeightField, TemperatureField } from "./measure-fields";
@@ -55,15 +56,16 @@ export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 			<ChoiceField
 				label={newVat.standard}
 				className="grid-cols-2"
-				choices={Object.values(FermentationStandard).map((standard) => ({
-					value: standard,
-					label: texts.standards[standard],
-				}))}
-				value={form.standard}
+				choices={Object.values(FermentationStandard)
+					.filter((standard) => getStandard(form.mode, standard) === standard)
+					.map((standard) => ({
+						value: standard,
+						label: texts.standards[standard],
+					}))}
+				value={getStandard(form.mode, form.standard)}
 				onChange={(standard) => standard && onChange({ standard })}
 				hint={
-					form.mode === FermentationMode.INOCULATED &&
-					form.standard === FermentationStandard.BIODYNAMIC
+					form.mode === FermentationMode.INOCULATED
 						? newVat.inoculatedWarning
 						: undefined
 				}

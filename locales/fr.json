@@ -125,7 +125,7 @@
 			"color": "Couleur",
 			"mode": "Comment va-t-elle fermenter ?",
 			"standard": "Quelles règles suivez-vous ?",
-			"inoculatedWarning": "Demeter n’autorise pas les levures sélectionnées au départ. Le bio convient mieux à cette cuve.",
+			"inoculatedWarning": "Demeter n’autorise pas les levures sélectionnées : cette cuve est donc en bio.",
 			"harvestedAt": "Raisin récolté le",
 			"harvestedAtHint": "Dernier jour, s’il y en a plusieurs",
 			"filledAt": "Quand le moût a-t-il été mis en cuve ?",
@@ -354,15 +354,11 @@
 				},
 				"SUGAR_TEST": {
 					"title": "Envisagez un test de sucre",
-					"text": "La suite dépend du sucre restant : Demeter n’admet la levure certifiée bio qu’à 50 g/L ou moins. Le densimètre ne suffit pas, car l’alcool fausse sa lecture."
+					"text": "Il dit combien de sucre il reste vraiment : vers la fin, l’alcool fausse la lecture du densimètre. Sous 2 g/L, la fermentation est finie et il n’y a rien à relancer."
 				},
 				"SUGAR_LEFT": {
 					"title": "Envisagez d’attendre avant tout SO₂",
 					"text": "Le sucre ne baisse plus au densimètre, mais le test en trouve encore {sugar} g/L. La fermentation est finie en dessous de 2 g/L : envisagez un nouveau test."
-				},
-				"RESTART_YEAST": {
-					"title": "Envisagez une levure neutre certifiée bio",
-					"text": "Le dernier test de sucre indique {sugar} g/L. Un arrêt à 50 g/L ou moins, que vous pouvez justifier, est le seul cas où Demeter admet une levure achetée. Elle doit être certifiée bio et neutre. Suivez la dose de l’emballage."
 				},
 				"AERATION": {
 					"title": "Bon moment pour aérer le moût",
@@ -421,15 +417,7 @@
 				"so2Limit": "Avec les règles bio, la limite de SO₂ pour cette cuve serait de {organic} mg/L au lieu de {biodynamic}."
 			},
 			"followWarning": "Si vous enregistrez, la cuve devient bio et perd Demeter. Supprimer l’ajout plus tard n’y change rien.",
-			"staysOrganic": "La cuve reste bio, même si vous modifiez ou supprimez cet ajout.",
-			"yeastWarning": "Demeter n’admet une levure achetée que si elle est certifiée bio et neutre, et seulement après un arrêt à 50 g/L de sucre ou moins. Dans tout autre cas, cette cuve perd Demeter.",
-			"standardQuestion": {
-				"title": "Demeter ne l’admet pas ici. Passer cette cuve en bio ?",
-				"text": "Demeter n’admet une levure achetée que si elle est certifiée bio et neutre, et seulement après un arrêt à 50 g/L de sucre ou moins, confirmé par un test de sucre. Si ce test manque, revenez en arrière et notez-le d’abord. Une fois en bio, la cuve ne peut plus repasser en biodynamie dans l’app, même si vous supprimez cet ajout.",
-				"organic": "Passer en bio et enregistrer",
-				"keep": "Enregistrer et garder en biodynamie",
-				"back": "Retour"
-			}
+			"staysOrganic": "La cuve reste bio, même si vous modifiez ou supprimez cet ajout."
 		},
 		"so2": {
 			"title": "SO₂ ajouté",

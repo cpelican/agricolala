@@ -57,9 +57,3 @@ export function toAdditionData({
 		organic: kind === FermentationAdditionKind.YEAST ? (organic ?? null) : null,
 	} satisfies Prisma.FermentationAdditionCreateWithoutFermentationInput;
 }
-
-/**
- * Saving can need an answer first: Demeter does not allow the yeast, and the grower has not
- * said what the vat becomes. Returned, not thrown: production hides the text of errors.
- */
-export type AdditionOutcome = "SAVED" | "ASK_STANDARD";

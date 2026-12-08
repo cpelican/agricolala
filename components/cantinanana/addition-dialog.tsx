@@ -13,7 +13,6 @@ import { formatDose } from "@/lib/cantinanana/dose";
 import type { AdvisedAddition } from "@/lib/cantinanana/advice-levels";
 import { HULLS_DOSE } from "@/lib/cantinanana/fermentation-advice";
 import {
-	type AdditionInput,
 	additionSchema,
 	hasDose,
 } from "@/lib/cantinanana/fermentation-schemas";
@@ -37,7 +36,6 @@ import { ChoiceField, NumberField, TextField } from "./form-fields";
 import { OrganicYeastField } from "./new-vat-details";
 import { So2DoseFields } from "./so2-dose-fields";
 import { So2DoseNote } from "./so2-dose-note";
-import { useStandardQuestion } from "./standard-question";
 import { useMomentField } from "./use-moment-field";
 
 // Most likely first, for a vat that already ferments.
@@ -76,14 +74,6 @@ export function AdditionDialog({
 		getAdditionForm(addition, locale, getPrefilledForm(advised, texts)),
 	);
 
-	const { sendOrAsk, question } = useStandardQuestion(
-		(answers: AdditionInput, standard) =>
-			addition
-				? updateAddition(addition.id, answers, standard)
-				: createAddition(vat.id, answers, advised, standard),
-		onClose,
-	);
-
 	const change = (changes: Partial<AdditionForm>) => {
 		setErrors(new Set());
 		setForm((current) => ({ ...current, ...changes }));
@@ -97,7 +87,13 @@ export function AdditionDialog({
 			setErrors(getIssuePaths(result.error));
 			return null;
 		}
-		return () => sendOrAsk(result.data);
+		return async () => {
+			if (addition) {
+				await updateAddition(addition.id, result.data);
+			} else {
+				await createAddition(vat.id, result.data, advised);
+			}
+		};
 	};
 
 	return (
@@ -108,7 +104,6 @@ export function AdditionDialog({
 			remove={addition && (() => deleteAddition(addition.id))}
 			onClose={onClose}
 		>
-			{question}
 			<DemeterWarning
 				vat={vat}
 				kind={form.kind}

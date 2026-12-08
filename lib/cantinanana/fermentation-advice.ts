@@ -23,7 +23,6 @@ import {
 	DRY_BELOW_SUGAR_GL,
 	getSugarTest,
 	isConfirmedDry,
-	isWithinDemeterSugar,
 	type SugarTestedVat,
 } from "./sugar-test";
 
@@ -193,19 +192,11 @@ function adviseYeastHelp({ vat, statuses }: Situation): AdviceId[] {
 	return needsHulls ? ["YEAST_HULLS"] : [];
 }
 
-function adviseStuck(situation: Situation): AdviceId[] {
-	if (!situation.statuses.includes("STUCK") || isRestarting(situation)) {
-		return [];
-	}
-	switch (isWithinDemeterSugar(situation.vat)) {
-		case null:
-			return ["SUGAR_TEST"];
-		case true:
-			return ["RESTART_YEAST"];
-		case false:
-			return [];
-	}
-}
+/** Is there really sugar left? The hydrometer alone cannot tell near the end. */
+const adviseStuck = ({ vat, statuses }: Situation): AdviceId[] =>
+	statuses.includes("STUCK") && !getSugarTest(vat)?.isCurrent
+		? ["SUGAR_TEST"]
+		: [];
 
 function adviseDuring(situation: Situation): AdviceId[] {
 	if (isStale(situation, "mustWeight")) {
@@ -266,15 +257,13 @@ const ADVISERS: Record<
 
 /** The vat is in enough trouble for options that Demeter does not allow. */
 function needsOrganicOptions(situation: Situation, phase: FermentationPhase) {
-	const { vat, statuses } = situation;
+	const { statuses } = situation;
 	if (phase === "FINISHED" || isRestarting(situation)) {
 		return false;
 	}
 	return (
 		statuses.includes("NOT_STARTED") ||
-		(statuses.includes("STUCK") &&
-			!isStale(situation, "mustWeight") &&
-			isWithinDemeterSugar(vat) === false)
+		(statuses.includes("STUCK") && !isStale(situation, "mustWeight"))
 	);
 }
 

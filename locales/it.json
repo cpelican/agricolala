@@ -125,7 +125,7 @@
 			"color": "Colore",
 			"mode": "Come fermenterà?",
 			"standard": "Quali regole segui?",
-			"inoculatedWarning": "Demeter non ammette i lieviti selezionati all’inizio. Per questa vasca è più adatto il biologico.",
+			"inoculatedWarning": "Demeter non ammette i lieviti selezionati: questa vasca è biologica.",
 			"harvestedAt": "Uva raccolta il",
 			"harvestedAtHint": "L’ultimo giorno, se più di uno",
 			"filledAt": "Quando è entrato il mosto in vasca?",
@@ -354,15 +354,11 @@
 				},
 				"SUGAR_TEST": {
 					"title": "Valuta un test zuccheri",
-					"text": "Cosa fare dipende dagli zuccheri rimasti: Demeter ammette il lievito certificato biologico solo a 50 g/L o meno. Il mostimetro non basta, perché l’alcol ne altera la lettura."
+					"text": "Dice quanti zuccheri restano davvero: verso la fine l’alcol altera la lettura del mostimetro. Sotto 2 g/L la fermentazione è finita e non c’è nulla da far ripartire."
 				},
 				"SUGAR_LEFT": {
 					"title": "Valuta di aspettare prima di aggiungere SO₂",
 					"text": "Gli zuccheri non scendono più, ma il test ne trova ancora {sugar} g/L. La fermentazione è finita sotto 2 g/L: valuta di ripetere il test."
-				},
-				"RESTART_YEAST": {
-					"title": "Valuta un lievito neutro certificato biologico",
-					"text": "L’ultimo test zuccheri indica {sugar} g/L. Un arresto a 50 g/L o meno, che puoi giustificare, è l’unico caso in cui Demeter ammette il lievito acquistato. Deve essere certificato biologico e neutro. Segui la dose sulla confezione."
 				},
 				"AERATION": {
 					"title": "Buon momento per arieggiare il mosto",
@@ -421,15 +417,7 @@
 				"so2Limit": "Con le regole del biologico, il limite di SO₂ per questa vasca sarebbe {organic} mg/L invece di {biodynamic}."
 			},
 			"followWarning": "Se salvi, la vasca diventa biologica e perde Demeter. Eliminare l’aggiunta più tardi non lo cambia.",
-			"staysOrganic": "La vasca resta biologica, anche se modifichi o elimini questa aggiunta.",
-			"yeastWarning": "Demeter ammette il lievito acquistato solo se è certificato biologico e neutro, e solo dopo un arresto a 50 g/L di zuccheri o meno. Negli altri casi questa vasca perde Demeter.",
-			"standardQuestion": {
-				"title": "Demeter qui non lo ammette. Vuoi rendere biologica questa vasca?",
-				"text": "Demeter ammette il lievito acquistato solo se è certificato biologico e neutro, e solo dopo un arresto con 50 g/L di zuccheri o meno, confermato da un test zuccheri. Se il test manca, torna indietro e registralo prima. Una volta biologica, la vasca non può tornare biodinamica nell’app, anche se elimini questa aggiunta.",
-				"organic": "Rendila biologica e salva",
-				"keep": "Salva e lasciala biodinamica",
-				"back": "Torna indietro"
-			}
+			"staysOrganic": "La vasca resta biologica, anche se modifichi o elimini questa aggiunta."
 		},
 		"so2": {
 			"title": "SO₂ aggiunta",

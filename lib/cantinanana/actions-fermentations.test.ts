@@ -159,14 +159,16 @@ describe("[Integration] fermentation actions", () => {
 			]);
 		});
 
-		test("saves the selected yeast with the must", async () => {
+		test("saves the selected yeast with the must, in an organic vat", async () => {
 			const { id } = await createFermentation({
 				...requiredAnswers,
 				mode: FermentationMode.INOCULATED,
 				details: { yeast: { productName: "Yeast A", dose: 20, organic: true } },
 			});
 
-			expect((await getOwnVat(id)).additions).toMatchObject([
+			const vat = await getOwnVat(id);
+			expect(vat.standard).toBe(FermentationStandard.ORGANIC);
+			expect(vat.additions).toMatchObject([
 				{
 					kind: FermentationAdditionKind.YEAST,
 					addedAt: filledAt,
@@ -259,8 +261,7 @@ describe("[Integration] fermentation actions", () => {
 		beforeEach(async () => {
 			vatId = (await createFermentation(requiredAnswers)).id;
 			readingId = (await getOwnVat(vatId)).readings[0].id;
-			await createAddition(vatId, addition);
-			additionId = (await getOwnVat(vatId)).additions[0].id;
+			additionId = (await createAddition(vatId, addition)).id;
 		});
 
 		// Every action that touches an existing vat.

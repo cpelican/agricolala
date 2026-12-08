@@ -36,7 +36,7 @@ export const getPrefilledForm = (
 		? {
 				kind: ADVISED_ADDITIONS[advised].kind,
 				productName: advised === "FRESH_LEES" ? texts.advice.freshLees : "",
-				isOrganic: advised === "RESTART_YEAST" || advised === "ORGANIC_YEAST",
+				isOrganic: advised === "ORGANIC_YEAST",
 			}
 		: {};
 
@@ -54,17 +54,14 @@ export function DemeterWarning({
 }) {
 	const { advice } = useTranslations().translations.cantinanana;
 	if (vat.standard === FermentationStandard.ORGANIC) {
-		return addition?.adviceLevel === FermentationStandard.ORGANIC ? (
-			<Warning>{advice.staysOrganic}</Warning>
-		) : null;
+		const madeOrganic =
+			addition?.kind === FermentationAdditionKind.YEAST ||
+			addition?.adviceLevel === FermentationStandard.ORGANIC;
+		return madeOrganic ? <Warning>{advice.staysOrganic}</Warning> : null;
 	}
-	if (
-		advised &&
-		ADVISED_ADDITIONS[advised].level === FermentationStandard.ORGANIC
-	) {
-		return <Warning>{advice.followWarning}</Warning>;
-	}
-	return kind === FermentationAdditionKind.YEAST ? (
-		<Warning>{advice.yeastWarning}</Warning>
-	) : null;
+	const makesOrganic =
+		kind === FermentationAdditionKind.YEAST ||
+		(advised &&
+			ADVISED_ADDITIONS[advised].level === FermentationStandard.ORGANIC);
+	return makesOrganic ? <Warning>{advice.followWarning}</Warning> : null;
 }

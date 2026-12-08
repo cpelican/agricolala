@@ -8,7 +8,6 @@ import {
 } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { type AdvisedVat, getAdvice } from "./fermentation-advice";
-import { isYeastWithinDemeter } from "./sugar-test";
 
 const FILLED = new Date("2026-09-20T08:00:00Z").getTime();
 const atHour = (hours: number) => new Date(FILLED + hours * 60 * 60 * 1000);
@@ -68,10 +67,6 @@ function advise(
 
 const organic = { standard: FermentationStandard.ORGANIC };
 const optedIn = { optedInAt: atHour(1) };
-const organicYeast = (hours: number) => ({
-	organic: true,
-	addedAt: atHour(hours),
-});
 const ORGANIC_IDS = ["ORGANIC_YEAST", "FRESH_LEES"];
 
 /** Stopped at 40 °Oechsle, with what the sugar test found on the last day. */
@@ -125,43 +120,21 @@ describe("the organic level", () => {
 	});
 
 	it.each([
-		{ sugarGL: 40, expected: ["RESTART_YEAST", "YEAST_HULLS"], opens: false },
-		{ sugarGL: 50, expected: ["RESTART_YEAST", "YEAST_HULLS"], opens: false },
-		{ sugarGL: 51, expected: ["YEAST_HULLS"], opens: true },
-		{ sugarGL: 80, expected: ["YEAST_HULLS"], opens: true },
-		{ sugarGL: null, expected: ["SUGAR_TEST", "YEAST_HULLS"], opens: false },
-	])("depends on the sugar test of a stuck vat: $sugarGL g/L", ({
+		{ sugarGL: null, expected: ["SUGAR_TEST", "YEAST_HULLS"] },
+		{ sugarGL: 40, expected: ["YEAST_HULLS"] },
+		{ sugarGL: 80, expected: ["YEAST_HULLS"] },
+	])("is offered at once on a stuck vat, whatever its sugar: $sugarGL g/L", ({
 		sugarGL,
 		expected,
-		opens,
 	}) => {
-		expect(advise(stuck(sugarGL))).toEqual({
-			ids: expected,
-			canOptIn: opens,
-		});
+		expect(advise(stuck(sugarGL))).toEqual({ ids: expected, canOptIn: true });
 		expect(advise(stuck(sugarGL, organic)).ids).toEqual([
 			...expected,
-			...(opens ? ORGANIC_IDS : []),
+			...ORGANIC_IDS,
 		]);
-		expect(isYeastWithinDemeter(stuck(sugarGL), organicYeast(96))).toBe(
-			expected.includes("RESTART_YEAST"),
-		);
 	});
 
-	it("judges yeast on the readings from before it went in", () => {
-		const vat = stuck(40);
-		const restarted = {
-			...vat,
-			readings: [
-				{ ...vat.readings[0], measuredAt: atHour(130), mustWeight: 20 },
-				...vat.readings,
-			],
-		};
-		expect(isYeastWithinDemeter(restarted, organicYeast(97))).toBe(true);
-		expect(isYeastWithinDemeter(restarted, organicYeast(95))).toBe(false);
-	});
-
-	it("does not trust a high sugar test from before the last drop", () => {
+	it("comes with a new sugar test when the last one is from before the last drop", () => {
 		const vat = buildVat([
 			{ hours: 0, mustWeight: 90 },
 			{ hours: 24, mustWeight: 60, sugarGL: 120 },
@@ -170,7 +143,7 @@ describe("the organic level", () => {
 		]);
 		expect(advise(vat)).toEqual({
 			ids: ["SUGAR_TEST", "YEAST_HULLS"],
-			canOptIn: false,
+			canOptIn: true,
 		});
 	});
 
@@ -305,12 +278,10 @@ describe("the end", () => {
 	});
 
 	it("believes a dry sugar test before the hydrometer", () => {
-		const vat = stuck(1.5);
-		expect(advise(vat)).toEqual({
+		expect(advise(stuck(1.5))).toEqual({
 			ids: ["END_SO2", "END_ARGON"],
 			canOptIn: false,
 		});
-		expect(isYeastWithinDemeter(vat, organicYeast(96))).toBe(false);
 	});
 
 	it("counts what was added since the end, not at crush", () => {

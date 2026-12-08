@@ -169,6 +169,13 @@ const firstMustWeight = z.object({
 });
 const lotDates = z.object({ harvestedAt: z.date(), filledAt: z.date() });
 
+/** Yeast always makes a vat organic, so one started with selected yeast is. */
+export const getStandard = (
+	mode: FermentationMode,
+	chosen: FermentationStandard,
+) =>
+	mode === FermentationMode.INOCULATED ? FermentationStandard.ORGANIC : chosen;
+
 export const createFermentationSchema = z
 	.object({
 		name: z.string().trim().min(1).max(100),

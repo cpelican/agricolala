@@ -18,7 +18,7 @@ import {
 	showOrganicOptions,
 	updateAddition,
 } from "./actions-additions";
-import { createFermentation, createReading } from "./actions-fermentations";
+import { createFermentation } from "./actions-fermentations";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
@@ -82,11 +82,10 @@ describe("[Integration] additions and the standard of the vat", () => {
 
 	test("following an organic advice makes the vat organic, for good", async () => {
 		await showOrganicOptions(vatId);
-		await createAddition(vatId, yeast, "ORGANIC_YEAST");
-		const id = (await getVat()).additions[0].id;
+		const { id } = await createAddition(vatId, yeast, "ORGANIC_YEAST");
 		expect(await getVat()).toMatchObject({
 			standard: ORGANIC,
-			additions: [{ adviceLevel: ORGANIC }],
+			additions: [{ id, adviceLevel: ORGANIC }],
 		});
 
 		await hideOrganicOptions(vatId);
@@ -129,70 +128,22 @@ describe("[Integration] additions and the standard of the vat", () => {
 		});
 	});
 
-	describe("yeast on a biodynamic vat", () => {
-		const unchanged = { standard: BIODYNAMIC, additions: [] };
-
-		// Within Demeter from an hour ago, for certified-organic yeast.
-		const stopAt40 = async () => {
-			await createReading(vatId, { measuredAt: hoursAgo(48), mustWeight: 20 });
-			await createReading(vatId, { measuredAt: hoursAgo(24), mustWeight: 20 });
-			await createReading(vatId, { measuredAt: hoursAgo(2), sugarGL: 40 });
-		};
-
-		test("is saved without a question only if organic, after a stop at 50 g/L or less", async () => {
-			expect(await createAddition(vatId, yeast)).toBe("ASK_STANDARD");
-			await stopAt40();
-			for (const advised of [undefined, "RESTART_YEAST"] as const) {
-				expect(
-					await createAddition(vatId, { ...yeast, organic: false }, advised),
-				).toBe("ASK_STANDARD");
-			}
-			expect(await getVat()).toMatchObject(unchanged);
-
-			expect(await createAddition(vatId, yeast, "RESTART_YEAST")).toBe("SAVED");
-			expect(await getVat()).toMatchObject({
-				standard: BIODYNAMIC,
-				additions: [{ adviceLevel: BIODYNAMIC, organic: true }],
-			});
+	test("any yeast makes the vat organic, for good, without the opt-in", async () => {
+		await createAddition(vatId, { ...yeast, organic: false });
+		expect(await getVat()).toMatchObject({
+			standard: ORGANIC,
+			optedInAt: null,
+			additions: [{ adviceLevel: null }],
 		});
+		await deleteAddition((await getVat()).additions[0].id);
+		expect((await getVat()).standard).toBe(ORGANIC);
+	});
 
-		test.each([
-			BIODYNAMIC,
-			ORGANIC,
-		])("makes the vat %s, as the grower answers", async (standard) => {
-			expect(await createAddition(vatId, yeast, undefined, standard)).toBe(
-				"SAVED",
-			);
-			expect(await getVat()).toMatchObject({
-				standard,
-				optedInAt: null,
-				additions: [{ adviceLevel: null }],
-			});
-		});
-
-		test("asks when an edit leaves the rule, and not again after that", async () => {
-			await stopAt40();
-			await createAddition(vatId, yeast, "RESTART_YEAST");
-			const { id } = (await getVat()).additions[0];
-			const notOrganic = { ...yeast, organic: false };
-
-			expect(await updateAddition(id, { ...yeast, dose: 20 })).toBe("SAVED");
-			expect(await updateAddition(id, notOrganic)).toBe("ASK_STANDARD");
-			expect((await getVat()).additions).toMatchObject([{ organic: true }]);
-
-			await updateAddition(id, notOrganic, BIODYNAMIC);
-			expect(await updateAddition(id, { ...notOrganic, dose: 25 })).toBe(
-				"SAVED",
-			);
-			expect(await getVat()).toMatchObject({
-				standard: BIODYNAMIC,
-				additions: [{ organic: false, dose: 25, adviceLevel: null }],
-			});
-
-			// Back within the rule, then out of it again.
-			await updateAddition(id, yeast);
-			await updateAddition(id, notOrganic, ORGANIC);
-			expect((await getVat()).standard).toBe(ORGANIC);
-		});
+	test("an addition edited into yeast makes the vat organic too", async () => {
+		const hulls = { ...yeast, kind: FermentationAdditionKind.YEAST_HULLS };
+		const { id } = await createAddition(vatId, hulls);
+		expect((await getVat()).standard).toBe(BIODYNAMIC);
+		await updateAddition(id, yeast);
+		expect((await getVat()).standard).toBe(ORGANIC);
 	});
 });

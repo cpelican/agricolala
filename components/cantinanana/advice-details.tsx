@@ -57,7 +57,6 @@ const DETAILS: Partial<Record<AdviceId, React.ComponentType<DetailsProps>>> = {
 	HEAT: TemperatureDetails,
 	YEAST_HULLS: HullsDetails,
 	AERATION_AND_HULLS: HullsDetails,
-	RESTART_YEAST: RestartDetails,
 	ORGANIC_YEAST: RestartDetails,
 	FRESH_LEES: LeesDetails,
 	CRUSH_ARGON: CrushSo2,

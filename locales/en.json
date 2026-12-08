@@ -125,7 +125,7 @@
 			"color": "Colour",
 			"mode": "How will it ferment?",
 			"standard": "Which rules do you follow?",
-			"inoculatedWarning": "Demeter does not allow selected yeast at the start. Organic fits this vat better.",
+			"inoculatedWarning": "Demeter does not allow selected yeast, so this vat is organic.",
 			"harvestedAt": "Grapes picked on",
 			"harvestedAtHint": "Last day, if several",
 			"filledAt": "When did the must go into the vat?",
@@ -354,15 +354,11 @@
 				},
 				"SUGAR_TEST": {
 					"title": "Consider a sugar test",
-					"text": "What to do next depends on the sugar left: Demeter allows certified-organic yeast only at 50 g/L or less. The hydrometer cannot tell, because alcohol changes what it shows."
+					"text": "It shows how much sugar is really left: near the end, alcohol changes what the hydrometer shows. Below 2 g/L the fermentation is over, and nothing needs restarting."
 				},
 				"SUGAR_LEFT": {
 					"title": "Consider waiting before any SO₂",
 					"text": "The must weight has stopped dropping, but the sugar test still shows {sugar} g/L. The fermentation is over below 2 g/L: consider testing again."
-				},
-				"RESTART_YEAST": {
-					"title": "Consider certified-organic neutral yeast",
-					"text": "The last sugar test shows {sugar} g/L. A stop at 50 g/L or less, which you can justify, is the only case where Demeter allows bought yeast. It must be certified organic and neutral. Follow the dose on the packet."
 				},
 				"AERATION": {
 					"title": "Good moment to aerate the must",
@@ -421,15 +417,7 @@
 				"so2Limit": "Under the organic rules, the SO₂ limit for this vat would be {organic} mg/L instead of {biodynamic}."
 			},
 			"followWarning": "If you save this, the vat becomes organic and loses Demeter. Deleting the addition later does not change that.",
-			"staysOrganic": "The vat stays organic, even if you change or delete this addition.",
-			"yeastWarning": "Demeter allows bought yeast only if it is certified organic and neutral, and only after a stop at 50 g/L of sugar or less. In any other case this vat loses Demeter.",
-			"standardQuestion": {
-				"title": "Demeter doesn’t allow this here. Make this vat organic?",
-				"text": "Demeter allows bought yeast only if it is certified organic and neutral, and only after a stop that a sugar test shows at 50 g/L or less. If that test is missing, go back and record it first. Once organic, the vat cannot go back to biodynamic in the app, even if you delete this addition.",
-				"organic": "Make it organic and save",
-				"keep": "Save and keep it biodynamic",
-				"back": "Go back"
-			}
+			"staysOrganic": "The vat stays organic, even if you change or delete this addition."
 		},
 		"so2": {
 			"title": "SO₂ added",
