@@ -13,10 +13,6 @@ const rebuildAggregationsArgsSchema = z
 	})
 	.strict();
 
-export type RebuildAggregationsArgs = z.infer<
-	typeof rebuildAggregationsArgsSchema
->;
-
 /** `[--user <email>] [--year <yyyy>]`, as passed after `npm run aggregations:rebuild --`. */
 export function parseRebuildAggregationsArgs(argv: string[]) {
 	const { values } = parseArgs({

@@ -49,7 +49,7 @@ export interface CoverageWidgetData {
 
 // Why coverage has nothing to show for any substance. Substance-specific reasons
 // (e.g. no completed treatment with that substance) are derived in the card.
-export type CoverageHiddenReason =
+type CoverageHiddenReason =
 	| "noActiveDisease"
 	| "noCompletedTreatments"
 	| "unavailable";

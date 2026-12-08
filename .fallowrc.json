@@ -1,0 +1,9 @@
+{
+	"$schema": "./node_modules/fallow/schema.json",
+	"ignoreDependencies": [
+		"@fontsource/inter",
+		"@fontsource/schibsted-grotesk",
+		"postcss-load-config"
+	],
+	"ignoreExports": [{ "file": "components/ui/**", "exports": ["*"] }]
+}

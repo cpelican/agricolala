@@ -64,7 +64,7 @@ function doseStatusLevel(percent: number): StatusLevel {
 
 // Single source of truth for a substance's status badge, shared by the card header and the
 // coverage section body so they never disagree.
-export function getCoverageStatus(
+function getCoverageStatus(
 	coverage: SubstanceCoverage,
 	t: (key: string) => string,
 ): { level: StatusLevel; label: string } | null {
@@ -90,13 +90,7 @@ export function getCoverageStatus(
 	return null;
 }
 
-export function StatusBadge({
-	level,
-	label,
-}: {
-	level: StatusLevel;
-	label: string;
-}) {
+function StatusBadge({ level, label }: { level: StatusLevel; label: string }) {
 	const Icon = level === "optimal" ? CheckCircle2 : AlertTriangle;
 	return (
 		<span

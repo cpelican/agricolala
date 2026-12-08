@@ -37,7 +37,7 @@ export const DORMANT_EXPIRES_AFTER_DAYS = 240;
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
-export function getStageIndex(stage: PhenologicalStage): number {
+function getStageIndex(stage: PhenologicalStage): number {
 	return PHENOLOGICAL_STAGES.indexOf(stage);
 }
 

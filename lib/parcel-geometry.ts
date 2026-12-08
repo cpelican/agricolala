@@ -5,10 +5,10 @@ import kinks from "@turf/kinks";
 import type { Prisma } from "@prisma/client";
 import z from "zod";
 
-export const MIN_PARCEL_AREA_M2 = 10;
-export const MAX_BOUNDARY_VERTICES = 200;
+const MIN_PARCEL_AREA_M2 = 10;
+const MAX_BOUNDARY_VERTICES = 200;
 
-export const parcelBoundaryPointSchema = z.object({
+const parcelBoundaryPointSchema = z.object({
 	lat: z.number().min(-90).max(90),
 	lng: z.number().min(-180).max(180),
 });
@@ -34,7 +34,7 @@ export function getParcelAreaM2(parcel: ParcelAreaFields): number {
 	return parcel.width * parcel.height;
 }
 
-export function boundaryToGeoJsonPolygon(boundary: ParcelBoundary) {
+function boundaryToGeoJsonPolygon(boundary: ParcelBoundary) {
 	const ring = boundary.map((p) => [p.lng, p.lat] as [number, number]);
 	// Close the ring for GeoJSON
 	const first = ring[0];

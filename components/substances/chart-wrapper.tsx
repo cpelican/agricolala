@@ -32,7 +32,7 @@ ChartJS.defaults.color = "hsl(0 0% 32%)";
 ChartJS.defaults.borderColor = "hsl(0 0% 90%)";
 
 /** Fixed chart area height — keep in sync with skeletons to avoid CLS. */
-export const CHART_HEIGHT_PX = 400;
+const CHART_HEIGHT_PX = 400;
 
 interface ChartWrapperProps {
 	data: ChartData<"line">;

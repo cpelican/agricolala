@@ -15,7 +15,7 @@ export const createParcelSchema = z
 	})
 	.strict();
 
-export const createTreatmentProductApplicationSchema = z
+const createTreatmentProductApplicationSchema = z
 	.object({
 		productId: z.string().min(1, "Product is required"),
 		dose: z.number().min(0.1, "Dose must be at least 0.1"),

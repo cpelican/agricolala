@@ -21,7 +21,7 @@ import { SUBSTANCE_FALLBACK_COLOR } from "@/lib/substance-colors";
 import { getMedianTreatmentDoseGPerHa } from "@/lib/copper-budget-pacing";
 import { COPPER_SUBSTANCE_NAME } from "@/lib/coverage-helpers";
 
-export type PageProps<T extends Record<string, string>> = {
+type PageProps<T extends Record<string, string>> = {
 	params: Promise<T>;
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
