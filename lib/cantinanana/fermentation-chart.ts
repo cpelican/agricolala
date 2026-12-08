@@ -49,6 +49,7 @@ function getAdditionMarkers(additions: DrawnAddition[], startedAt: Date) {
 		...marker,
 	}));
 }
+
 /**
  * What the curve shows, oldest first and in the vat's unit: the readings, and the normal
  * band from the earliest must weight, starting at day 0 even when it was read later.
@@ -120,7 +121,7 @@ function getBandOn(band: BandPoint[], day: number) {
 	};
 }
 
-/** Where the last must weight is, for who cannot see the band. Null with only the first one. */
+/** Where the last must weight is, in words for those who cannot see the band. Null with only the first one. */
 export function getBandPosition({
 	points,
 	band,
