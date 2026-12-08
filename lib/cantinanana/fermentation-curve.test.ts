@@ -115,7 +115,41 @@ describe("must weight", () => {
 		]);
 	});
 
+	describe("at the start, read in °Oechsle", () => {
+		const getStatusesOf = (
+			mustWeights: number[],
+			mode: FermentationMode = FermentationMode.INOCULATED,
+		) =>
+			getStatuses(
+				buildVat(daily(mustWeights), {
+					mode,
+					mustWeightUnit: MustWeightUnit.OECHSLE,
+				}),
+			);
+
+		it("has started when it drops back to the first must weight after a rise", () => {
+			expect(getStatusesOf([88, 94, 88])).toEqual(["NORMAL"]);
+			expect(getStatusesOf([88, 94, 94])).toEqual(["NOT_STARTED"]);
+		});
+
+		it("is not stopped after one step of the hydrometer", () => {
+			const { SPONTANEOUS } = FermentationMode;
+			expect(getStatusesOf([90, 89, 89], SPONTANEOUS)).toEqual(["NORMAL"]);
+			expect(getStatusesOf([90, 89, 89, 89, 89, 89], SPONTANEOUS)).toEqual([
+				"STUCK",
+			]);
+		});
+
+		it("can stop inside the start window once it has really started", () => {
+			expect(
+				getStatusesOf([90, 60, 30, 30], FermentationMode.SPONTANEOUS),
+			).toEqual(["STUCK"]);
+		});
+	});
+
 	it.each([
+		["stopped, going up a little", [20, 12, 5, 1, 1.4], "STUCK"],
+		["finished, going up a little", [20, 12, 5, -1.5, -1.1], "FINISHED"],
 		["stopped at 5 °Babo", [20, 14, 8, 5, 5], "STUCK"],
 		["finished at −0.5 °Babo", [20, 12, 5, -0.5, -0.5], "FINISHED"],
 		["finished at −1.5 °Babo", [20, 12, 5, -1.5, -1.5], "FINISHED"],
@@ -217,11 +251,12 @@ describe("must weight", () => {
 
 	it("starts from the reading typed first when two have the same time", () => {
 		const vat = buildVat([
-			{ hours: 0, mustWeight: 20 },
 			{ hours: 0, mustWeight: 21 },
+			{ hours: 0, mustWeight: 20 },
 			{ hours: 48, mustWeight: 20 },
 		]);
-		expect(getStatuses(vat)).toEqual(["NOT_STARTED"]);
+		// From 20 it would be "not started".
+		expect(getStatuses(vat)).toEqual(["STUCK"]);
 	});
 
 	it.each([
@@ -298,6 +333,8 @@ describe("temperature and pH", () => {
 			);
 		expect(getNote(WineColor.WHITE, [20, 17], 14)).toBe(true);
 		expect(getNote(WineColor.WHITE, [20, 17], 15)).toBe(false);
+		// Already "too cold".
+		expect(getNote(WineColor.WHITE, [20, 17], 11.9)).toBe(false);
 		expect(getNote(WineColor.WHITE, [20, 5, -1.5, -1.5], 14)).toBe(false);
 		expect(getNote(WineColor.RED, [20, 17], 14)).toBe(false);
 	});

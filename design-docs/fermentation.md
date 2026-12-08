@@ -545,7 +545,7 @@ Between two points the curve is a straight line. Density at time *t* = first den
 
 ### Curve checks (`lib/cantinanana/fermentation-curve.ts`)
 
-Pure functions over the readings, unit-tested like `lib/phenology.ts`. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is two readings in a row less than 1 °Oe apart and at least 12 h apart (proposal), so two readings taken minutes apart never count as one. With sugar left, a white only counts as stopped once the plateau has lasted four days: less than 1 °Oe since a reading at least 96 h older.
+Pure functions over the readings, unit-tested like `lib/phenology.ts`. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is a drop of less than 1 °Oe, or a rise, between two readings at least 12 h apart (proposal), so two readings taken minutes apart never count as one. With sugar left, a white only counts as stopped once the plateau has lasted four days: less than 1 °Oe since a reading at least 96 h older.
 
 Two values are used by several checks:
 
@@ -554,7 +554,7 @@ Two values are used by several checks:
 
 | Check | Rule (proposal) | Source |
 | --- | --- | --- |
-| Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous) | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
+| Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous), and the last reading is not dropping either (a must can get sweeter after the first one). Before that, a total drop under 3 °Oe is still a normal start, so one step of the hydrometer never leads to "Stopped" | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
 | Slowing | Daily drop below ⅓ of the best daily drop so far while density > 1.010 | Idea from AWRI "see the slowdown before the stop"; thresholds to validate. Known false alarm: UC Davis' healthy spontaneous curve has one very fast day, after which this rule would say "Slowing". The only effect is level 1 advice |
 | Stopped / stuck | Plateau with density > 1.000, once the drop has started (before that, "Not started" applies). Whites: only after four days; until then "Slowing" can show above 1.010, and nothing below it | BNIC plateau rule; four days for whites from Parpinello et al. 2020. Rosés keep the short rule: no source for them yet |
 | Finished? | Plateau with density ≤ 1.000: "confirm with a sugar test (< 2 g/L)" | BNIC |

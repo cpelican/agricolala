@@ -9,6 +9,7 @@ import { curveColors } from "./curve-colors";
 // numbered additions above them.
 
 const MARKER_RADIUS = 9;
+const MARKER_SPACING = 2 * MARKER_RADIUS + 1;
 const MARKER_ROW_HEIGHT = 2 * MARKER_RADIUS + 2;
 /** Room above the chart for two rows of markers: the second one is for those too close. */
 export const MARKERS_HEIGHT = 2 * MARKER_ROW_HEIGHT;
@@ -80,29 +81,60 @@ export function createRangesPlugin(
 	};
 }
 
-function drawMarker(
-	{ ctx, chartArea }: Chart<"line">,
-	label: string,
+/**
+ * Where the circles go, from left to right: above their line in the first row with room,
+ * otherwise moved right in the row with the most room.
+ */
+export function placeMarkers(positions: number[]) {
+	const nextFree = [Number.NEGATIVE_INFINITY, Number.NEGATIVE_INFINITY];
+	return positions.map((x) => {
+		const free = nextFree.findIndex((next) => next <= x);
+		const row = free === -1 ? nextFree.indexOf(Math.min(...nextFree)) : free;
+		const center = Math.max(x, nextFree[row]);
+		nextFree[row] = center + MARKER_SPACING;
+		return { center, row };
+	});
+}
+
+const getMarkerY = ({ chartArea }: Chart<"line">, row: number) =>
+	chartArea.top - MARKER_RADIUS - 1 - row * MARKER_ROW_HEIGHT;
+
+type MarkerPlace = ReturnType<typeof placeMarkers>[number];
+
+function drawMarkerLine(
+	chart: Chart<"line">,
 	x: number,
-	row: number,
+	{ center, row }: MarkerPlace,
 ) {
-	const y = chartArea.top - MARKER_RADIUS - 1 - row * MARKER_ROW_HEIGHT;
+	const { ctx, chartArea } = chart;
 	ctx.save();
 	ctx.strokeStyle = curveColors.addition;
 	ctx.setLineDash([2, 3]);
 	ctx.beginPath();
-	ctx.moveTo(x, y);
+	ctx.moveTo(center, getMarkerY(chart, row));
+	ctx.lineTo(x, chartArea.top);
 	ctx.lineTo(x, chartArea.bottom);
 	ctx.stroke();
+	ctx.restore();
+}
+
+function drawMarkerCircle(
+	chart: Chart<"line">,
+	label: string,
+	{ center, row }: MarkerPlace,
+) {
+	const { ctx } = chart;
+	const y = getMarkerY(chart, row);
+	ctx.save();
 	ctx.fillStyle = curveColors.addition;
 	ctx.beginPath();
-	ctx.arc(x, y, MARKER_RADIUS, 0, 2 * Math.PI);
+	ctx.arc(center, y, MARKER_RADIUS, 0, 2 * Math.PI);
 	ctx.fill();
 	ctx.fillStyle = "white";
 	ctx.font = "600 11px sans-serif";
 	ctx.textAlign = "center";
 	ctx.textBaseline = "middle";
-	ctx.fillText(label, x, y + 0.5);
+	ctx.fillText(label, center, y + 0.5);
 	ctx.restore();
 }
 
@@ -112,13 +144,16 @@ export function createAdditionsPlugin(
 	return {
 		id: "additions",
 		beforeDatasetsDraw(chart) {
-			let previous = { x: Number.NEGATIVE_INFINITY, row: 0 };
-			for (const { number, position } of markers) {
-				const x = chart.scales.x.getPixelForValue(position);
-				const isTooClose = x - previous.x < 2 * MARKER_RADIUS;
-				const row = isTooClose && previous.row === 0 ? 1 : 0;
-				drawMarker(chart, String(number), x, row);
-				previous = { x, row };
+			const positions = markers.map(({ position }) =>
+				chart.scales.x.getPixelForValue(position),
+			);
+			const places = placeMarkers(positions);
+			// Every line first, so that none crosses a number.
+			for (const [index, place] of places.entries()) {
+				drawMarkerLine(chart, positions[index], place);
+			}
+			for (const [index, place] of places.entries()) {
+				drawMarkerCircle(chart, String(markers[index].number), place);
 			}
 		},
 	};

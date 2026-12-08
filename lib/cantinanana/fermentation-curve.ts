@@ -45,8 +45,10 @@ const HOUR_MS = 60 * 60 * 1000;
 
 /** Readings closer than this are never compared: an hour apart, they always look alike. */
 const MIN_HOURS_APART = 12;
-/** Two readings less than this apart, in °Oechsle, are the same: a plateau (BNIC 2024). */
+/** A drop smaller than this, in °Oechsle, or a rise, is a plateau (from BNIC 2024). */
 const PLATEAU_OECHSLE = 1;
+/** A smaller total drop can be one step of the hydrometer, not yet a real start (proposal). */
+const STARTED_OECHSLE = 3;
 /**
  * How long a plateau with sugar left lasts before the vat counts as stopped. Cool whites
  * can pause for days and still finish dry, so they get the four days without change that
@@ -109,10 +111,10 @@ function getDrop(points: Point[], index: number, minHours = MIN_HOURS_APART) {
 	return { oechsle, perDay: (oechsle * 24) / (point.hours - previous.hours) };
 }
 
-/** No real change between the last reading and the one at least `minHours` before it. */
+/** No real drop between the last reading and the one at least `minHours` before it. */
 function hasPlateau(points: Point[], minHours: number) {
 	const drop = getDrop(points, points.length - 1, minHours);
-	return drop !== null && Math.abs(drop.oechsle) < PLATEAU_OECHSLE;
+	return drop !== null && drop.oechsle < PLATEAU_OECHSLE;
 }
 
 function isSlowing(points: Point[], last: Point, dropPerDay: number) {
@@ -125,14 +127,20 @@ function isSlowing(points: Point[], last: Point, dropPerDay: number) {
 	);
 }
 
-/** Not started: no drop since the first reading, once the window of the mode has passed. */
+/** The status of a vat that has not really started, or null once it has. */
 function checkStart(
-	first: Point,
-	last: Point,
+	points: Point[],
 	mode: FermentationMode,
-): FermentationStatus {
-	const isLate = last.hours - first.hours >= START_WINDOW_HOURS[mode];
-	return isLate ? "NOT_STARTED" : "NORMAL";
+): FermentationStatus | null {
+	const first = points[0];
+	const last = points[points.length - 1];
+	const dropped = round(first.oechsle - last.oechsle);
+	if (last.hours - first.hours < START_WINDOW_HOURS[mode]) {
+		return dropped < STARTED_OECHSLE ? "NORMAL" : null;
+	}
+	// Must can get sweeter after the first reading: a vat dropping back to it has started.
+	const isFlat = hasPlateau(points, MIN_HOURS_APART);
+	return dropped < PLATEAU_OECHSLE && isFlat ? "NOT_STARTED" : null;
 }
 
 /** How the must weight moves. One status, about the last reading, not about today. */
@@ -143,11 +151,11 @@ function checkMustWeight(vat: CheckedVat): FermentationStatus {
 		return "TOO_FEW_READINGS";
 	}
 
-	const first = points[0];
 	const last = points[points.length - 1];
 	const hasSugar = last.oechsle > 0;
-	if (hasSugar && round(first.oechsle - last.oechsle) < PLATEAU_OECHSLE) {
-		return checkStart(first, last, vat.mode);
+	const start = hasSugar ? checkStart(points, vat.mode) : null;
+	if (start) {
+		return start;
 	}
 	if (hasPlateau(points, hasSugar ? STUCK_HOURS[vat.color] : MIN_HOURS_APART)) {
 		return hasSugar ? "STUCK" : "FINISHED";
@@ -220,6 +228,7 @@ export function hasLowActivity(vat: CheckedVat) {
 	return (
 		vat.color === WineColor.WHITE &&
 		temperature !== null &&
+		temperature >= TEMPERATURE_RANGE.WHITE.min &&
 		temperature < WHITE_LOW_ACTIVITY_C &&
 		checkMustWeight(vat) !== "FINISHED"
 	);
