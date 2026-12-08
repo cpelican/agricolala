@@ -85,7 +85,24 @@ Optional: `npm run test:e2e:db:start` / `test:e2e:db:stop` to manage the Docker 
 
 Playwright ignores dev `.env` `DATABASE_URL` and uses the e2e database (`127.0.0.1:5434`). Auth defaults: `playwright@agricolala.test` / `playwright-local-password`.
 
+## Monthly research scan
 
+A scheduled GitHub Action (`.github/workflows/monthly-research.yml`) searches recent papers in English, Chinese, French, Italian and Spanish, checks them against the assumptions the app encodes, and opens up to five labelled issues. It runs in GitHub's cloud on the first of each month, so your machine can be off. Full design: [design-docs/research-automation.md](design-docs/research-automation.md).
+
+Setup, once:
+
+1. Add a free `GEMINI_API_KEY` repository secret (Google AI Studio). Without it the workflow still runs and opens one digest issue for manual triage.
+2. Optional but recommended: add a free `OPENALEX_API_KEY` secret (`https://openalex.org/settings/api`) and `OPENALEX_EMAIL`. Without a key, OpenAlex searches share a ~$0.10/day budget per network.
+3. Run it from **Actions → Monthly research scan → Run workflow**. Labels (`research`, `research-contradiction`, `research-feature`, `research-regulatory`, `research-needs-triage`) are created automatically. The run uploads `research/` as an artifact.
+
+Local preview (no GitHub changes):
+
+```bash
+npm run research:scan
+npm run research:triage -- --dry-run
+```
+
+Edit the topics, assumptions and queries in [scripts/research-config.json](scripts/research-config.json); the triage prompt reads the same file. The reusable triage instructions live in [.claude/skills/research-triage/SKILL.md](.claude/skills/research-triage/SKILL.md).
 
 ## Deploy Agricolala
 

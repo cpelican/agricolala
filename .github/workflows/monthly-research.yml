@@ -1,0 +1,100 @@
+name: Monthly research scan
+
+# Searches recent viticulture papers in English, Chinese, French, Italian and Spanish,
+# triages them against the assumptions in scripts/research-config.json, and opens
+# labelled issues. Runs in GitHub's cloud, so it does not need a local machine.
+on:
+  schedule:
+    # 06:00 UTC on the first day of each month.
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Scan and triage without creating issues"
+        type: boolean
+        default: false
+      since_days:
+        description: "How many days back to search"
+        type: string
+        default: "120"
+      per_page:
+        description: "Papers per topic and language (1-10)"
+        type: string
+        default: "2"
+      languages:
+        description: "Comma-separated languages (en,zh,fr,it,es)"
+        type: string
+        default: "en,zh,fr,it,es"
+      topics:
+        description: "Optional comma-separated topic ids (see scripts/research-config.json)"
+        type: string
+        default: ""
+      max_issues:
+        description: "Maximum issues to open in one run"
+        type: string
+        default: "5"
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: monthly-research-scan
+  cancel-in-progress: false
+
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+      OPENALEX_EMAIL: ${{ secrets.OPENALEX_EMAIL }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      RESEARCH_MODEL: ${{ vars.RESEARCH_MODEL }}
+      RESEARCH_MODEL_BASE_URL: ${{ vars.RESEARCH_MODEL_BASE_URL }}
+      SINCE_DAYS: ${{ github.event.inputs.since_days || '120' }}
+      PER_PAGE: ${{ github.event.inputs.per_page || '2' }}
+      LANGUAGES: ${{ github.event.inputs.languages || 'en,zh,fr,it,es' }}
+      TOPICS: ${{ github.event.inputs.topics }}
+      MAX_ISSUES: ${{ github.event.inputs.max_issues || '5' }}
+      DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Scan OpenAlex
+        run: |
+          args=(--since-days "$SINCE_DAYS" --per-page "$PER_PAGE" --languages "$LANGUAGES")
+          if [ -n "$TOPICS" ]; then
+            args+=(--topics "$TOPICS")
+          fi
+          npx --yes tsx scripts/research-scan.ts "${args[@]}"
+
+      - name: Triage and open issues
+        run: |
+          args=(--max-issues "$MAX_ISSUES")
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+          fi
+          npx --yes tsx scripts/research-triage.ts "${args[@]}"
+
+      - name: Upload scan output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: research-${{ github.run_id }}
+          path: research/
+          if-no-files-found: warn
+          retention-days: 90

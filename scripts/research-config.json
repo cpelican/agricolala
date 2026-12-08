@@ -1,0 +1,208 @@
+{
+	"version": 1,
+	"languages": ["en", "zh", "fr", "it", "es"],
+	"topics": [
+		{
+			"id": "copper",
+			"label": "Copper limits, dose and alternatives",
+			"assumptions": [
+				"Copper's annual limit is 4 kg/ha/year.",
+				"A full-protection copper dose is 100 g/ha of active copper; coverage is read as 2.5 mg/m² at LAI 4.",
+				"Copper budget pacing assumes 4 treatments still ahead from bud break through flowering, 3 at fruit set, 1 at bunch closure and 0 later.",
+				"Copper is not suggested during flowering (good practice).",
+				"The app counts pure copper grams from product composition and area-weighted per-hectare rates."
+			],
+			"codePaths": [
+				"lib/copper-budget-pacing.ts",
+				"lib/coverage-helpers.ts",
+				"lib/substance-helpers.ts",
+				"prisma/seed.ts"
+			],
+			"queries": {
+				"en": "copper vineyard downy mildew annual dose limit alternatives",
+				"fr": "cuivre vigne mildiou dose annuelle limite alternatives",
+				"it": "rame vigneto peronospora dose annua limite alternative",
+				"es": "cobre viña mildiu dosis anual límite alternativas",
+				"zh": "铜制剂 葡萄 霜霉病 年用量 限量 替代"
+			}
+		},
+		{
+			"id": "sulfur-powdery",
+			"label": "Sulfur and powdery mildew",
+			"assumptions": [
+				"Sulfur's annual limit is 40 kg/ha/year.",
+				"The full-dose sulfur anchor is 4,000 g/ha, assuming about 10 applications per season.",
+				"Sulfur wash-off is 50% after 2.5 mm of rain, much faster than copper's 25 mm.",
+				"Powdery mildew is active from bud break (low) to fruit set (very high), then declines.",
+				"Products containing a substance restricted at flowering are not suggested while vines flower."
+			],
+			"codePaths": [
+				"lib/coverage-helpers.ts",
+				"lib/disease-stage-sensitivity.ts",
+				"prisma/seed.ts"
+			],
+			"queries": {
+				"en": "sulfur vineyard powdery mildew dose interval rain wash-off resistance",
+				"fr": "soufre vigne oïdium dose intervalle lessivage pluie résistance",
+				"it": "zolfo vigneto oidio dose intervallo dilavamento pioggia resistenza",
+				"es": "azufre viña oídio dosis intervalo lavado lluvia resistencia",
+				"zh": "硫磺 葡萄 白粉病 剂量 间隔 雨水冲刷 抗性"
+			}
+		},
+		{
+			"id": "disease-forecast",
+			"label": "Disease risk models and weather",
+			"assumptions": [
+				"Disease activity is driven by phenological stage and month windows, not by a weather-driven infection model.",
+				"Only two diseases are in the catalogue: Peronospora (downy mildew) and Oidium (powdery mildew).",
+				"Weather history stores daily min/max temperature, humidity, wind and rain; the forecast is 3 days ahead.",
+				"Treatments are suggested from label intervals, not from infection-risk thresholds."
+			],
+			"codePaths": [
+				"lib/disease-stage-sensitivity.ts",
+				"lib/cron-suggest-treatments.ts",
+				"lib/treatment-suggestions.ts",
+				"lib/weather-history.ts"
+			],
+			"queries": {
+				"en": "grapevine downy mildew powdery mildew infection risk model weather leaf wetness decision support",
+				"fr": "vigne mildiou oïdium modèle risque infection météo humectation aide à la décision",
+				"it": "vite peronospora oidio modello rischio infezione meteo bagnatura fogliare supporto decisionale",
+				"es": "vid mildiu oídio modelo riesgo infección clima humedad foliar apoyo decisión",
+				"zh": "葡萄 霜霉病 白粉病 侵染风险 模型 气象 叶面湿润 决策支持"
+			}
+		},
+		{
+			"id": "phenology",
+			"label": "Phenology, BBCH and climate shifts",
+			"assumptions": [
+				"BBCH ranges use Lorenz et al. 1995 and 9 simplified stages.",
+				"A stage observation expires after 21 days (dormant after 240 days); the picker suggests the next stage after 14 days.",
+				"The disease sensitivity matrix is fixed by stage and does not vary by region, variety or climate.",
+				"Flowering is treated as a short, high-risk window."
+			],
+			"codePaths": [
+				"lib/phenology.ts",
+				"lib/disease-stage-sensitivity.ts",
+				"design-docs/phenological-stage.md"
+			],
+			"queries": {
+				"en": "grapevine phenology BBCH climate change disease risk stage timing flowering",
+				"fr": "phénologie vigne BBCH changement climatique risque maladie stade floraison",
+				"it": "fenologia vite BBCH cambiamento climatico rischio malattia stadio fioritura",
+				"es": "fenología vid BBCH cambio climático riesgo enfermedad estado floración",
+				"zh": "葡萄 物候 BBCH 气候变化 病害风险 生育期 开花"
+			}
+		},
+		{
+			"id": "organic-biocontrol",
+			"label": "Organic inputs, basic substances and biocontrol",
+			"assumptions": [
+				"The catalogue contains copper, sulfur and sweet orange essential oil only.",
+				"The app claims compliance with organic EU rules but encodes a narrow set of limits.",
+				"Basic substances and biocontrol products are not in the catalogue.",
+				"Herbal and soil-health research exists in design docs but does not drive decisions."
+			],
+			"codePaths": [
+				"prisma/seed.ts",
+				"design-docs/herbal-treatments.md",
+				"design-docs/soil-health.md"
+			],
+			"queries": {
+				"en": "grapevine organic viticulture basic substances plant extracts biocontrol downy mildew powdery mildew field trial",
+				"fr": "viticulture biologique substances de base extraits de plantes biocontrôle mildiou oïdium essai au champ",
+				"it": "viticoltura biologica sostanze di base estratti vegetali biocontrollo peronospora oidio prova in campo",
+				"es": "viticultura ecológica sustancias básicas extractos vegetales biocontrol mildiu oídio ensayo de campo",
+				"zh": "葡萄 有机栽培 基础物质 植物提取物 生物防治 霜霉病 白粉病 田间试验"
+			}
+		},
+		{
+			"id": "regulation-residues",
+			"label": "Regulation, residues and pre-harvest intervals",
+			"assumptions": [
+				"Copper is limited to 4 kg/ha/year and sulfur to 40 kg/ha/year.",
+				"Application intervals come from product labels, not from residue or MRL models.",
+				"The app does not model pre-harvest intervals or maximum residue limits.",
+				"Flowering restrictions cite Italian L. 313/2004 and EU organic rules."
+			],
+			"codePaths": [
+				"prisma/schema.prisma",
+				"prisma/seed.ts",
+				"lib/treatment-suggestions.ts"
+			],
+			"queries": {
+				"en": "EU organic viticulture copper sulfur regulation maximum residue limits pre-harvest interval",
+				"fr": "viticulture biologique UE cuivre soufre réglementation limites résidus délai avant récolte",
+				"it": "viticoltura biologica UE rame zolfo regolamento limiti residui intervallo pre-raccolta",
+				"es": "viticultura ecológica UE cobre azufre reglamento límites residuos intervalo pre-cosecha",
+				"zh": "欧盟 有机 葡萄 铜 硫磺 法规 最大残留限量 采收前间隔"
+			}
+		},
+		{
+			"id": "coverage-washoff",
+			"label": "Spray coverage, wash-off and leaf area",
+			"assumptions": [
+				"Copper wash-off is 50% at 25 mm of rain; sulfur is 50% at 2.5 mm; the default is 25 mm.",
+				"Time decay assumes 50% remains at the label reapplication interval, with a 14-day fallback.",
+				"Leaf area share by stage is 38% early, 63% at flower clusters, 75% at flowering and 100% after fruit set.",
+				"The 3-day forecast adds rain but uses the 14-day fallback decay for all substances.",
+				"Coverage is area-weighted and mostly uses width × height, while some paths use measured area."
+			],
+			"codePaths": [
+				"lib/coverage-helpers.ts",
+				"components/substances/coverage-residual-panel.tsx",
+				"design-docs/coverage_widget.md"
+			],
+			"queries": {
+				"en": "grapevine spray coverage rain wash-off copper sulfur leaf area phenology forecast model",
+				"fr": "vigne couverture pulvérisation lessivage pluie cuivre soufre surface foliaire phénologie prévision",
+				"it": "vite copertura trattamento dilavamento pioggia rame zolfo superficie fogliare fenologia previsione",
+				"es": "vid cobertura pulverización lavado lluvia cobre azufre superficie foliar fenología previsión",
+				"zh": "葡萄 喷雾覆盖 雨水冲刷 铜 硫磺 叶面积 物候 预测"
+			}
+		},
+		{
+			"id": "soil-emerging",
+			"label": "Soil health, trunk disease and emerging risks",
+			"assumptions": [
+				"The app records treatments and vine phenology, not soil, biodiversity or trunk disease.",
+				"There is no feature for cover crops, compost or regenerative practices.",
+				"Only downy and powdery mildew are modelled; other diseases and pests are not.",
+				"The data model supports other crops (PEACHES) but the logic is vineyard-specific."
+			],
+			"codePaths": [
+				"prisma/schema.prisma",
+				"design-docs/soil-health.md",
+				"design-docs/herbal-treatments.md"
+			],
+			"queries": {
+				"en": "vineyard soil health cover crops compost vine trunk diseases emerging pests climate resilience",
+				"fr": "vigne santé des sols cultures de couverture compost maladies du bois ravageurs émergents résilience climatique",
+				"it": "vigneto salute del suolo colture di copertura compost mal dell'esca fitofagi emergenti resilienza climatica",
+				"es": "viña salud del suelo cultivos de cobertura compost enfermedades de la madera plagas emergentes resiliencia climática",
+				"zh": "葡萄园 土壤健康 覆盖作物 堆肥 葡萄枝干病害 新兴害虫 气候韧性"
+			}
+		},
+		{
+			"id": "other-diseases",
+			"label": "Other grapevine diseases and pests",
+			"assumptions": [
+				"Only Peronospora and Oidium are modelled.",
+				"Black rot, botrytis bunch rot, grapevine trunk diseases and flavescence dorée are not modelled.",
+				"Disease risk is stage-based, not weather- or vector-based."
+			],
+			"codePaths": [
+				"lib/disease-stage-sensitivity.ts",
+				"prisma/seed.ts",
+				"design-docs/phenological-stage.md"
+			],
+			"queries": {
+				"en": "grapevine black rot botrytis bunch rot flavescence dorée management risk model",
+				"fr": "vigne black rot pourriture grise flavescence dorée gestion modèle risque",
+				"it": "vite black rot muffa grigia flavescenza dorata gestione modello rischio",
+				"es": "vid black rot podredumbre gris flavescencia dorada manejo modelo riesgo",
+				"zh": "葡萄 黑腐病 灰霉病 葡萄金黄化病 管理 风险模型"
+			}
+		}
+	]
+}

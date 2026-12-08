@@ -35,3 +35,6 @@ next-env.d.ts
 
 # claude code worktrees
 .claude/worktrees/
+
+# monthly research scan output (findings, triage plans, digests)
+/research/

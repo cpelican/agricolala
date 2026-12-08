@@ -39,6 +39,8 @@ Vitest local: `test:db:start` first (Next **3001**, `.env.test`). E2e: `npm run 
 
 `npm run dev` auto-runs `predev` (`scripts/kill-dev-lock.sh`), which kills a stale `next dev` process left over from a prior session (via its `.next/dev/lock` PID) and frees the default port. This runs unprompted — the agent is pre-authorized to kill stale local `next dev` processes as part of starting the dev server for preview/verification.
 
+`npm run tsc` auto-runs `pretsc`, which regenerates the Prisma client from the checked-out schema, removes stale `.next/dev/types` left by a stopped dev server, and regenerates route types with `next typegen`. A fresh session (or a session in a worktree with a different schema) needs no manual setup; run `npm install` first if dependencies are missing or out of sync with `package.json`.
+
 ## Before finishing
 
 - **API / lib / server:** integration tests above (local: `test:db:start` first).

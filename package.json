@@ -12,6 +12,7 @@
 		"migrate": "npx prisma migrate dev & npx prisma generate",
 		"migrate:deploy:prod": "scripts/migrate-prod.sh",
 		"lint:fix": "eslint --no-cache --quiet --fix . && npx biome check . --fix && npm run prettify",
+		"pretsc": "prisma generate && node -e \"require('node:fs').rmSync('.next/dev/types', { recursive: true, force: true })\" && next typegen",
 		"tsc": "tsc --noEmit",
 		"test": "vitest run",
 		"test:db:start": "scripts/run-test-integration.sh",
@@ -29,6 +30,8 @@
 		"studio": "npx prisma studio",
 		"aggregations:rebuild": "npx tsx scripts/rebuild-aggregations.ts",
 		"aggregations:rebuild:prod": "scripts/with-prod-db.sh npx tsx scripts/rebuild-aggregations.ts",
+		"research:scan": "npx tsx scripts/research-scan.ts",
+		"research:triage": "npx tsx scripts/research-triage.ts",
 		"knip": "knip"
 	},
 	"prisma": {
