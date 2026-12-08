@@ -93,7 +93,7 @@ As of 8 Dec 2026. PR 1 and PR 2 are merged; recording the start from the card is
 | --- | --- | --- |
 | v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | Merged |
 | v1 · PR 2 — curve with the "normal fermentation" band and status chip | [#126](https://github.com/cpelican/agricolala/pull/126) | Merged |
-| v1 · Start from the card — vats added on harvest day, waiting to start, start recorded with one tap | PR_LINK | In review |
+| v1 · Start from the card — vats added on harvest day, waiting to start, start recorded with one tap | [#127](https://github.com/cpelican/agricolala/pull/127) | In review |
 | v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
 
