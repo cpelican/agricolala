@@ -162,6 +162,8 @@ A parcel can have several members: each sees it, all its treatments and its stag
 npm run lint:fix
 npm run prettify
 npm run tsc
+npm run fallow        # unused code, duplication, complexity (whole repo)
+npm run fallow:audit  # only what your branch changes; CI runs this on pull requests
 ```
 ### MISC
 

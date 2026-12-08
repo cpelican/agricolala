@@ -16,6 +16,9 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          # Full history, so fallow can compare with the base branch
+          fetch-depth: 0
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -29,6 +32,11 @@ jobs:
       # Also enforces the import boundary between the two apps (eslint.config.mjs).
       - name: Run lint
         run: npm run lint
+
+      # Fails only on issues the pull request introduces.
+      - name: Run fallow audit
+        if: github.event_name == 'pull_request'
+        run: npx fallow audit --base "origin/${{ github.base_ref }}"
 
   test:
     runs-on: ubuntu-latest

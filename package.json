@@ -30,7 +30,8 @@
 		"studio": "npx prisma studio",
 		"aggregations:rebuild": "npx tsx scripts/rebuild-aggregations.ts",
 		"aggregations:rebuild:prod": "scripts/with-prod-db.sh npx tsx scripts/rebuild-aggregations.ts",
-		"knip": "knip"
+		"fallow": "fallow",
+		"fallow:audit": "fallow audit --base origin/main"
 	},
 	"prisma": {
 		"seed": "npx tsx prisma/seed.ts"
@@ -111,9 +112,9 @@
 		"eslint": "9.30.0",
 		"eslint-config-next": "^16.2.6",
 		"eslint-plugin-jest": "^29.15.2",
+		"fallow": "^3.54.0",
 		"husky": "^9.1.7",
 		"jsdom": "^26.1.0",
-		"knip": "^6.15.0",
 		"postcss": "^8.5",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^5.9.3",
