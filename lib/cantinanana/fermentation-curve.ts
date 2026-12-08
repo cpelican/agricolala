@@ -1,6 +1,5 @@
 import {
 	type Fermentation,
-	type FermentationMode,
 	type FermentationReading,
 	WineColor,
 } from "@prisma/client";
@@ -10,8 +9,9 @@ import {
 } from "./fermentation-reference";
 import { mustWeightToDensity } from "./must-weight";
 
-// What the readings say about a fermentation (see design-docs/fermentation.md, "Curve
-// checks"). They compare the vat with itself: the normal band never sets a status.
+// How a fermentation is going (see design-docs/fermentation.md, "Curve checks"). The checks
+// compare the vat with itself: the normal band never sets a status. They are about the last
+// reading, except the wait for the start, which also depends on the time now.
 // Thresholds without a source are proposals, to tune on real curves.
 
 /** From the most to the least urgent. */
@@ -25,6 +25,8 @@ const STATUSES = [
 	"LOW_PH",
 	"FINISHED",
 	"TOO_FEW_READINGS",
+	"WAITING",
+	"FERMENTING",
 	"NORMAL",
 ] as const;
 export type FermentationStatus = (typeof STATUSES)[number];
@@ -35,7 +37,7 @@ type CheckedReading = Pick<
 >;
 export type CheckedVat = Pick<
 	Fermentation,
-	"color" | "mode" | "mustWeightUnit"
+	"color" | "mode" | "mustWeightUnit" | "filledAt" | "startObservedAt"
 > & {
 	/** Newest first, as the queries return them. */
 	readings: CheckedReading[];
@@ -47,7 +49,7 @@ const HOUR_MS = 60 * 60 * 1000;
 const MIN_HOURS_APART = 12;
 /** A drop smaller than this, in °Oechsle, or a rise, is a plateau (from BNIC 2024). */
 const PLATEAU_OECHSLE = 1;
-/** A smaller total drop can be one step of the hydrometer, not yet a real start (proposal). */
+/** A smaller drop can be one step of the hydrometer, not yet a real start (proposal). */
 const STARTED_OECHSLE = 3;
 /**
  * How long a plateau with sugar left lasts before the vat counts as stopped. Cool whites
@@ -58,6 +60,15 @@ const STUCK_HOURS: Record<WineColor, number> = {
 	WHITE: 96,
 	ROSE: MIN_HOURS_APART,
 	RED: MIN_HOURS_APART,
+};
+/**
+ * How long after a recorded start the must weight has to drop, before a plateau counts as
+ * stopped. Two days (proposal), or the four a white can pause for.
+ */
+const FIRST_DROP_HOURS: Record<WineColor, number> = {
+	WHITE: STUCK_HOURS.WHITE,
+	ROSE: 48,
+	RED: 48,
 };
 /** Near the end every fermentation slows down, so "slowing" is only checked above this. */
 const SLOWING_ABOVE_OECHSLE = 10;
@@ -95,7 +106,10 @@ function getPoints({ readings, mustWeightUnit }: CheckedVat): Point[] {
 	});
 }
 
-/** The change up to a reading, since the last one taken at least `minHours` before it. */
+/**
+ * The change up to a reading, since the last one taken at least `minHours` before it.
+ * Index −1 is the last reading.
+ */
 function getDrop(points: Point[], index: number, minHours = MIN_HOURS_APART) {
 	const point = points.at(index);
 	if (!point) {
@@ -113,7 +127,7 @@ function getDrop(points: Point[], index: number, minHours = MIN_HOURS_APART) {
 
 /** No real drop between the last reading and the one at least `minHours` before it. */
 function hasPlateau(points: Point[], minHours: number) {
-	const drop = getDrop(points, points.length - 1, minHours);
+	const drop = getDrop(points, -1, minHours);
 	return drop !== null && drop.oechsle < PLATEAU_OECHSLE;
 }
 
@@ -127,40 +141,98 @@ function isSlowing(points: Point[], last: Point, dropPerDay: number) {
 	);
 }
 
-/** The status of a vat that has not really started, or null once it has. */
-function checkStart(
-	points: Point[],
-	mode: FermentationMode,
-): FermentationStatus | null {
-	const first = points[0];
-	const last = points[points.length - 1];
-	const dropped = round(first.oechsle - last.oechsle);
-	if (last.hours - first.hours < START_WINDOW_HOURS[mode]) {
-		return dropped < STARTED_OECHSLE ? "NORMAL" : null;
-	}
-	// Must can get sweeter after the first reading: a vat dropping back to it has started.
-	const isFlat = hasPlateau(points, MIN_HOURS_APART);
-	return dropped < PLATEAU_OECHSLE && isFlat ? "NOT_STARTED" : null;
+/** Taken before the time the mode can need to start has passed. */
+const isInStartWindow = ({ hours }: Point, { filledAt, mode }: CheckedVat) =>
+	hours - filledAt.getTime() / HOUR_MS < START_WINDOW_HOURS[mode];
+
+/** How far a reading is below the highest one up to it. */
+const getDropFromHighest = (points: Point[], index: number) =>
+	round(
+		Math.max(...points.slice(0, index + 1).map(({ oechsle }) => oechsle)) -
+			points[index].oechsle,
+	);
+
+/**
+ * The readings alone show that it has started. One of them is enough, so a small rise later
+ * does not take the start back: no sugar left, or clearly below the first must weight. Must
+ * can also get sweeter after the first reading: past the start window, a must weight that is
+ * still dropping counts from the highest one. One that only settles back has not started.
+ */
+const hasDropped = (points: Point[], vat: CheckedVat) =>
+	points.some((point, index) => {
+		if (
+			point.oechsle <= 0 ||
+			round(points[0].oechsle - point.oechsle) >= STARTED_OECHSLE
+		) {
+			return true;
+		}
+		const drop = getDrop(points, index);
+		return (
+			!isInStartWindow(point, vat) &&
+			getDropFromHighest(points, index) >= STARTED_OECHSLE &&
+			drop !== null &&
+			drop.oechsle >= PLATEAU_OECHSLE
+		);
+	});
+
+/** No start recorded and no clear drop: normal until the mode's window has passed. */
+function checkWait(
+	{ filledAt, mode }: CheckedVat,
+	now: Date,
+): FermentationStatus {
+	const hoursInVat = (now.getTime() - filledAt.getTime()) / HOUR_MS;
+	return hoursInVat < START_WINDOW_HOURS[mode] ? "WAITING" : "NOT_STARTED";
 }
 
-/** How the must weight moves. One status, about the last reading, not about today. */
-function checkMustWeight(vat: CheckedVat): FermentationStatus {
-	const points = getPoints(vat);
-	const lastDrop = getDrop(points, points.length - 1);
-	if (!lastDrop) {
-		return "TOO_FEW_READINGS";
+/** A start recorded by the grower that no clear drop confirms yet. */
+function checkRecordedStart(
+	points: Point[],
+	color: WineColor,
+	startObservedAt: Date,
+	now: Date,
+): FermentationStatus {
+	const hasHadTimeToDrop = (hours: number) =>
+		hours - startObservedAt.getTime() / HOUR_MS >= FIRST_DROP_HOURS[color];
+	const last = points.at(-1);
+	if (last && hasHadTimeToDrop(last.hours) && getDrop(points, -1)) {
+		return hasPlateau(points, STUCK_HOURS[color]) ? "STUCK" : "FERMENTING";
 	}
+	return hasHadTimeToDrop(now.getTime() / HOUR_MS)
+		? "TOO_FEW_READINGS"
+		: "FERMENTING";
+}
 
+/** How the must weight moves once it has clearly dropped. */
+function checkDrop(points: Point[], vat: CheckedVat): FermentationStatus {
+	const { color } = vat;
 	const last = points[points.length - 1];
 	const hasSugar = last.oechsle > 0;
-	const start = hasSugar ? checkStart(points, vat.mode) : null;
-	if (start) {
-		return start;
+	// Back near the highest must weight this early: one step of the hydrometer, not a stop.
+	if (
+		hasSugar &&
+		isInStartWindow(last, vat) &&
+		getDropFromHighest(points, points.length - 1) < STARTED_OECHSLE
+	) {
+		return "FERMENTING";
 	}
-	if (hasPlateau(points, hasSugar ? STUCK_HOURS[vat.color] : MIN_HOURS_APART)) {
+	const lastDrop = getDrop(points, -1);
+	if (!lastDrop) {
+		return hasSugar ? "FERMENTING" : "TOO_FEW_READINGS";
+	}
+	if (hasPlateau(points, hasSugar ? STUCK_HOURS[color] : MIN_HOURS_APART)) {
 		return hasSugar ? "STUCK" : "FINISHED";
 	}
 	return isSlowing(points, last, lastDrop.perDay) ? "SLOWING" : "NORMAL";
+}
+
+function checkMustWeight(vat: CheckedVat, now: Date): FermentationStatus {
+	const points = getPoints(vat);
+	if (hasDropped(points, vat)) {
+		return checkDrop(points, vat);
+	}
+	return vat.startObservedAt
+		? checkRecordedStart(points, vat.color, vat.startObservedAt, now)
+		: checkWait(vat, now);
 }
 
 /** The last value measured, even when later readings left that measure out. */
@@ -192,12 +264,12 @@ function checkPh(vat: CheckedVat): FermentationStatus | null {
 }
 
 /**
- * Everything the readings say, the most urgent first, so that one problem never hides
- * another. "Normal" and "too few readings" only show alone. Once the fermentation is
+ * Everything there is to say about a vat, the most urgent first, so that one problem never
+ * hides another. "Normal" and "too few readings" only show alone. Once the fermentation is
  * probably finished, cold and a low pH no longer matter to the yeasts.
  */
-export function getStatuses(vat: CheckedVat): FermentationStatus[] {
-	const mustWeight = checkMustWeight(vat);
+export function getStatuses(vat: CheckedVat, now: Date): FermentationStatus[] {
+	const mustWeight = checkMustWeight(vat, now);
 	const others = [checkTemperature(vat), checkPh(vat)].filter(
 		(status) =>
 			status !== null &&
@@ -212,9 +284,20 @@ export function getStatuses(vat: CheckedVat): FermentationStatus[] {
 	return STATUSES.filter((status) => found.includes(status));
 }
 
+const CALM_STATUSES: FermentationStatus[] = [
+	"FINISHED",
+	"WAITING",
+	"FERMENTING",
+	"NORMAL",
+];
+
 /** Too few readings count too: nothing says yet that the vat is doing well. */
 export const needsChecking = (statuses: FermentationStatus[]) =>
-	statuses.some((status) => status !== "NORMAL" && status !== "FINISHED");
+	statuses.some((status) => !CALM_STATUSES.includes(status));
+
+/** The grower can still record the start of the fermentation with one tap. */
+export const isWaitingToStart = (statuses: FermentationStatus[]) =>
+	statuses.includes("WAITING") || statuses.includes("NOT_STARTED");
 
 /** Sorts vats by their most urgent status. */
 export const compareUrgency = (
@@ -223,13 +306,13 @@ export const compareUrgency = (
 ) => STATUSES.indexOf(first) - STATUSES.indexOf(second);
 
 /** A white inside its range but cool enough to slow the yeasts down: a note, not a status. */
-export function hasLowActivity(vat: CheckedVat) {
+export function hasLowActivity(vat: CheckedVat, now: Date) {
 	const temperature = getLast(vat, "temperatureC");
 	return (
 		vat.color === WineColor.WHITE &&
 		temperature !== null &&
 		temperature >= TEMPERATURE_RANGE.WHITE.min &&
 		temperature < WHITE_LOW_ACTIVITY_C &&
-		checkMustWeight(vat) !== "FINISHED"
+		checkMustWeight(vat, now) !== "FINISHED"
 	);
 }

@@ -80,14 +80,13 @@ export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 				/>
 				<TextField
 					type="date"
-					label={newVat.startedAt}
+					label={newVat.filledAt}
 					max={today}
-					value={form.startedOn}
-					onChange={(startedOn) => onChange({ startedOn })}
-					hint={newVat.startedAtHint}
+					value={form.filledOn}
+					onChange={(filledOn) => onChange({ filledOn })}
 					error={getErrorText(errors, {
-						startedAt: texts.errors.date,
-						startBeforeHarvest: texts.errors.startBeforeHarvest,
+						filledAt: texts.errors.date,
+						filledBeforeHarvest: texts.errors.filledBeforeHarvest,
 					})}
 				/>
 			</div>

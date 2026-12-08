@@ -30,7 +30,7 @@ export function VatSummary({
 	const entries: [string, ReactNode][] = [
 		[labels.standard, texts.standards[vat.standard]],
 		[labels.harvestedAt, harvestDay],
-		[labels.startedAt, <LocalDay key="startedAt" date={vat.startedAt} />],
+		[labels.filledAt, <LocalDay key="filledAt" date={vat.filledAt} />],
 		[
 			labels.volume,
 			vat.volumeL !== null &&
@@ -49,9 +49,7 @@ export function VatSummary({
 
 	return (
 		<section className="flex flex-col gap-3 px-4 pt-2">
-			<h2 className="m-0 text-lg leading-6 font-semibold">
-				{labels.atTheStart}
-			</h2>
+			<h2 className="m-0 text-lg leading-6 font-semibold">{labels.about}</h2>
 			<dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
 				{entries
 					.filter(([, value]) => value)

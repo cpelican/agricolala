@@ -418,7 +418,8 @@ model Fermentation {
   standard           FermentationStandard   @default(BIODYNAMIC)
   color              WineColor
   harvestedAt        DateTime // last picking day; pre-harvest windows
-  startedAt          DateTime
+  filledAt           DateTime // when the must went into the vat: day 0 of the curve
+  startObservedAt    DateTime? // when the grower saw the fermentation start; null until recorded
   mustWeightUnit     MustWeightUnit // fixed once the lot has readings
   // Optional details
   volumeL            Float?

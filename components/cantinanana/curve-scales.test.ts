@@ -10,7 +10,10 @@ const at = (mustWeight: number | null, temperatureC: number | null) => ({
 });
 
 const getAxesOf = (points: ReturnType<typeof at>[]) =>
-	getAxes({ points, band: [], markers: [], days: 7 }, WineColor.RED);
+	getAxes(
+		{ points, band: [], markers: [], start: null, days: 7 },
+		WineColor.RED,
+	);
 
 describe("getAxes", () => {
 	it("keeps must weight above temperature when the chart shows both", () => {

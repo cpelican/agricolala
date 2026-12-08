@@ -20,7 +20,7 @@ export function ReadingsSection({
 }: {
 	vat: Pick<
 		FermentationDetail,
-		"id" | "mustWeightUnit" | "startedAt" | "readings"
+		"id" | "mustWeightUnit" | "filledAt" | "readings"
 	>;
 }) {
 	const { readings: texts } = useTranslations().translations.cantinanana;

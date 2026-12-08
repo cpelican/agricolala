@@ -38,7 +38,7 @@ export default async function CantinananaHome({
 			) : (
 				<>
 					<div className="px-4 pb-6">{newVatButton}</div>
-					<VatList vats={vats} now={new Date()} locale={locale} texts={texts} />
+					<VatList vats={vats} now={new Date()} />
 				</>
 			)}
 		</>

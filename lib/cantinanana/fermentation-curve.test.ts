@@ -6,11 +6,14 @@ import {
 	type FermentationStatus,
 	getStatuses,
 	hasLowActivity,
+	isWaitingToStart,
 	needsChecking,
 } from "./fermentation-curve";
 import { densityToMustWeight } from "./must-weight";
 
-const START = new Date("2026-09-20T08:00:00Z").getTime();
+const FILLED = new Date("2026-09-20T08:00:00Z").getTime();
+
+const atHour = (hours: number) => new Date(FILLED + hours * 60 * 60 * 1000);
 
 interface Measure {
 	hours: number;
@@ -25,9 +28,11 @@ function buildVat(measures: Measure[], vat: Partial<CheckedVat> = {}) {
 		color: WineColor.RED,
 		mode: FermentationMode.INOCULATED,
 		mustWeightUnit: MustWeightUnit.BABO,
+		filledAt: atHour(0),
+		startObservedAt: null,
 		readings: measures
 			.map(({ hours, mustWeight, temperatureC, ph }) => ({
-				measuredAt: new Date(START + hours * 60 * 60 * 1000),
+				measuredAt: atHour(hours),
 				mustWeight: mustWeight ?? null,
 				temperatureC: temperatureC ?? null,
 				ph: ph ?? null,
@@ -37,8 +42,171 @@ function buildVat(measures: Measure[], vat: Partial<CheckedVat> = {}) {
 	} satisfies CheckedVat;
 }
 
+/** The statuses at the time of the last reading, unless another time is given. */
+const check = (
+	vat: CheckedVat,
+	now = vat.readings.at(0)?.measuredAt ?? atHour(0),
+) => getStatuses(vat, now);
+
 const daily = (mustWeights: number[]): Measure[] =>
 	mustWeights.map((mustWeight, day) => ({ hours: day * 24, mustWeight }));
+
+describe("waiting to start", () => {
+	it.each([
+		[FermentationMode.INOCULATED, 48],
+		[FermentationMode.PIED_DE_CUVE, 72],
+		[FermentationMode.SPONTANEOUS, 120],
+	])("%s can wait %i hours, then it has not started", (mode, window) => {
+		const oneReading = buildVat(daily([20]), { mode });
+		const flat = buildVat(daily([20, 20]), { mode });
+		for (const vat of [oneReading, flat, buildVat([], { mode })]) {
+			expect(check(vat, atHour(window - 1))).toEqual(["WAITING"]);
+			expect(check(vat, atHour(window))).toEqual(["NOT_STARTED"]);
+		}
+	});
+
+	it("counts from when the must went into the vat, not from the first reading", () => {
+		const vat = buildVat([{ hours: 40, mustWeight: 20 }]);
+		expect(check(vat, atHour(48))).toEqual(["NOT_STARTED"]);
+	});
+
+	it("still shows the other problems", () => {
+		const vat = buildVat([
+			{ hours: 0, mustWeight: 20, temperatureC: 12, ph: 2.9 },
+		]);
+		expect(check(vat)).toEqual(["TOO_COLD", "LOW_PH", "WAITING"]);
+		expect(check(vat, atHour(48))).toEqual([
+			"NOT_STARTED",
+			"TOO_COLD",
+			"LOW_PH",
+		]);
+	});
+
+	describe("started by a drop, read in °Oechsle", () => {
+		const checkDaily = (
+			mustWeights: number[],
+			mode: FermentationMode = FermentationMode.INOCULATED,
+		) =>
+			check(
+				buildVat(daily(mustWeights), {
+					mode,
+					mustWeightUnit: MustWeightUnit.OECHSLE,
+				}),
+			);
+
+		it("needs a clear drop, not one step of the hydrometer", () => {
+			expect(checkDaily([90, 88])).toEqual(["WAITING"]);
+			expect(checkDaily([90, 87])).toEqual(["NORMAL"]);
+			expect(checkDaily([90, 89, 88])).toEqual(["NOT_STARTED"]);
+		});
+
+		it("stays started when the must weight rises a little", () => {
+			const { SPONTANEOUS } = FermentationMode;
+			expect(checkDaily([90, 87], SPONTANEOUS)).toEqual(["NORMAL"]);
+			expect(checkDaily([90, 87, 88], SPONTANEOUS)).toEqual(["FERMENTING"]);
+			expect(checkDaily([90, 87, 88, 84], SPONTANEOUS)).toEqual(["NORMAL"]);
+			// Past the window, a vat that went no further has stopped.
+			expect(checkDaily([90, 87, 88, 88, 88, 88], SPONTANEOUS)).toEqual([
+				"STUCK",
+			]);
+		});
+
+		it("has not started when the must weight rises, then settles back", () => {
+			const { SPONTANEOUS } = FermentationMode;
+			expect(checkDaily([88, 91, 88], SPONTANEOUS)).toEqual(["WAITING"]);
+			expect(checkDaily([88, 91, 88, 88], SPONTANEOUS)).toEqual(["WAITING"]);
+			expect(checkDaily([88, 91, 88, 88, 88, 88], SPONTANEOUS)).toEqual([
+				"NOT_STARTED",
+			]);
+			expect(checkDaily([88, 91, 88, 85], SPONTANEOUS)).toEqual(["NORMAL"]);
+		});
+
+		it("counts the drop from the highest must weight past the window", () => {
+			expect(checkDaily([88, 94, 88])).toEqual(["NORMAL"]);
+			expect(checkDaily([88, 94, 94])).toEqual(["NOT_STARTED"]);
+		});
+
+		it("can stop inside the start window", () => {
+			expect(checkDaily([90, 60, 60])).toEqual(["STUCK"]);
+		});
+
+		it("is fermenting when the drop is too recent to say more", () => {
+			const vat = buildVat([
+				{ hours: 0, mustWeight: 20 },
+				{ hours: 10, mustWeight: 18 },
+			]);
+			expect(check(vat)).toEqual(["FERMENTING"]);
+		});
+
+		it("is not waiting when it is already dry", () => {
+			expect(checkDaily([-5])).toEqual(["TOO_FEW_READINGS"]);
+			expect(checkDaily([-5, -5])).toEqual(["FINISHED"]);
+		});
+	});
+});
+
+describe("a recorded start", () => {
+	const started = (
+		measures: Measure[],
+		startHours: number,
+		color: WineColor = WineColor.RED,
+	) => buildVat(measures, { color, startObservedAt: atHour(startHours) });
+
+	it("ends the wait, even after the window", () => {
+		expect(check(started(daily([20]), 10), atHour(10))).toEqual(["FERMENTING"]);
+		expect(check(started(daily([20]), 200), atHour(201))).toEqual([
+			"FERMENTING",
+		]);
+	});
+
+	it("shows next to another problem", () => {
+		const vat = started([{ hours: 0, mustWeight: 20, temperatureC: 12 }], 10);
+		expect(check(vat, atHour(11))).toEqual(["TOO_COLD", "FERMENTING"]);
+	});
+
+	it.each([
+		[WineColor.RED, 48],
+		[WineColor.ROSE, 48],
+		[WineColor.WHITE, 96],
+	])("gives a %s %i hours to drop before it is stopped", (color, hours) => {
+		const readAfter = (after: number) =>
+			check(
+				started(
+					[
+						{ hours: 0, mustWeight: 20 },
+						{ hours: 24, mustWeight: 20 },
+						{ hours: 24 + after, mustWeight: 20 },
+					],
+					24,
+					color,
+				),
+			);
+		expect(readAfter(hours - 1)).toEqual(["FERMENTING"]);
+		expect(readAfter(hours)).toEqual(["STUCK"]);
+	});
+
+	it("asks for a reading when none came in that time", () => {
+		const vat = started(daily([20]), 10);
+		expect(check(vat, atHour(57))).toEqual(["FERMENTING"]);
+		expect(check(vat, atHour(58))).toEqual(["TOO_FEW_READINGS"]);
+	});
+
+	it("does not call the only must weight a plateau", () => {
+		const vat = started([{ hours: 72, mustWeight: 20 }], 10);
+		expect(check(vat)).toEqual(["TOO_FEW_READINGS"]);
+	});
+
+	it("changes nothing once the must weight has dropped", () => {
+		for (const mustWeights of [
+			[20, 17],
+			[20, 14, 8, 5, 5],
+			[20, 12, 5, -1.5, -1.5],
+		]) {
+			const measures = daily(mustWeights);
+			expect(check(started(measures, 10))).toEqual(check(buildVat(measures)));
+		}
+	});
+});
 
 describe("must weight", () => {
 	it("is normal all along a steady fermentation", () => {
@@ -46,7 +214,7 @@ describe("must weight", () => {
 		const statuses = mustWeights
 			.slice(1)
 			.map((_, index) =>
-				getStatuses(buildVat(daily(mustWeights.slice(0, index + 2)))),
+				check(buildVat(daily(mustWeights.slice(0, index + 2)))),
 			);
 		expect(statuses).toEqual(statuses.map(() => ["NORMAL"]));
 	});
@@ -75,76 +243,8 @@ describe("must weight", () => {
 				{ hours: 1, mustWeight: 20 },
 			],
 		],
-	])("gives no verdict with %s", (_, measures: Measure[]) => {
-		expect(getStatuses(buildVat(measures))).toEqual(["TOO_FEW_READINGS"]);
-	});
-
-	it.each([
-		[FermentationMode.INOCULATED, 48],
-		[FermentationMode.PIED_DE_CUVE, 72],
-		[FermentationMode.SPONTANEOUS, 120],
-	])("%s has not started when nothing drops for %i hours", (mode, window) => {
-		const readAt = (hours: number) =>
-			getStatuses(
-				buildVat(
-					[
-						{ hours: 0, mustWeight: 20 },
-						{ hours: 24, mustWeight: 20 },
-						{ hours, mustWeight: 20 },
-					],
-					{ mode },
-				),
-			);
-		expect(readAt(window - 1)).toEqual(["NORMAL"]);
-		expect(readAt(window)).toEqual(["NOT_STARTED"]);
-	});
-
-	it("does not call a slow spontaneous start stopped", () => {
-		const start = [20, 20, 20, 20, 18.5];
-		const getStatusOn = (day: number) =>
-			getStatuses(
-				buildVat(daily(start.slice(0, day + 1)), {
-					mode: FermentationMode.SPONTANEOUS,
-				}),
-			);
-		expect([1, 2, 3, 4].map(getStatusOn)).toEqual([
-			["NORMAL"],
-			["NORMAL"],
-			["NORMAL"],
-			["NORMAL"],
-		]);
-	});
-
-	describe("at the start, read in °Oechsle", () => {
-		const getStatusesOf = (
-			mustWeights: number[],
-			mode: FermentationMode = FermentationMode.INOCULATED,
-		) =>
-			getStatuses(
-				buildVat(daily(mustWeights), {
-					mode,
-					mustWeightUnit: MustWeightUnit.OECHSLE,
-				}),
-			);
-
-		it("has started when it drops back to the first must weight after a rise", () => {
-			expect(getStatusesOf([88, 94, 88])).toEqual(["NORMAL"]);
-			expect(getStatusesOf([88, 94, 94])).toEqual(["NOT_STARTED"]);
-		});
-
-		it("is not stopped after one step of the hydrometer", () => {
-			const { SPONTANEOUS } = FermentationMode;
-			expect(getStatusesOf([90, 89, 89], SPONTANEOUS)).toEqual(["NORMAL"]);
-			expect(getStatusesOf([90, 89, 89, 89, 89, 89], SPONTANEOUS)).toEqual([
-				"STUCK",
-			]);
-		});
-
-		it("can stop inside the start window once it has really started", () => {
-			expect(
-				getStatusesOf([90, 60, 30, 30], FermentationMode.SPONTANEOUS),
-			).toEqual(["STUCK"]);
-		});
+	])("waits for the start with %s", (_, measures: Measure[]) => {
+		expect(check(buildVat(measures))).toEqual(["WAITING"]);
 	});
 
 	it.each([
@@ -157,7 +257,7 @@ describe("must weight", () => {
 		["slowing far from the end", [20, 15, 10, 9], "SLOWING"],
 		["slowing near the end, as expected", [20, 12, 4, 2, 1.5], "NORMAL"],
 	])("%s", (_, mustWeights, status) => {
-		expect(getStatuses(buildVat(daily(mustWeights)))).toEqual([status]);
+		expect(check(buildVat(daily(mustWeights)))).toEqual([status]);
 	});
 
 	describe("a plateau with sugar left", () => {
@@ -168,7 +268,7 @@ describe("must weight", () => {
 		) =>
 			plateau.map(
 				(_, index) =>
-					getStatuses(
+					check(
 						buildVat(daily([...start, ...plateau.slice(0, index + 1)]), {
 							color,
 							mustWeightUnit: MustWeightUnit.OECHSLE,
@@ -210,7 +310,7 @@ describe("must weight", () => {
 				],
 				{ color: WineColor.WHITE },
 			);
-			expect(getStatuses(vat)).toEqual(["SLOWING"]);
+			expect(check(vat)).toEqual(["SLOWING"]);
 		});
 
 		it("still calls a dry white finished at the first plateau", () => {
@@ -228,8 +328,8 @@ describe("must weight", () => {
 			{ hours: 120, mustWeight: 10 },
 			{ hours: 132, mustWeight: 7.5 },
 		];
-		expect(getStatuses(buildVat(measures.slice(0, 3)))).toEqual(["SLOWING"]);
-		expect(getStatuses(buildVat(measures))).toEqual(["NORMAL"]);
+		expect(check(buildVat(measures.slice(0, 3)))).toEqual(["SLOWING"]);
+		expect(check(buildVat(measures))).toEqual(["NORMAL"]);
 	});
 
 	it("ignores the rate between two readings an hour apart", () => {
@@ -238,7 +338,7 @@ describe("must weight", () => {
 			{ hours: 25, mustWeight: 16.5 },
 			{ hours: 48, mustWeight: 14 },
 		]);
-		expect(getStatuses(vat)).toEqual(["NORMAL"]);
+		expect(check(vat)).toEqual(["NORMAL"]);
 	});
 
 	it("stays stopped when one more reading follows within the hour", () => {
@@ -246,7 +346,7 @@ describe("must weight", () => {
 			...daily([20, 14, 8, 5, 5]),
 			{ hours: 97, mustWeight: 5 },
 		]);
-		expect(getStatuses(vat)).toEqual(["STUCK"]);
+		expect(check(vat)).toEqual(["STUCK"]);
 	});
 
 	it("starts from the reading typed first when two have the same time", () => {
@@ -256,7 +356,7 @@ describe("must weight", () => {
 			{ hours: 48, mustWeight: 20 },
 		]);
 		// From 20 it would be "not started".
-		expect(getStatuses(vat)).toEqual(["STUCK"]);
+		expect(check(vat)).toEqual(["STUCK"]);
 	});
 
 	it.each([
@@ -269,7 +369,7 @@ describe("must weight", () => {
 		// As typed from a hydrometer, with the decimals it shows.
 		const decimals = { BABO: 1, BRIX: 1, OECHSLE: 0, DENSITY: 3 };
 		const statuses = Object.values(MustWeightUnit).map((mustWeightUnit) =>
-			getStatuses(
+			check(
 				buildVat(
 					daily(
 						densities.map((density) =>
@@ -310,7 +410,7 @@ describe("temperature and pH", () => {
 			],
 			{ color },
 		);
-		expect(getStatuses(vat)).toEqual([status]);
+		expect(check(vat)).toEqual([status]);
 	});
 
 	it.each([
@@ -321,7 +421,7 @@ describe("temperature and pH", () => {
 			{ hours: 0, mustWeight: 20, ph },
 			{ hours: 24, mustWeight: 17 },
 		]);
-		expect(getStatuses(vat)).toEqual([status]);
+		expect(check(vat)).toEqual([status]);
 	});
 
 	it("notes the low activity of a white below 15 °C, until it is finished", () => {
@@ -330,6 +430,7 @@ describe("temperature and pH", () => {
 				buildVat([...daily(mustWeights), { hours: 240, temperatureC: last }], {
 					color,
 				}),
+				atHour(240),
 			);
 		expect(getNote(WineColor.WHITE, [20, 17], 14)).toBe(true);
 		expect(getNote(WineColor.WHITE, [20, 17], 15)).toBe(false);
@@ -346,19 +447,19 @@ describe("several at once", () => {
 
 	it("keeps every problem, the most urgent first", () => {
 		const vat = buildVat([...stuck, { hours: 100, temperatureC: 33, ph: 2.9 }]);
-		expect(getStatuses(vat)).toEqual(["FAR_TOO_HOT", "STUCK", "LOW_PH"]);
+		expect(check(vat)).toEqual(["FAR_TOO_HOT", "STUCK", "LOW_PH"]);
 	});
 
-	it("warns about the temperature before there are enough must weights", () => {
-		const vat = buildVat([{ hours: 0, mustWeight: 20, temperatureC: 12 }]);
-		expect(getStatuses(vat)).toEqual(["TOO_COLD"]);
+	it("says too few readings only when there is nothing else to say", () => {
+		const vat = buildVat([{ hours: 0, mustWeight: -1, temperatureC: 31 }]);
+		expect(check(vat)).toEqual(["TOO_HOT"]);
 	});
 
 	it("forgets cold and pH, not heat, once probably finished", () => {
 		const cold = { hours: 100, temperatureC: 15, ph: 2.9 };
 		const hot = { hours: 100, temperatureC: 31 };
-		expect(getStatuses(buildVat([...finished, cold]))).toEqual(["FINISHED"]);
-		expect(getStatuses(buildVat([...finished, hot]))).toEqual([
+		expect(check(buildVat([...finished, cold]))).toEqual(["FINISHED"]);
+		expect(check(buildVat([...finished, hot]))).toEqual([
 			"TOO_HOT",
 			"FINISHED",
 		]);
@@ -366,12 +467,25 @@ describe("several at once", () => {
 });
 
 describe("needsChecking", () => {
-	it("leaves out only the vats that are normal or probably finished", () => {
+	it("leaves out the vats that are waiting, fermenting, normal or probably finished", () => {
+		expect(needsChecking(["WAITING"])).toBe(false);
+		expect(needsChecking(["TOO_COLD", "WAITING"])).toBe(true);
+		expect(needsChecking(["NOT_STARTED"])).toBe(true);
+		expect(needsChecking(["FERMENTING"])).toBe(false);
 		expect(needsChecking(["NORMAL"])).toBe(false);
 		expect(needsChecking(["FINISHED"])).toBe(false);
 		expect(needsChecking(["TOO_HOT", "FINISHED"])).toBe(true);
 		expect(needsChecking(["LOW_PH"])).toBe(true);
 		expect(needsChecking(["TOO_FEW_READINGS"])).toBe(true);
+	});
+});
+
+describe("isWaitingToStart", () => {
+	it("is true until the start, however long it takes", () => {
+		expect(isWaitingToStart(["TOO_COLD", "WAITING"])).toBe(true);
+		expect(isWaitingToStart(["NOT_STARTED"])).toBe(true);
+		expect(isWaitingToStart(["FERMENTING"])).toBe(false);
+		expect(isWaitingToStart(["TOO_FEW_READINGS"])).toBe(false);
 	});
 });
 

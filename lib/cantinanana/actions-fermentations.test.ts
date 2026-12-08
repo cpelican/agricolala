@@ -19,8 +19,11 @@ import {
 	createReading,
 	deleteAddition,
 	deleteReading,
+	recordStart,
+	removeStart,
 	updateAddition,
 	updateReading,
+	updateStart,
 } from "./actions-fermentations";
 import {
 	getDefaultMustWeightUnit,
@@ -39,7 +42,7 @@ const signInAs = (user: User) => {
 	});
 };
 
-const startedAt = new Date("2026-09-20T10:00:00Z");
+const filledAt = new Date("2026-09-20T10:00:00Z");
 const measuredAt = new Date("2026-09-21T08:00:00Z");
 
 // The required answers only, with the default mode and standard.
@@ -47,7 +50,7 @@ const requiredAnswers = {
 	name: "Vat 1",
 	color: WineColor.RED,
 	harvestedAt: "2026-09-19",
-	startedAt,
+	filledAt,
 	mustWeightUnit: MustWeightUnit.BABO,
 	mustWeight: 21.5,
 	temperatureC: 20,
@@ -101,14 +104,15 @@ describe("[Integration] fermentation actions", () => {
 				mode: FermentationMode.SPONTANEOUS,
 				standard: FermentationStandard.BIODYNAMIC,
 				harvestedAt: new Date("2026-09-19T00:00:00Z"),
-				startedAt,
+				filledAt,
+				startObservedAt: null,
 				volumeL: null,
 				grapeHealth: null,
 				additions: [],
 			});
 			expect(vat.readings).toHaveLength(1);
 			expect(vat.readings[0]).toMatchObject({
-				measuredAt: startedAt,
+				measuredAt: filledAt,
 				mustWeight: 21.5,
 				temperatureC: 20,
 				ph: null,
@@ -125,7 +129,7 @@ describe("[Integration] fermentation actions", () => {
 					ph: 3.3,
 					protection: {
 						kind: "SO2",
-						addedAt: startedAt,
+						addedAt: filledAt,
 						dose: 10,
 						so2Form: "METABISULFITE",
 					},
@@ -150,7 +154,7 @@ describe("[Integration] fermentation actions", () => {
 			]);
 		});
 
-		test("saves the selected yeast when the fermentation starts", async () => {
+		test("saves the selected yeast with the must", async () => {
 			const { id } = await createFermentation({
 				...requiredAnswers,
 				mode: FermentationMode.INOCULATED,
@@ -160,7 +164,7 @@ describe("[Integration] fermentation actions", () => {
 			expect((await getOwnVat(id)).additions).toMatchObject([
 				{
 					kind: FermentationAdditionKind.YEAST,
-					addedAt: startedAt,
+					addedAt: filledAt,
 					productName: "Yeast A",
 					dose: 20,
 					organic: true,
@@ -171,7 +175,7 @@ describe("[Integration] fermentation actions", () => {
 		test.each([
 			{
 				mode: FermentationMode.SPONTANEOUS,
-				details: { piedDeCuve: { addedAt: startedAt, dose: 5 } },
+				details: { piedDeCuve: { addedAt: filledAt, dose: 5 } },
 			},
 			{
 				mode: FermentationMode.PIED_DE_CUVE,
@@ -179,7 +183,7 @@ describe("[Integration] fermentation actions", () => {
 			},
 			{
 				mode: FermentationMode.INOCULATED,
-				details: { piedDeCuve: { addedAt: startedAt } },
+				details: { piedDeCuve: { addedAt: filledAt } },
 			},
 		])("refuses another mode's details: $mode", async ({ mode, details }) => {
 			await expect(
@@ -192,7 +196,7 @@ describe("[Integration] fermentation actions", () => {
 			const { id } = await createFermentation({
 				...requiredAnswers,
 				details: {
-					protection: { kind: "SO2", addedAt: startedAt, so2Form: "SO2" },
+					protection: { kind: "SO2", addedAt: filledAt, so2Form: "SO2" },
 				},
 			});
 			expect((await getOwnVat(id)).additions).toMatchObject([
@@ -201,19 +205,19 @@ describe("[Integration] fermentation actions", () => {
 		});
 
 		test.each([
-			{ why: "a mistyped year", start: "0026-09-20T10:00:00Z" },
-			{ why: "weeks before the picking", start: "2026-08-20T10:00:00Z" },
-		])("refuses a start with $why", async ({ start }) => {
+			{ why: "a mistyped year", filled: "0026-09-20T10:00:00Z" },
+			{ why: "weeks before the picking", filled: "2026-08-20T10:00:00Z" },
+		])("refuses a filling date with $why", async ({ filled }) => {
 			await expect(
-				createFermentation({ ...requiredAnswers, startedAt: new Date(start) }),
+				createFermentation({ ...requiredAnswers, filledAt: new Date(filled) }),
 			).rejects.toThrow(Errors.INTERNAL_SERVER);
 			expect(await prisma.fermentation.count()).toBe(0);
 		});
 
-		test("can start before the last picking day", async () => {
+		test("can be filled before the last picking day", async () => {
 			await createFermentation({
 				...requiredAnswers,
-				startedAt: new Date("2026-09-15T10:00:00Z"),
+				filledAt: new Date("2026-09-15T10:00:00Z"),
 			});
 			expect(await prisma.fermentation.count()).toBe(1);
 		});
@@ -261,6 +265,9 @@ describe("[Integration] fermentation actions", () => {
 			() => createAddition(vatId, addition),
 			() => updateAddition(additionId, { ...addition, dose: 1 }),
 			() => deleteAddition(additionId),
+			() => recordStart(vatId),
+			() => updateStart(vatId, { startObservedAt: measuredAt }),
+			() => removeStart(vatId),
 		];
 
 		test("another grower cannot see or change it", async () => {
@@ -360,7 +367,7 @@ describe("[Integration] fermentation actions", () => {
 			});
 		});
 
-		test("takes a reading on the day it started, not before", async () => {
+		test("takes a reading on the day it was filled, not before", async () => {
 			const sameMorning = new Date("2026-09-20T06:00:00Z");
 			const daysBefore = new Date("2026-09-17T08:00:00Z");
 			const { id } = await createReading(vatId, {
@@ -376,7 +383,70 @@ describe("[Integration] fermentation actions", () => {
 
 			expect(
 				(await getOwnVat(vatId)).readings.map((r) => r.measuredAt),
-			).toEqual([startedAt, sameMorning]);
+			).toEqual([filledAt, sameMorning]);
+		});
+
+		test("records the start now, and keeps it on a second tap", async () => {
+			const before = Date.now();
+			const first = await recordStart(vatId);
+			const { startObservedAt } = await getOwnVat(vatId);
+			expect(startObservedAt?.getTime()).toBeGreaterThanOrEqual(before);
+			expect(startObservedAt?.getTime()).toBeLessThanOrEqual(Date.now());
+			expect(first).toEqual({ startObservedAt, created: true });
+
+			const second = await recordStart(vatId);
+			expect(second).toEqual({ startObservedAt, created: false });
+			expect((await getOwnVat(vatId)).startObservedAt).toEqual(startObservedAt);
+		});
+
+		test("undo clears only the moment its own tap recorded", async () => {
+			const { startObservedAt } = await recordStart(vatId);
+			expect(startObservedAt).not.toBeNull();
+
+			const stale = new Date((startObservedAt?.getTime() ?? 0) - 1000);
+			await expect(removeStart(vatId, stale)).rejects.toThrow(
+				Errors.RESOURCE_NOT_FOUND,
+			);
+			expect((await getOwnVat(vatId)).startObservedAt).toEqual(startObservedAt);
+
+			await removeStart(vatId, startObservedAt);
+			expect((await getOwnVat(vatId)).startObservedAt).toBeNull();
+		});
+
+		test("a missing vat cannot record a start", async () => {
+			await expect(recordStart("does-not-exist")).rejects.toThrow(
+				Errors.RESOURCE_NOT_FOUND,
+			);
+		});
+
+		test("corrects and removes the start without moving day 0", async () => {
+			await recordStart(vatId);
+			// The same day, before the time kept for the filling.
+			const sameMorning = new Date("2026-09-20T06:00:00Z");
+			await updateStart(vatId, { startObservedAt: sameMorning });
+			expect(await getOwnVat(vatId)).toMatchObject({
+				filledAt,
+				startObservedAt: sameMorning,
+			});
+
+			await removeStart(vatId);
+			expect(await getOwnVat(vatId)).toMatchObject({
+				filledAt,
+				startObservedAt: null,
+			});
+		});
+
+		test.each([
+			{ why: "in the future", date: () => new Date(Date.now() + 3_600_000) },
+			{
+				why: "before the must went into the vat",
+				date: () => new Date("2026-09-18T10:00:00Z"),
+			},
+		])("refuses a start $why", async ({ date }) => {
+			await expect(
+				updateStart(vatId, { startObservedAt: date() }),
+			).rejects.toThrow(Errors.INTERNAL_SERVER);
+			expect((await getOwnVat(vatId)).startObservedAt).toBeNull();
 		});
 
 		test("two first readings at once cannot save two units", async () => {

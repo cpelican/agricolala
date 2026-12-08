@@ -12,4 +12,5 @@ export const curveColors = {
 		edge: "rgb(37 99 235 / 0.35)",
 	},
 	addition: "#525252",
+	start: "#b45309",
 } as const;

@@ -32,7 +32,7 @@ const RangeSymbol = ({ fill, edge }: { fill: string; edge: string }) => (
 
 /** What each line and shaded area is, with its axis. */
 export function CurveLegend({
-	curve: { points, band },
+	curve: { points, band, start },
 	unit,
 	texts,
 }: {
@@ -41,7 +41,7 @@ export function CurveLegend({
 	texts: CellarTexts;
 }) {
 	const { curve: labels, measures, units } = texts;
-	const { mustWeight, temperature } = curveColors;
+	const { mustWeight, temperature, start: startColor } = curveColors;
 
 	return (
 		<ul className="m-0 grid list-none gap-x-4 gap-y-1.5 p-0 text-[13px] leading-[18px] text-neutral-700 sm:grid-cols-2">
@@ -81,6 +81,18 @@ export function CurveLegend({
 						{labels.normalTemperature}
 					</LegendItem>
 				</>
+			)}
+			{start !== null && (
+				<LegendItem
+					symbol={
+						<g fill={startColor} stroke={startColor}>
+							<path d="M12 0v12" strokeWidth="2" />
+							<path d="M12 4l4 4-4 4-4-4z" stroke="none" />
+						</g>
+					}
+				>
+					{labels.start.replace("{day}", String(Math.floor(start)))}
+				</LegendItem>
 			)}
 		</ul>
 	);

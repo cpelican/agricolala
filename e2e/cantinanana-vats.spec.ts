@@ -15,6 +15,9 @@ function daysAgo(days: number) {
 const getAdditions = (page: Page) =>
 	page.getByRole("list", { name: "Additions" }).getByRole("listitem");
 
+const getCard = (page: Page, name: string) =>
+	page.getByRole("article").filter({ has: page.getByRole("link", { name }) });
+
 async function answerRequiredQuestions(page: Page, name: string) {
 	await page.goto("/en/cantinanana");
 	await page.getByRole("button", { name: "New vat" }).click();
@@ -104,9 +107,7 @@ test("creates a vat, then adds, edits and deletes a reading and adds an addition
 
 	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
 	await expectCantinananaHome(page);
-	await expect(
-		page.getByRole("main").getByRole("link", { name: /Vat 1/ }),
-	).toContainText("21.5 °Babo · 20 °C");
+	await expect(getCard(page, "Vat 1")).toContainText("21.5 °Babo · 20 °C");
 });
 
 test("asks about the yeast and saves metabisulfite as SO₂", async ({
@@ -156,7 +157,9 @@ test("draws the curve and moves the vat between groups with its status", async (
 }) => {
 	const questions = await answerRequiredQuestions(page, "Vat 3");
 	await questions.getByLabel("Grapes picked on").fill(daysAgo(3));
-	await questions.getByLabel("Fermentation started on").fill(daysAgo(3));
+	await questions
+		.getByLabel("When did the must go into the vat?")
+		.fill(daysAgo(3));
 	await questions.getByRole("button", { name: "Continue" }).click();
 	await page
 		.getByRole("dialog", { name: "Add details" })
@@ -167,10 +170,13 @@ test("draws the curve and moves the vat between groups with its status", async (
 	const curve = page.getByRole("figure", {
 		name: "Must weight and temperature by day",
 	});
-	await expect(status).toContainText("Too few readings");
+	await expect(status).toContainText("Waiting to start");
 	await expect(curve).toBeVisible();
 
-	// Three days later: enough to say how it is going.
+	const startButton = page.getByRole("button", { name: /^Mark as started/ });
+	await expect(startButton).toBeVisible();
+
+	// Three days later, a clear drop: it has started without a tap.
 	await page.getByRole("button", { name: "Add reading" }).click();
 	const newReading = page.getByRole("dialog", { name: "New reading" });
 	await newReading.getByLabel("Must weight").fill("16");
@@ -178,6 +184,7 @@ test("draws the curve and moves the vat between groups with its status", async (
 	await newReading.getByRole("button", { name: "Save" }).click();
 	await expect(newReading).toBeHidden();
 	await expect(status).toContainText("Normal");
+	await expect(startButton).toHaveCount(0);
 	await expect(
 		page.getByText("The last must weight is inside the normal band."),
 	).toBeVisible();
@@ -203,8 +210,90 @@ test("draws the curve and moves the vat between groups with its status", async (
 	await expect(status).toContainText("Much too hot");
 
 	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
-	await expect(toCheck.getByRole("link", { name: /Vat 3/ })).toContainText(
-		"Much too hot",
-	);
+	await expect(toCheck.getByRole("article")).toContainText("Much too hot");
 	await expect(normal).toHaveCount(0);
+});
+
+test("records the start from the card, undoes it, and corrects it on the vat's page", async ({
+	page,
+}) => {
+	const questions = await answerRequiredQuestions(page, "Vat 4");
+	await questions.getByRole("button", { name: "Continue" }).click();
+	await page
+		.getByRole("dialog", { name: "Add details" })
+		.getByRole("button", { name: "Skip" })
+		.click();
+	await expect(
+		page.getByRole("heading", { level: 1, name: "Vat 4" }),
+	).toBeVisible();
+	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
+
+	const card = getCard(page, "Vat 4");
+	const startName = /^Mark as started\s*: Vat 4$/;
+	const start = card.getByRole("button", { name: startName });
+	const undo = card.getByRole("button", { name: /^Undo\s*: Vat 4$/ });
+	await expect(card).toContainText("Waiting to start");
+	await expect(card).toContainText("In the vat for");
+
+	// A save that fails puts the vat back.
+	await page.route("**/cantinanana", (route) =>
+		route.request().method() === "POST" ? route.abort() : route.continue(),
+	);
+	await start.click();
+	await expect(page.getByText("Could not save.").first()).toBeVisible();
+	await expect(card).toContainText("Waiting to start");
+	await page.unroute("**/cantinanana");
+
+	// A double tap must not also press "Undo", which takes the same place.
+	await start.dblclick();
+	await expect(card).toContainText("Start recorded");
+	await expect(card).toContainText("Fermenting");
+	await expect(page).toHaveURL(/\/en\/cantinanana$/);
+
+	await undo.click();
+	await expect(start).toBeEnabled();
+	await expect(card).toContainText("Waiting to start");
+	await page.reload();
+	await expect(card).toContainText("Waiting to start");
+
+	await start.click();
+	await expect(card).toContainText("Start recorded");
+	await page.reload();
+	await expect(card).toContainText("Fermenting");
+	await expect(start).toHaveCount(0);
+
+	// The rest of the card opens the vat.
+	await card.getByText("21.5 °Babo · 20 °C").click({ force: true });
+	await expect(page).toHaveURL(/\/en\/cantinanana\/fermentations\/\w+$/);
+	const status = page.getByRole("list", { name: "Status" });
+	await expect(status).toContainText("Fermenting");
+	await expect(page.getByText("Fermentation started, day 0")).toBeVisible();
+
+	const edit = page.getByRole("button", {
+		name: "Edit the start of the fermentation",
+	});
+	const dialog = page.getByRole("dialog", {
+		name: "Start of the fermentation",
+	});
+	await edit.click();
+	await dialog.getByLabel("Date and time").fill(`${daysAgo(2)}T10:00`);
+	await dialog.getByRole("button", { name: "Save" }).click();
+	await expect(
+		dialog.getByText("Choose the day the must went into the vat"),
+	).toBeVisible();
+	await dialog.getByLabel("Date and time").fill(`${daysAgo(0)}T00:00`);
+	await dialog.getByRole("button", { name: "Save" }).click();
+	await expect(dialog).toBeHidden();
+	await expect(page.getByText(/Fermentation started: .*00:00/)).toBeVisible();
+
+	await edit.click();
+	await dialog.getByRole("button", { name: "Delete" }).click();
+	await page
+		.getByRole("alertdialog", { name: "Remove the recorded start?" })
+		.getByRole("button", { name: "Delete" })
+		.click();
+	await expect(status).toContainText("Waiting to start");
+	await expect(
+		page.getByRole("button", { name: /^Mark as started\s*: Vat 4$/ }),
+	).toBeVisible();
 });

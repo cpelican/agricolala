@@ -14,8 +14,9 @@ const ROUNDING = 1e-6;
 type DrawnAddition = Pick<FermentationAddition, "addedAt" | "kind">;
 type DrawnVat = Pick<
 	Fermentation,
-	"color" | "mode" | "mustWeightUnit" | "startedAt"
+	"color" | "mode" | "mustWeightUnit" | "filledAt"
 > & {
+	startObservedAt?: Date | null;
 	/** Newest first, as the queries return them. */
 	readings: Pick<
 		FermentationReading,
@@ -24,18 +25,18 @@ type DrawnVat = Pick<
 	additions?: DrawnAddition[];
 };
 
-/** Days since the start, with decimals. What came earlier is drawn at day 0. */
-const toDay = (startedAt: Date, date: Date) =>
-	Math.max(0, (date.getTime() - startedAt.getTime()) / DAY_MS);
+/** Days since the must went into the vat, with decimals. What came earlier is drawn at day 0. */
+const toDay = (filledAt: Date, date: Date) =>
+	Math.max(0, (date.getTime() - filledAt.getTime()) / DAY_MS);
 
 /** The additions as numbered markers, oldest first, one for each day with additions. */
-function getAdditionMarkers(additions: DrawnAddition[], startedAt: Date) {
+function getAdditionMarkers(additions: DrawnAddition[], filledAt: Date) {
 	const byDay = new Map<
 		number,
 		{ position: number; kinds: FermentationAdditionKind[] }
 	>();
 	for (const { addedAt, kind } of [...additions].reverse()) {
-		const position = toDay(startedAt, addedAt);
+		const position = toDay(filledAt, addedAt);
 		const day = Math.floor(position);
 		const marker = byDay.get(day) ?? { position, kinds: [] };
 		if (!marker.kinds.includes(kind)) {
@@ -56,7 +57,8 @@ function getAdditionMarkers(additions: DrawnAddition[], startedAt: Date) {
  */
 export function getCurve({
 	readings,
-	startedAt,
+	filledAt,
+	startObservedAt,
 	mustWeightUnit: unit,
 	additions = [],
 	...vat
@@ -68,7 +70,7 @@ export function getCurve({
 				mustWeight !== null || temperatureC !== null,
 		)
 		.map(({ measuredAt, mustWeight, temperatureC }) => ({
-			day: toDay(startedAt, measuredAt),
+			day: toDay(filledAt, measuredAt),
 			measuredAt,
 			mustWeight,
 			temperatureC,
@@ -85,16 +87,20 @@ export function getCurve({
 					}),
 				);
 
-	const markers = getAdditionMarkers(additions, startedAt);
+	const markers = getAdditionMarkers(additions, filledAt);
+	const start = startObservedAt ? toDay(filledAt, startObservedAt) : null;
 	const drawnDays = [
 		...points.map(({ day }) => day),
 		...markers.map(({ position }) => position),
+		...(start === null ? [] : [start]),
 	];
 
 	return {
 		points,
 		band,
 		markers,
+		/** The day the grower saw the fermentation start, with decimals. */
+		start,
 		// Long enough for a fast fermentation, then a little ahead of what is drawn.
 		days: Math.max(
 			DAYS_TO_DRY[vat.color].fastest,

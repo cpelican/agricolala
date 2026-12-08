@@ -25,8 +25,8 @@ const pastInstant = z
 	.refine((date) => date.getTime() <= Date.now() + 5 * MINUTE_MS)
 	.refine(isRecentYear);
 
-// A vat can start before the last picking day, but not by this much.
-const MAX_START_BEFORE_HARVEST_MS = 14 * DAY_MS;
+// A vat can be filled before the last picking day, but not by this much.
+const MAX_FILLED_BEFORE_HARVEST_MS = 14 * DAY_MS;
 
 const temperatureC = z.number().min(-5).max(50);
 const ph = z.number().min(2).max(5);
@@ -49,7 +49,7 @@ export const readingSchema = (unit: MustWeightUnit, earliest: Date) =>
 	z
 		.object({
 			measuredAt: pastInstant.refine((date) => date >= earliest, {
-				path: ["beforeStart"],
+				path: ["beforeFilling"],
 			}),
 			mustWeight: mustWeightIn(unit).optional(),
 			temperatureC: temperatureC.optional(),
@@ -65,6 +65,17 @@ export const readingSchema = (unit: MustWeightUnit, earliest: Date) =>
 			{ path: ["measures"] },
 		);
 export type ReadingInput = z.input<ReturnType<typeof readingSchema>>;
+
+/** When the grower saw the fermentation start, not before `earliest`. */
+export const startSchema = (earliest: Date) =>
+	z
+		.object({
+			startObservedAt: pastInstant.refine((date) => date >= earliest, {
+				path: ["beforeFilling"],
+			}),
+		})
+		.strict();
+export type StartInput = z.input<ReturnType<typeof startSchema>>;
 
 export const mustWeightUnitSchema = z.enum(MustWeightUnit);
 
@@ -144,7 +155,7 @@ const firstMustWeight = z.object({
 	mustWeight: z.number(),
 	mustWeightUnit: mustWeightUnitSchema,
 });
-const lotDates = z.object({ harvestedAt: z.date(), startedAt: z.date() });
+const lotDates = z.object({ harvestedAt: z.date(), filledAt: z.date() });
 
 export const createFermentationSchema = z
 	.object({
@@ -161,7 +172,7 @@ export const createFermentationSchema = z
 			.transform((day) => new Date(day))
 			.refine((date) => date.getTime() <= Date.now() + DAY_MS)
 			.refine(isRecentYear),
-		startedAt: pastInstant,
+		filledAt: pastInstant,
 		mustWeightUnit: mustWeightUnitSchema,
 		mustWeight: z.number(),
 		temperatureC,
@@ -182,11 +193,11 @@ export const createFermentationSchema = z
 		},
 	)
 	.refine(
-		({ harvestedAt, startedAt }) =>
-			harvestedAt.getTime() - startedAt.getTime() <=
-			MAX_START_BEFORE_HARVEST_MS,
+		({ harvestedAt, filledAt }) =>
+			harvestedAt.getTime() - filledAt.getTime() <=
+			MAX_FILLED_BEFORE_HARVEST_MS,
 		{
-			path: ["startBeforeHarvest"],
+			path: ["filledBeforeHarvest"],
 			when: ({ value }) => lotDates.safeParse(value).success,
 		},
 	)

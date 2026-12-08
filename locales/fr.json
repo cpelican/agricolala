@@ -42,7 +42,7 @@
 			"emptyDescription": "Une cuve pour chaque moût qui fermente. Pour la créer, il faut la date de récolte et un premier relevé du sucre et de la température.",
 			"vintage": "Millésime {year}",
 			"day": "Jour {day}",
-			"startedToday": "Commencée il y a moins de 24 heures",
+			"inVatFor": "En cuve depuis {time}",
 			"lastRead": "relevé {ago}",
 			"noReadings": "Pas encore de relevé",
 			"toCheck": "À vérifier",
@@ -128,8 +128,7 @@
 			"inoculatedWarning": "Demeter n’autorise pas les levures sélectionnées au départ. Le bio convient mieux à cette cuve.",
 			"harvestedAt": "Raisin récolté le",
 			"harvestedAtHint": "Dernier jour, s’il y en a plusieurs",
-			"startedAt": "Fermentation commencée le",
-			"startedAtHint": "Ou mise en cuve du moût",
+			"filledAt": "Quand le moût a-t-il été mis en cuve ?",
 			"firstReading": "Premier relevé",
 			"unit": "Unité",
 			"volume": "Volume dans la cuve",
@@ -155,7 +154,7 @@
 		"vat": {
 			"standard": "Règles",
 			"harvestedAt": "Raisin récolté",
-			"startedAt": "Début",
+			"filledAt": "Mise en cuve",
 			"volume": "Volume",
 			"volumeValue": "{litres} L",
 			"grapeHealth": "Raisin",
@@ -167,7 +166,7 @@
 				"HEATING": "Chauffage possible",
 				"BOTH": "Refroidissement et chauffage possibles"
 			},
-			"atTheStart": "Au départ",
+			"about": "À propos de la cuve",
 			"lastReading": "Dernier relevé",
 			"status": "Statut"
 		},
@@ -178,11 +177,11 @@
 			},
 			"STUCK": {
 				"label": "Arrêtée",
-				"description": "Le sucre ne baisse plus, mais il en reste."
+				"description": "Le sucre ne baisse pas, et il en reste."
 			},
 			"NOT_STARTED": {
 				"label": "Pas démarrée",
-				"description": "Aucune baisse depuis le premier relevé, et le délai habituel de départ est passé."
+				"description": "Aucun départ enregistré ni baisse nette du sucre, et le délai habituel de départ est passé."
 			},
 			"SLOWING": {
 				"label": "Ralentit",
@@ -206,7 +205,15 @@
 			},
 			"TOO_FEW_READINGS": {
 				"label": "Trop peu de relevés",
-				"description": "Pour le statut, il faut deux relevés du sucre à au moins 12 heures d’écart."
+				"description": "Ajoutez un relevé du sucre pour voir comment elle avance : pour le statut, il en faut deux, à au moins 12 heures d’écart."
+			},
+			"WAITING": {
+				"label": "En attente",
+				"description": "La fermentation n’a pas encore démarré. Le délai reste habituel."
+			},
+			"FERMENTING": {
+				"label": "En fermentation",
+				"description": "La fermentation a démarré. Les prochains relevés du sucre diront comment elle avance."
 			},
 			"NORMAL": {
 				"label": "Normale",
@@ -216,7 +223,7 @@
 		"curve": {
 			"title": "Courbe",
 			"chartLabel": "Sucre du moût et température par jour",
-			"days": "Jours depuis le début",
+			"days": "Jours depuis la mise en cuve",
 			"leftAxis": "à gauche",
 			"rightAxis": "à droite",
 			"normalBand": "Fermentation normale",
@@ -229,7 +236,23 @@
 				"INSIDE": "Le dernier relevé du sucre est dans la bande normale.",
 				"ABOVE": "Le dernier relevé du sucre est au-dessus de la bande normale : plus lent que d’habitude.",
 				"BELOW": "Le dernier relevé du sucre est en dessous de la bande normale : plus rapide que d’habitude."
-			}
+			},
+			"start": "Départ de la fermentation, jour {day}"
+		},
+		"start": {
+			"record": "Marquer démarrée",
+			"undo": "Annuler",
+			"saving": "Enregistrement…",
+			"recorded": "Départ enregistré",
+			"startedAt": "Fermentation démarrée",
+			"notRecorded": "date non enregistrée",
+			"edit": "Modifier le départ de la fermentation",
+			"newTitle": "Départ de la fermentation",
+			"editTitle": "Départ de la fermentation",
+			"description": "Quand vous l’avez vue démarrer : mousse, bulles, chaleur ou chapeau qui monte.",
+			"saved": "Départ enregistré",
+			"deleted": "Départ supprimé",
+			"deleteTitle": "Supprimer le départ enregistré ?"
 		},
 		"readings": {
 			"title": "Relevés",
@@ -274,8 +297,8 @@
 			"name": "Donnez un nom à la cuve",
 			"color": "Choisissez une couleur",
 			"date": "Choisissez une date entre 2000 et aujourd’hui",
-			"beforeStart": "Choisissez le jour du début de la fermentation, ou un jour suivant",
-			"startBeforeHarvest": "Plus de deux semaines avant la récolte. Vérifiez les deux dates.",
+			"beforeFilling": "Choisissez le jour de la mise en cuve, ou un jour suivant",
+			"filledBeforeHarvest": "Plus de deux semaines avant la récolte. Vérifiez les deux dates.",
 			"mustWeight": "Saisissez une valeur qui correspond à l’unité",
 			"temperature": "Entre −5 et 50 °C",
 			"ph": "Entre 2 et 5",

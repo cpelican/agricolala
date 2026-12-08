@@ -2,15 +2,15 @@ import { FermentationMode, MustWeightUnit, WineColor } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { getBandPosition, getCurve } from "./fermentation-chart";
 
-const startedAt = new Date("2026-09-20T12:00:00Z");
+const filledAt = new Date("2026-09-20T12:00:00Z");
 const onDay = (day: number) =>
-	new Date(startedAt.getTime() + day * 24 * 60 * 60 * 1000);
+	new Date(filledAt.getTime() + day * 24 * 60 * 60 * 1000);
 
 const red = {
 	color: WineColor.RED,
 	mode: FermentationMode.INOCULATED,
 	mustWeightUnit: MustWeightUnit.BABO,
-	startedAt,
+	filledAt,
 };
 
 /** That red's readings, as [day, must weight, temperature], oldest first. */
@@ -29,7 +29,7 @@ const drawVat = (
 	});
 
 describe("getCurve", () => {
-	it("draws the morning of the start day at day 0 and starts the band from it", () => {
+	it("draws the morning of the day it was filled at day 0 and starts the band from it", () => {
 		const { points, band } = drawVat([
 			[-0.2, 21],
 			[0, 20],
@@ -63,6 +63,7 @@ describe("getCurve", () => {
 			points: [],
 			band: [],
 			markers: [],
+			start: null,
 			days: 7,
 		});
 		expect(drawVat([[0, null]]).points).toEqual([]);
@@ -111,6 +112,22 @@ describe("getBandPosition", () => {
 				]),
 			),
 		).toBeNull();
+	});
+});
+
+describe("the recorded start", () => {
+	const getStart = (startObservedAt: Date) => {
+		const { start, days } = getCurve({ ...red, readings: [], startObservedAt });
+		return { start, days };
+	};
+
+	it("is marked on its day, with room on the chart", () => {
+		expect(getStart(onDay(2.5))).toEqual({ start: 2.5, days: 7 });
+		expect(getStart(onDay(8.5))).toEqual({ start: 8.5, days: 10 });
+	});
+
+	it("is at day 0 when it came on the morning of the day it was filled", () => {
+		expect(getStart(onDay(-0.2)).start).toBe(0);
 	});
 });
 

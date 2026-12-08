@@ -12,6 +12,7 @@ import { curveColors } from "./curve-colors";
 import {
 	createAdditionsPlugin,
 	createRangesPlugin,
+	createStartPlugin,
 	MARKERS_HEIGHT,
 } from "./curve-plugins";
 import { type Axis, getAxes, getTemperatureTicks } from "./curve-scales";
@@ -49,7 +50,7 @@ const getScale = (
 	},
 });
 
-/** Must weight on the left and temperature on the right, by day since the start. */
+/** Must weight on the left and temperature on the right, by day since the must went into the vat. */
 export function CurveChart({
 	vat: { color, mustWeightUnit },
 	curve,
@@ -60,7 +61,7 @@ export function CurveChart({
 	const { translations, locale } = useTranslations();
 	const { curve: texts, measures } = translations.cantinanana;
 	const { formatDateTime } = useLocalDateFormat();
-	const { points, band, markers, days } = curve;
+	const { points, band, markers, start, days } = curve;
 	const axes = getAxes(curve, color);
 	const temperatureTicks = getTemperatureTicks(curve, color);
 
@@ -141,6 +142,7 @@ export function CurveChart({
 			options={options}
 			plugins={[
 				createRangesPlugin(band, axes.temperature && TEMPERATURE_RANGE[color]),
+				createStartPlugin(start),
 				createAdditionsPlugin(markers),
 			]}
 			ariaLabel={texts.chartLabel}
