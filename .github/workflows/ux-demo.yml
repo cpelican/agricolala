@@ -48,9 +48,10 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        # Takes seconds, but the download sometimes hangs.
+        # Without --with-deps: the runner has the libraries, and the rest is fonts the app
+        # does not use, from an Ubuntu mirror that can take many minutes.
         timeout-minutes: 3
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
 
       # Before Playwright, whose config loads the client. It migrates the database itself.
       - name: Generate Prisma Client
