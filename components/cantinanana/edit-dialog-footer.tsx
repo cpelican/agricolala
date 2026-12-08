@@ -71,6 +71,7 @@ export function EditDialogFooter({
 			<Button
 				type="button"
 				variant="outline"
+				disabled={isSaving}
 				className="h-12 px-4 text-base"
 				onClick={onCancel}
 			>

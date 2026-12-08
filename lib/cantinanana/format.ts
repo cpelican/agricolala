@@ -78,14 +78,19 @@ export function formatDay(startedAt: Date, now: Date, texts: CellarTexts) {
 		: texts.vats.day.replace("{day}", String(day));
 }
 
-/** "3 hours ago", "yesterday". Does not depend on the time zone, so the server can write it. */
+/** "3 hours ago", "2 days ago". Does not depend on the time zone, so the server can write it. */
 export function formatAgo(date: Date, now: Date, locale: Locale) {
 	const elapsed = Math.max(0, now.getTime() - date.getTime());
+	if (elapsed >= DAY_MS) {
+		// Full 24 hours, not calendar days: "1 day ago", since "yesterday" could be wrong.
+		return new Intl.RelativeTimeFormat(locale).format(
+			-Math.floor(elapsed / DAY_MS),
+			"day",
+		);
+	}
 	const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 	if (elapsed < HOUR_MS) {
 		return relative.format(-Math.floor(elapsed / 60_000), "minute");
 	}
-	return elapsed < DAY_MS
-		? relative.format(-Math.floor(elapsed / HOUR_MS), "hour")
-		: relative.format(-Math.floor(elapsed / DAY_MS), "day");
+	return relative.format(-Math.floor(elapsed / HOUR_MS), "hour");
 }

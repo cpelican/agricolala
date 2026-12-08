@@ -504,6 +504,7 @@ Run `npx prisma migrate dev --name add_fermentation` after editing the schema; n
 | D14 | Pied de cuve reminder: estimated harvest = first `FLOWERING` observation of the year + 100 days, on the parcel that flowered first; reminder 14 days before | Tied to the harvest, which follows flowering by about 100 days (product owner). 14 days leaves time to pick the starter up to a week early, and some margin if harvest comes sooner than 100 days. No `FLOWERING` observation, no reminder |
 | D15 | Later: add Botrytis and Sour rot to the disease catalogue (seed), with Botrytis stage levels from the matrix in `design-docs/phenological-stage.md` | Growers record their treatments against botrytis like any other; the season summary reads them instead of guessing from rain |
 | D16 | "Slowing" comes from the daily drop only; the normal band is a visual guide and never sets a status | The band is not validated yet; comparing a vat with itself does not depend on it (product owner) |
+| D17 | A reading can be taken from the day the vat started, at any time that day, never on an earlier day. The **baseline** is the earliest reading with a must weight; at the same time, the one created first | A past start day is stored as noon, so a reading from that morning is real and comes before the creation reading. The dialog checks the grower's local day; the server, which does not know it, allows 25 h before `startedAt` |
 
 ### Normal fermentation band (`lib/cantinanana/fermentation-reference.ts`)
 
@@ -518,7 +519,7 @@ The band is the area between a **fastest** and a **slowest** normal curve. Both 
 | Slowest, pied de cuve: days to dry | 45 | 17 | Proposal, between the two |
 | Slowest, spontaneous: days to dry | 49 | 21 | UC Davis: about a week more than with added yeast |
 
-- **Start:** the first reading (Q7), at `startedAt`. **End:** density 0.995 (dry).
+- **Start:** the baseline (D17), usually the first reading (Q7), drawn at `startedAt`. Earlier readings from the start day are drawn at day 0. **End:** density 0.995 (dry).
 - **Start delay:** none on the fastest curve. The slowest curve stays flat for the "Not started" window of the mode (48 h, 72 h or 120 h), then drops over the remaining days. The delay is part of the days above.
 - Rosé uses the white durations (proposal; no source found). Temperature does not change the band in v1.
 - Additions are markers only; the band does not move when the grower adds something.

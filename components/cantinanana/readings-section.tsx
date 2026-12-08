@@ -17,7 +17,10 @@ const NUMBER_CELL = "py-1 pl-2 text-right tabular-nums";
 export function ReadingsSection({
 	vat,
 }: {
-	vat: Pick<FermentationDetail, "id" | "mustWeightUnit" | "readings">;
+	vat: Pick<
+		FermentationDetail,
+		"id" | "mustWeightUnit" | "startedAt" | "readings"
+	>;
 }) {
 	const { translations, locale } = useTranslations();
 	const { readings: texts, units, measures } = translations.cantinanana;

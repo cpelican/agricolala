@@ -16,6 +16,7 @@ export function FormDialog({
 	onClose,
 	onSubmit,
 	errors,
+	isSaving = false,
 	footer,
 	children,
 }: {
@@ -25,6 +26,8 @@ export function FormDialog({
 	onSubmit: () => void;
 	/** The refused fields: the first one scrolls into view. */
 	errors: ReadonlySet<string>;
+	/** Keeps the form open until the save has worked or failed. */
+	isSaving?: boolean;
 	footer: ReactNode;
 	children: ReactNode;
 }) {
@@ -38,7 +41,7 @@ export function FormDialog({
 	}, [errors]);
 
 	return (
-		<Dialog open onOpenChange={(open) => !open && onClose()}>
+		<Dialog open onOpenChange={(open) => !open && !isSaving && onClose()}>
 			<DialogContent
 				// A tap beside the form must not throw away what was typed.
 				onInteractOutside={(event) => event.preventDefault()}

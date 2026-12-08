@@ -1,5 +1,6 @@
 "use client";
 
+import { startOfDay } from "date-fns";
 import { useState } from "react";
 import { useTranslations } from "@/contexts/translations-context";
 import {
@@ -28,7 +29,7 @@ export function ReadingDialog({
 	reading,
 	onClose,
 }: {
-	vat: Pick<FermentationDetail, "id" | "mustWeightUnit"> & {
+	vat: Pick<FermentationDetail, "id" | "mustWeightUnit" | "startedAt"> & {
 		hasReadings: boolean;
 	};
 	reading?: VatReading;
@@ -56,7 +57,7 @@ export function ReadingDialog({
 	};
 
 	const submit = () => {
-		const result = readingSchema(unit).safeParse({
+		const result = readingSchema(unit, startOfDay(vat.startedAt)).safeParse({
 			measuredAt: getMoment(),
 			mustWeight: parseDecimal(values.mustWeight),
 			temperatureC: parseDecimal(values.temperature),
@@ -87,6 +88,7 @@ export function ReadingDialog({
 			onClose={onClose}
 			onSubmit={submit}
 			errors={errors}
+			isSaving={isSaving}
 			footer={
 				<EditDialogFooter
 					isSaving={isSaving}
@@ -150,7 +152,10 @@ export function ReadingDialog({
 				{...momentField}
 				type="datetime-local"
 				label={texts.form.when}
-				error={errors.has("measuredAt") && texts.errors.date}
+				error={
+					(errors.has("measuredAt") && texts.errors.date) ||
+					(errors.has("measuredAt.beforeStart") && texts.errors.beforeStart)
+				}
 			/>
 		</FormDialog>
 	);

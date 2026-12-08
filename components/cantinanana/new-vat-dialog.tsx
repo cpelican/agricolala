@@ -2,7 +2,7 @@
 
 import type { MustWeightUnit } from "@prisma/client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/contexts/translations-context";
 import { createFermentation } from "@/lib/cantinanana/actions-fermentations";
@@ -19,6 +19,9 @@ import {
 } from "./new-vat-form";
 import { NewVatQuestions } from "./new-vat-questions";
 import { useSave } from "./use-save";
+
+// "Create the vat" appears where "Continue" was: a double tap must not press both.
+const DOUBLE_TAP_MS = 500;
 
 const noErrors: ReadonlySet<string> = new Set();
 
@@ -42,8 +45,16 @@ export function NewVatDialog({
 	const { newVat } = translations.cantinanana;
 	const { save, isSaving } = useSave();
 	const [step, setStep] = useState<1 | 2>(1);
+	const [canCreate, setCanCreate] = useState(false);
 	const [form, setForm] = useState(() => getInitialForm(defaultUnit));
 	const [errors, setErrors] = useState(noErrors);
+
+	useEffect(() => {
+		if (step === 2) {
+			const timer = setTimeout(() => setCanCreate(true), DOUBLE_TAP_MS);
+			return () => clearTimeout(timer);
+		}
+	}, [step]);
 
 	const validate = (hasDetails: boolean) => {
 		// The schema is the one the action runs: it also turns "no answer" into errors.
@@ -63,6 +74,7 @@ export function NewVatDialog({
 
 	const goToDetails = () => {
 		if (validate(false)) {
+			setCanCreate(false);
 			setStep(2);
 		}
 	};
@@ -120,12 +132,14 @@ export function NewVatDialog({
 			onClose={onClose}
 			onSubmit={() => create(true)}
 			errors={errors}
+			isSaving={isSaving}
 			footer={
 				<>
 					<Button
 						type="button"
 						variant="ghost"
 						className="mr-auto h-12 px-3 text-base"
+						disabled={isSaving}
 						onClick={() => {
 							setErrors(noErrors);
 							setStep(1);
@@ -137,7 +151,7 @@ export function NewVatDialog({
 						type="button"
 						variant="outline"
 						className="h-12 px-4 text-base"
-						disabled={isSaving}
+						disabled={isSaving || !canCreate}
 						onClick={() => create(false)}
 					>
 						{newVat.skip}
@@ -145,7 +159,7 @@ export function NewVatDialog({
 					<Button
 						type="submit"
 						className="h-12 px-4 text-base"
-						disabled={isSaving}
+						disabled={isSaving || !canCreate}
 					>
 						{newVat.create}
 					</Button>

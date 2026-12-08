@@ -211,6 +211,7 @@
 			"name": "Give the vat a name",
 			"color": "Choose a colour",
 			"date": "Choose a date between 2000 and today",
+			"beforeStart": "Choose the day the fermentation started, or a later one",
 			"startBeforeHarvest": "More than two weeks before the picking date. Check both dates.",
 			"mustWeight": "Type a value that fits the unit",
 			"temperature": "Between −5 and 50 °C",

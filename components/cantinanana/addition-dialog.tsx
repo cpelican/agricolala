@@ -107,6 +107,7 @@ export function AdditionDialog({
 			onClose={onClose}
 			onSubmit={submit}
 			errors={errors}
+			isSaving={isSaving}
 			footer={
 				<EditDialogFooter
 					isSaving={isSaving}
@@ -137,6 +138,13 @@ export function AdditionDialog({
 					if (picked) {
 						setErrors(new Set());
 						setKind(picked);
+						// The dose changes unit: 30 g/hL is not 30 % of the volume.
+						if (
+							isPiedDeCuve !==
+							(picked === FermentationAdditionKind.PIED_DE_CUVE)
+						) {
+							setDose("");
+						}
 					}
 				}}
 			/>

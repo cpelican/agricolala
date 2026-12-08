@@ -23,6 +23,11 @@ import { getCantinananaSession } from "./require-access";
 
 const idSchema = z.string().min(1);
 
+// A reading can be taken any time on the day the vat started (D17). The dialog checks the
+// grower's own day; the server does not know it, so it allows one day (25 h when clocks change).
+const getEarliestReading = (startedAt: Date) =>
+	new Date(startedAt.getTime() - 25 * 60 * 60 * 1000);
+
 // Checks access, runs the change for the signed-in user, then refreshes Cantinanana's pages.
 async function runAsUser<Result>(
 	description: string,
@@ -59,7 +64,7 @@ async function getOwnLot(
 ) {
 	const lot = await db.fermentation.findFirst({
 		where: { id: idSchema.parse(fermentationId), userId },
-		select: { id: true, mustWeightUnit: true },
+		select: { id: true, mustWeightUnit: true, startedAt: true },
 	});
 	if (!lot) {
 		throw new Error(Errors.RESOURCE_NOT_FOUND);
@@ -124,7 +129,10 @@ export async function createReading(
 			const mustWeightUnit = mustWeightUnitSchema.parse(
 				unit ?? lot.mustWeightUnit,
 			);
-			const reading = readingSchema(mustWeightUnit).parse(input);
+			const reading = readingSchema(
+				mustWeightUnit,
+				getEarliestReading(lot.startedAt),
+			).parse(input);
 
 			if (mustWeightUnit !== lot.mustWeightUnit) {
 				const { count } = await tx.fermentation.updateMany({
@@ -151,13 +159,16 @@ export async function updateReading(readingId: string, input: ReadingInput) {
 		};
 		const current = await prisma.fermentationReading.findFirst({
 			where,
-			select: { fermentation: { select: { mustWeightUnit: true } } },
+			select: {
+				fermentation: { select: { mustWeightUnit: true, startedAt: true } },
+			},
 		});
 		if (!current) {
 			throw new Error(Errors.RESOURCE_NOT_FOUND);
 		}
 		const { measuredAt, mustWeight, temperatureC, ph, sugarGL } = readingSchema(
 			current.fermentation.mustWeightUnit,
+			getEarliestReading(current.fermentation.startedAt),
 		).parse(input);
 
 		const { count } = await prisma.fermentationReading.updateMany({

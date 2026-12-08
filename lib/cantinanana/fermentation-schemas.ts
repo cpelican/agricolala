@@ -44,11 +44,13 @@ const mustWeightIn = (unit: MustWeightUnit) =>
 		.transform((value) => normalizeMustWeight(value, unit))
 		.refine((value) => isPlausibleMustWeight(value, unit));
 
-/** A reading of a vat read in `unit`. At least one measure is set. */
-export const readingSchema = (unit: MustWeightUnit) =>
+/** A reading of a vat read in `unit`, not before `earliest`. At least one measure is set. */
+export const readingSchema = (unit: MustWeightUnit, earliest: Date) =>
 	z
 		.object({
-			measuredAt: pastInstant,
+			measuredAt: pastInstant.refine((date) => date >= earliest, {
+				path: ["beforeStart"],
+			}),
 			mustWeight: mustWeightIn(unit).optional(),
 			temperatureC: temperatureC.optional(),
 			ph: ph.optional(),
@@ -138,6 +140,12 @@ const detailsSchema = z
 	})
 	.strict();
 
+const firstMustWeight = z.object({
+	mustWeight: z.number(),
+	mustWeightUnit: mustWeightUnitSchema,
+});
+const lotDates = z.object({ harvestedAt: z.date(), startedAt: z.date() });
+
 export const createFermentationSchema = z
 	.object({
 		name: z.string().trim().min(1).max(100),
@@ -160,20 +168,27 @@ export const createFermentationSchema = z
 		details: detailsSchema.optional(),
 	})
 	.strict()
-	.transform((lot) => ({
-		...lot,
-		mustWeight: normalizeMustWeight(lot.mustWeight, lot.mustWeightUnit),
-	}))
+	// `when`: checked as soon as the two answers exist, so that the dialog shows every error
+	// at once.
 	.refine(
 		({ mustWeight, mustWeightUnit }) =>
-			isPlausibleMustWeight(mustWeight, mustWeightUnit),
-		{ path: ["mustWeight"] },
+			isPlausibleMustWeight(
+				normalizeMustWeight(mustWeight, mustWeightUnit),
+				mustWeightUnit,
+			),
+		{
+			path: ["mustWeight"],
+			when: ({ value }) => firstMustWeight.safeParse(value).success,
+		},
 	)
 	.refine(
 		({ harvestedAt, startedAt }) =>
 			harvestedAt.getTime() - startedAt.getTime() <=
 			MAX_START_BEFORE_HARVEST_MS,
-		{ path: ["startBeforeHarvest"] },
+		{
+			path: ["startBeforeHarvest"],
+			when: ({ value }) => lotDates.safeParse(value).success,
+		},
 	)
 	.refine(
 		({ mode, details }) =>
@@ -184,5 +199,9 @@ export const createFermentationSchema = z
 		({ mode, details }) =>
 			!details?.yeast || mode === FermentationMode.INOCULATED,
 		{ path: ["details", "yeast"] },
-	);
+	)
+	.transform((lot) => ({
+		...lot,
+		mustWeight: normalizeMustWeight(lot.mustWeight, lot.mustWeightUnit),
+	}));
 export type CreateFermentationInput = z.input<typeof createFermentationSchema>;

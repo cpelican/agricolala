@@ -33,7 +33,8 @@ test("creates a vat, then adds, edits and deletes a reading and adds an addition
 		questions.getByRole("radio", { name: "Biodynamic" }),
 	).toBeChecked();
 	await expect(questions.getByRole("radio", { name: "°Babo" })).toBeChecked();
-	await questions.getByRole("button", { name: "Continue" }).click();
+	// A double tap must not also press "Create the vat", which takes the same place.
+	await questions.getByRole("button", { name: "Continue" }).dblclick();
 
 	const details = page.getByRole("dialog", { name: "Add details" });
 	await expect(details.getByLabel("Volume in the vat")).toBeVisible();

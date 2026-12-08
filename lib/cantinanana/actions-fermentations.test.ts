@@ -360,6 +360,25 @@ describe("[Integration] fermentation actions", () => {
 			});
 		});
 
+		test("takes a reading on the day it started, not before", async () => {
+			const sameMorning = new Date("2026-09-20T06:00:00Z");
+			const daysBefore = new Date("2026-09-17T08:00:00Z");
+			const { id } = await createReading(vatId, {
+				measuredAt: sameMorning,
+				mustWeight: 21.8,
+			});
+			await expect(
+				createReading(vatId, { measuredAt: daysBefore, mustWeight: 22 }),
+			).rejects.toThrow(Errors.INTERNAL_SERVER);
+			await expect(
+				updateReading(id, { measuredAt: daysBefore, mustWeight: 21.8 }),
+			).rejects.toThrow(Errors.INTERNAL_SERVER);
+
+			expect(
+				(await getOwnVat(vatId)).readings.map((r) => r.measuredAt),
+			).toEqual([startedAt, sameMorning]);
+		});
+
 		test("two first readings at once cannot save two units", async () => {
 			await deleteReading(readingId);
 			const results = await Promise.allSettled([
