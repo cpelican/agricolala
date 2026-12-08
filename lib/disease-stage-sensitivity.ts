@@ -16,9 +16,9 @@ export const SENSITIVITY_LEVELS = [
 ] as const;
 
 // From this level a disease counts as active at a stage (replaces the month window).
-export const ACTIVE_FROM_LEVEL = DiseaseSensitivityLevel.MEDIUM;
+const ACTIVE_FROM_LEVEL = DiseaseSensitivityLevel.MEDIUM;
 // From this level a stage is a "critical period" for the disease.
-export const CRITICAL_FROM_LEVEL = DiseaseSensitivityLevel.HIGH;
+const CRITICAL_FROM_LEVEL = DiseaseSensitivityLevel.HIGH;
 
 // Sensitivity matrix from design-docs/phenological-stage.md, for the diseases in the
 // catalogue, keyed by disease name. Ranges in the matrix ("Low–Medium") are rounded

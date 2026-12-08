@@ -8,7 +8,7 @@ export const MAP_FLY_DURATION =
 const ESRI_SATELLITE_TILES =
 	"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 
-export interface SatelliteTileConfig {
+interface SatelliteTileConfig {
 	url: string;
 	attribution: string;
 	/** Highest zoom the user can reach (= native satellite tile max for this provider). */

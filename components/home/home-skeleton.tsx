@@ -8,7 +8,7 @@ interface HomeSkeletonProps {
 	variant?: "empty" | "dashboard";
 }
 
-export function HomeEmptyBodySkeleton() {
+function HomeEmptyBodySkeleton() {
 	return (
 		<div className="p-4">
 			<Card>

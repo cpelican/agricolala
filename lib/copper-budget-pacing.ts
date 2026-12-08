@@ -29,7 +29,7 @@ export const COPPER_WINDOW_TREATMENTS_BY_STAGE = {
 // Each treatment of the window is counted at the grower's median copper dose per
 // treatment this year, never below the coverage readout's full-protection dose
 // (100 g/ha): a lighter treatment does not protect.
-export const MIN_COPPER_TREATMENT_DOSE_G_PER_HA =
+const MIN_COPPER_TREATMENT_DOSE_G_PER_HA =
 	FULL_DOSE_G_PER_HA[COPPER_SUBSTANCE_NAME];
 
 // Median g/ha of `substanceName` that one done treatment put on its parcel, among

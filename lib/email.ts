@@ -12,7 +12,7 @@ import { type Locale } from "./i18n/locale";
 // never returned to callers and never logged.
 taintUtils.taintEmailSecrets();
 
-export type EmailResult = "sent" | "skipped" | "failed";
+type EmailResult = "sent" | "skipped" | "failed";
 
 const SEND_TIMEOUT_MS = 10_000;
 

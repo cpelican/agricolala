@@ -64,7 +64,7 @@ export interface ParcelMapParcel {
 	boundary?: Prisma.JsonValue | null;
 }
 
-export function getParcelBoundary(
+function getParcelBoundary(
 	parcel: ParcelMapParcel,
 ): ParcelBoundaryPoint[] | null {
 	if (parcel.boundary == null) {
@@ -92,7 +92,7 @@ export function getSafeMapCenter(map: L.Map): L.LatLng | null {
 }
 
 // Leaflet moveend cannot tell user pans from our flyTo/fitBounds — flag programmatic moves.
-export type BooleanRef = { current: boolean };
+type BooleanRef = { current: boolean };
 
 export function setViewLatLng(
 	map: L.Map,
