@@ -88,7 +88,7 @@ As of 8 Dec 2026. PR 1 is in review. The first version is scoped down to **plott
 
 | Phase | PR | State |
 | --- | --- | --- |
-| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | PR_LINK | In review |
+| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | In review |
 | v1 · PR 2 — curve with the "normal fermentation" band and status chip | — | Not started |
 | v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
