@@ -557,11 +557,12 @@ Pure functions over the vat, its readings and the time now, unit-tested like `li
 
 A vat has **started** as soon as one of these is true:
 
-- the last must weight is at least 3 °Oe below the highest one (proposal). Less can be one step of the hydrometer; the highest counts because a must can get sweeter after the first reading;
-- the last density is 1.000 or less;
+- a must weight is at least 3 °Oe below the first one (proposal). Less can be one step of the hydrometer;
+- a must weight taken after the "Not started" window is at least 3 °Oe below the highest one before it, and still dropping (no plateau). A must can get sweeter after the first reading; one that rises and only settles back has not started;
+- a density is 1.000 or less;
 - the grower recorded the start (D18).
 
-Vats without a recorded start follow the first two rules, so one that is dropping or finished never waits for a tap.
+One reading is enough: a small rise later does not take the start back. Vats without a recorded start follow the first three rules, so one that is clearly dropping or finished does not wait for a tap.
 
 Two values are used by several checks:
 
@@ -572,7 +573,7 @@ Two values are used by several checks:
 | --- | --- | --- |
 | Waiting to start | Not started, and less than 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous) since the must went into the vat. Normal, even with one reading or none | Same windows as "Not started" |
 | Not started | Still not started once that window has passed | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
-| Fermenting | Started, but too early to say how it goes: a recorded start without a clear drop yet, for 48 h (whites: 96 h) or while the must weight still drops slowly; or a clear drop between readings less than 12 h apart. Normal | Proposal |
+| Fermenting | Started, but too early to say how it goes: a recorded start without a clear drop yet, for 48 h (whites: 96 h) or while the must weight still drops slowly; a clear drop between readings less than 12 h apart; or, inside the "Not started" window, a last must weight back within 3 °Oe of the highest one. Normal | Proposal |
 | Too few readings | A recorded start older than that, with no must weight taken since to confirm it; or a single must weight at density 1.000 or less. To check: the grower has to take a reading | Proposal |
 | Slowing | Daily drop below ⅓ of the best daily drop so far while density > 1.010 | Idea from AWRI "see the slowdown before the stop"; thresholds to validate. Known false alarm: UC Davis' healthy spontaneous curve has one very fast day, after which this rule would say "Slowing". The only effect is level 1 advice |
 | Stopped / stuck | Plateau with density > 1.000, once the must weight has clearly dropped. After a recorded start without a clear drop: only from a reading taken at least 48 h after it (whites: 96 h), so the must weight has time to drop, and a vat that never drops is not hidden. Whites: only after four days; until then "Slowing" can show above 1.010, and nothing below it | BNIC plateau rule; four days for whites from Parpinello et al. 2020. Rosés keep the short rule: no source for them yet |

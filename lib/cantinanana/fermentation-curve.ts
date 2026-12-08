@@ -141,18 +141,39 @@ function isSlowing(points: Point[], last: Point, dropPerDay: number) {
 	);
 }
 
+/** Taken before the time the mode can need to start has passed. */
+const isInStartWindow = ({ hours }: Point, { filledAt, mode }: CheckedVat) =>
+	hours - filledAt.getTime() / HOUR_MS < START_WINDOW_HOURS[mode];
+
+/** How far a reading is below the highest one up to it. */
+const getDropFromHighest = (points: Point[], index: number) =>
+	round(
+		Math.max(...points.slice(0, index + 1).map(({ oechsle }) => oechsle)) -
+			points[index].oechsle,
+	);
+
 /**
- * The readings alone show that it has started: the last must weight is clearly below the
- * highest one (must can get sweeter after the first reading), or there is no sugar left.
+ * The readings alone show that it has started. One of them is enough, so a small rise later
+ * does not take the start back: no sugar left, or clearly below the first must weight. Must
+ * can also get sweeter after the first reading: past the start window, a must weight that is
+ * still dropping counts from the highest one. One that only settles back has not started.
  */
-function hasDropped(points: Point[]) {
-	const last = points.at(-1);
-	if (!last) {
-		return false;
-	}
-	const highest = Math.max(...points.map(({ oechsle }) => oechsle));
-	return last.oechsle <= 0 || round(highest - last.oechsle) >= STARTED_OECHSLE;
-}
+const hasDropped = (points: Point[], vat: CheckedVat) =>
+	points.some((point, index) => {
+		if (
+			point.oechsle <= 0 ||
+			round(points[0].oechsle - point.oechsle) >= STARTED_OECHSLE
+		) {
+			return true;
+		}
+		const drop = getDrop(points, index);
+		return (
+			!isInStartWindow(point, vat) &&
+			getDropFromHighest(points, index) >= STARTED_OECHSLE &&
+			drop !== null &&
+			drop.oechsle >= PLATEAU_OECHSLE
+		);
+	});
 
 /** No start recorded and no clear drop: normal until the mode's window has passed. */
 function checkWait(
@@ -182,9 +203,18 @@ function checkRecordedStart(
 }
 
 /** How the must weight moves once it has clearly dropped. */
-function checkDrop(points: Point[], color: WineColor): FermentationStatus {
+function checkDrop(points: Point[], vat: CheckedVat): FermentationStatus {
+	const { color } = vat;
 	const last = points[points.length - 1];
 	const hasSugar = last.oechsle > 0;
+	// Back near the highest must weight this early: one step of the hydrometer, not a stop.
+	if (
+		hasSugar &&
+		isInStartWindow(last, vat) &&
+		getDropFromHighest(points, points.length - 1) < STARTED_OECHSLE
+	) {
+		return "FERMENTING";
+	}
 	const lastDrop = getDrop(points, -1);
 	if (!lastDrop) {
 		return hasSugar ? "FERMENTING" : "TOO_FEW_READINGS";
@@ -197,8 +227,8 @@ function checkDrop(points: Point[], color: WineColor): FermentationStatus {
 
 function checkMustWeight(vat: CheckedVat, now: Date): FermentationStatus {
 	const points = getPoints(vat);
-	if (hasDropped(points)) {
-		return checkDrop(points, vat.color);
+	if (hasDropped(points, vat)) {
+		return checkDrop(points, vat);
 	}
 	return vat.startObservedAt
 		? checkRecordedStart(points, vat.color, vat.startObservedAt, now)

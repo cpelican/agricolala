@@ -83,9 +83,13 @@ describe("waiting to start", () => {
 	});
 
 	describe("started by a drop, read in °Oechsle", () => {
-		const checkDaily = (mustWeights: number[]) =>
+		const checkDaily = (
+			mustWeights: number[],
+			mode: FermentationMode = FermentationMode.INOCULATED,
+		) =>
 			check(
 				buildVat(daily(mustWeights), {
+					mode,
 					mustWeightUnit: MustWeightUnit.OECHSLE,
 				}),
 			);
@@ -96,7 +100,28 @@ describe("waiting to start", () => {
 			expect(checkDaily([90, 89, 88])).toEqual(["NOT_STARTED"]);
 		});
 
-		it("counts the drop from the highest must weight", () => {
+		it("stays started when the must weight rises a little", () => {
+			const { SPONTANEOUS } = FermentationMode;
+			expect(checkDaily([90, 87], SPONTANEOUS)).toEqual(["NORMAL"]);
+			expect(checkDaily([90, 87, 88], SPONTANEOUS)).toEqual(["FERMENTING"]);
+			expect(checkDaily([90, 87, 88, 84], SPONTANEOUS)).toEqual(["NORMAL"]);
+			// Past the window, a vat that went no further has stopped.
+			expect(checkDaily([90, 87, 88, 88, 88, 88], SPONTANEOUS)).toEqual([
+				"STUCK",
+			]);
+		});
+
+		it("has not started when the must weight rises, then settles back", () => {
+			const { SPONTANEOUS } = FermentationMode;
+			expect(checkDaily([88, 91, 88], SPONTANEOUS)).toEqual(["WAITING"]);
+			expect(checkDaily([88, 91, 88, 88], SPONTANEOUS)).toEqual(["WAITING"]);
+			expect(checkDaily([88, 91, 88, 88, 88, 88], SPONTANEOUS)).toEqual([
+				"NOT_STARTED",
+			]);
+			expect(checkDaily([88, 91, 88, 85], SPONTANEOUS)).toEqual(["NORMAL"]);
+		});
+
+		it("counts the drop from the highest must weight past the window", () => {
 			expect(checkDaily([88, 94, 88])).toEqual(["NORMAL"]);
 			expect(checkDaily([88, 94, 94])).toEqual(["NOT_STARTED"]);
 		});
