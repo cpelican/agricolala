@@ -5,6 +5,11 @@ import type { TranslationType } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locale";
 import { LocalDay } from "./local-date";
 
+const getLabel = <Value extends string>(
+	labels: Record<Value, string>,
+	value: Value | null,
+) => value && labels[value];
+
 /** The answers given when the vat was created; unanswered details are left out. */
 export function VatSummary({
 	vat,
@@ -34,12 +39,11 @@ export function VatSummary({
 					formatNumber(vat.volumeL, locale),
 				),
 		],
-		[labels.grapeHealth, vat.grapeHealth && texts.grapeHealth[vat.grapeHealth]],
-		[labels.sorting, vat.sorting && texts.sorting[vat.sorting]],
+		[labels.grapeHealth, getLabel(texts.grapeHealth, vat.grapeHealth)],
+		[labels.sorting, getLabel(texts.sorting, vat.sorting)],
 		[
 			labels.temperatureControl,
-			vat.temperatureControl &&
-				labels.temperatureControls[vat.temperatureControl],
+			getLabel(labels.temperatureControls, vat.temperatureControl),
 		],
 	];
 

@@ -7,7 +7,7 @@ import { formatNumber } from "@/lib/cantinanana/format";
 import { parseDecimal } from "@/lib/cantinanana/parse-number";
 import { ChoiceField, NumberField } from "./form-fields";
 
-/** A dose of SO₂ or of metabisulfite, with the SO₂ it stands for (D10). */
+/** A dose of SO₂ or of metabisulfite, with the SO₂ it stands for. */
 export function So2DoseFields({
 	form,
 	onFormChange,
@@ -15,7 +15,7 @@ export function So2DoseFields({
 	onDoseChange,
 	hasError,
 	isOptional,
-	isAlreadySo2 = false,
+	isAlreadySo2,
 }: {
 	form: So2Form;
 	onFormChange: (form: So2Form) => void;
@@ -34,7 +34,16 @@ export function So2DoseFields({
 		errors,
 		so2Forms: labels,
 	} = translations.cantinanana;
-	const typedDose = parseDecimal(dose);
+
+	const getSo2Hint = () => {
+		const typedDose = parseDecimal(dose);
+		return form === "METABISULFITE" && typedDose
+			? additions.so2Equivalent.replace(
+					"{dose}",
+					formatNumber(toSo2Dose(typedDose, form), locale),
+				)
+			: undefined;
+	};
 
 	return (
 		<>
@@ -58,14 +67,7 @@ export function So2DoseFields({
 				value={dose}
 				onChange={onDoseChange}
 				error={hasError && errors.doseGPerHl}
-				hint={
-					form === "METABISULFITE" && typedDose
-						? additions.so2Equivalent.replace(
-								"{dose}",
-								formatNumber(toSo2Dose(typedDose, form), locale),
-							)
-						: undefined
-				}
+				hint={getSo2Hint()}
 			/>
 		</>
 	);

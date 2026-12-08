@@ -42,7 +42,7 @@ const signInAs = (user: User) => {
 const startedAt = new Date("2026-09-20T10:00:00Z");
 const measuredAt = new Date("2026-09-21T08:00:00Z");
 
-// Q1–Q7 only, with the defaults for Q3 and Q4.
+// The required answers only, with the default mode and standard.
 const requiredAnswers = {
 	name: "Vat 1",
 	color: WineColor.RED,
@@ -87,7 +87,7 @@ describe("[Integration] fermentation actions", () => {
 	});
 
 	describe("creating a vat", () => {
-		test("needs only Q1–Q7", async () => {
+		test("needs only the required answers", async () => {
 			const { id } = await createFermentation(requiredAnswers);
 
 			const vat = await prisma.fermentation.findUniqueOrThrow({

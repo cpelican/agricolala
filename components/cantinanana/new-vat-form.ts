@@ -9,7 +9,11 @@ import {
 	type WineColor,
 } from "@prisma/client";
 import { dayToInstant, toDayInput } from "@/lib/cantinanana/date-inputs";
-import type { So2Form } from "@/lib/cantinanana/fermentation-schemas";
+import {
+	createFermentationSchema,
+	type So2Form,
+} from "@/lib/cantinanana/fermentation-schemas";
+import { getIssuePaths } from "@/lib/cantinanana/issue-paths";
 import { parseDecimal, parseLitres } from "@/lib/cantinanana/parse-number";
 
 export const protections = ["NONE", "INERT_GAS", "SO2"] as const;
@@ -48,8 +52,8 @@ export const getInitialForm = (unit: MustWeightUnit) => ({
 
 export type NewVatForm = ReturnType<typeof getInitialForm>;
 
-/** Q1–Q7, as `createFermentationSchema` reads them. */
-export const toRequiredAnswers = (form: NewVatForm) => ({
+/** The required answers, as `createFermentationSchema` reads them. */
+const toRequiredAnswers = (form: NewVatForm) => ({
 	name: form.name,
 	color: form.color ?? undefined,
 	mode: form.mode,
@@ -82,34 +86,63 @@ function toProtection(form: NewVatForm) {
 	return undefined;
 }
 
-/** Q8–Q14. Answers typed for a mode the grower then changed are left out. */
-export function toDetails(form: NewVatForm) {
-	const hasPiedDeCuve =
-		form.mode === FermentationMode.PIED_DE_CUVE &&
-		(form.piedDeCuveOn || form.piedDeCuveShare);
-	const hasYeast =
-		form.mode === FermentationMode.INOCULATED &&
-		(form.yeastProduct.trim() || form.yeastDose || form.isYeastOrganic);
-
+function toPiedDeCuve(form: NewVatForm) {
+	if (!form.piedDeCuveOn && !form.piedDeCuveShare) {
+		return undefined;
+	}
 	return {
-		volumeL: parseLitres(form.volume),
-		grapeHealth: form.grapeHealth ?? undefined,
-		sorting: form.sorting ?? undefined,
-		temperatureControl: form.temperatureControl ?? undefined,
-		ph: parseDecimal(form.ph),
-		protection: toProtection(form),
-		piedDeCuve: hasPiedDeCuve
-			? {
-					addedAt: dayToInstant(form.piedDeCuveOn || form.startedOn),
-					dose: parseDecimal(form.piedDeCuveShare),
-				}
+		addedAt: dayToInstant(form.piedDeCuveOn || form.startedOn),
+		dose: parseDecimal(form.piedDeCuveShare),
+	};
+}
+
+function toYeast(form: NewVatForm) {
+	if (!form.yeastProduct.trim() && !form.yeastDose && !form.isYeastOrganic) {
+		return undefined;
+	}
+	return {
+		productName: form.yeastProduct,
+		dose: parseDecimal(form.yeastDose),
+		organic: form.isYeastOrganic,
+	};
+}
+
+// Answers typed for a mode the grower then changed are left out.
+const toDetails = (form: NewVatForm) => ({
+	volumeL: parseLitres(form.volume),
+	grapeHealth: form.grapeHealth ?? undefined,
+	sorting: form.sorting ?? undefined,
+	temperatureControl: form.temperatureControl ?? undefined,
+	ph: parseDecimal(form.ph),
+	protection: toProtection(form),
+	piedDeCuve:
+		form.mode === FermentationMode.PIED_DE_CUVE
+			? toPiedDeCuve(form)
 			: undefined,
-		yeast: hasYeast
-			? {
-					productName: form.yeastProduct,
-					dose: parseDecimal(form.yeastDose),
-					organic: form.isYeastOrganic,
-				}
-			: undefined,
+	yeast: form.mode === FermentationMode.INOCULATED ? toYeast(form) : undefined,
+});
+
+/**
+ * Checks the form with the schema the action runs. Returns the vat to create, or null and
+ * the paths of the refused answers.
+ */
+export function validateNewVat(form: NewVatForm, hasDetails: boolean) {
+	const result = createFermentationSchema.safeParse({
+		...toRequiredAnswers(form),
+		details: hasDetails ? toDetails(form) : undefined,
+	});
+	const errors = result.success
+		? new Set<string>()
+		: getIssuePaths(result.error);
+	// The schema accepts tomorrow, for other time zones.
+	if (form.harvestedOn > toDayInput(new Date())) {
+		errors.add("harvestedAt");
+	}
+	return {
+		vat:
+			result.success && errors.size === 0
+				? { ...result.data, harvestedAt: form.harvestedOn }
+				: null,
+		errors,
 	};
 }

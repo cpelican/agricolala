@@ -23,7 +23,7 @@ import { getCantinananaSession } from "./require-access";
 
 const idSchema = z.string().min(1);
 
-// A reading can be taken any time on the day the vat started (D17). The dialog checks the
+// A reading can be taken any time on the day the vat started. The dialog checks the
 // grower's own day; the server does not know it, so it allows one day (25 h when clocks change).
 const getEarliestReading = (startedAt: Date) =>
 	new Date(startedAt.getTime() - 25 * 60 * 60 * 1000);
@@ -84,7 +84,7 @@ export async function createFermentation(input: CreateFermentationInput) {
 				...piedDeCuve,
 				kind: FermentationAdditionKind.PIED_DE_CUVE,
 			},
-			// Q12 asks no date: selected yeast goes in when the fermentation starts.
+			// The form asks no date: selected yeast goes in when the fermentation starts.
 			yeast && {
 				...yeast,
 				kind: FermentationAdditionKind.YEAST,
@@ -110,7 +110,7 @@ export async function createFermentation(input: CreateFermentationInput) {
 }
 
 /**
- * `unit` is only for a vat left without readings, which can change unit (D1). Once it has
+ * `unit` is only for a vat left without readings, which can change unit. Once it has
  * one, any other unit than the vat's is refused.
  */
 export async function createReading(

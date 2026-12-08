@@ -68,7 +68,7 @@ export type ReadingInput = z.input<ReturnType<typeof readingSchema>>;
 
 export const mustWeightUnitSchema = z.enum(MustWeightUnit);
 
-/** What the grower weighed. Doses are stored as SO₂ (D10). */
+/** What the grower weighed. Doses are stored as SO₂. */
 export const so2Forms = ["SO2", "METABISULFITE"] as const;
 const so2Form = z.enum(so2Forms);
 export type So2Form = z.infer<typeof so2Form>;
@@ -85,7 +85,7 @@ export const additionSchema = z
 		kind: z.enum(FermentationAdditionKind),
 		addedAt: pastInstant,
 		productName: productName.optional(),
-		// In % of the vat's volume for a pied de cuve, in g/hL for everything else (D6).
+		// In % of the vat's volume for a pied de cuve, in g/hL for everything else.
 		dose: doseGPerHl.optional(),
 		so2Form: so2Form.optional(),
 		organic: z.boolean().optional(),
@@ -99,7 +99,7 @@ export const additionSchema = z
 	);
 export type AdditionInput = z.input<typeof additionSchema>;
 
-/** Q8–Q14. Q11 belongs to a pied de cuve and Q12 to selected yeast. */
+/** The optional answers. `piedDeCuve` and `yeast` each belong to one mode. */
 const detailsSchema = z
 	.object({
 		volumeL: z.number().min(1).max(1_000_000).optional(),

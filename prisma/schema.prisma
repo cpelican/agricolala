@@ -417,15 +417,15 @@ model Fermentation {
   mode               FermentationMode       @default(SPONTANEOUS)
   standard           FermentationStandard   @default(BIODYNAMIC)
   color              WineColor
-  harvestedAt        DateTime // Q5: pre-harvest windows
-  startedAt          DateTime // Q6
-  mustWeightUnit     MustWeightUnit // Q7: fixed once the lot has readings
-  // Optional details (Q8–Q14)
+  harvestedAt        DateTime // last picking day; pre-harvest windows
+  startedAt          DateTime
+  mustWeightUnit     MustWeightUnit // fixed once the lot has readings
+  // Optional details
   volumeL            Float?
   grapeHealth        GrapeHealth?
   sorting            GrapeSorting?
   temperatureControl TemperatureControl?
-  optedInAt          DateTime? // D8: when the grower chose to see advice beyond `standard`
+  optedInAt          DateTime? // when the grower chose to see advice beyond `standard`
   endedAt            DateTime?
   createdAt          DateTime               @default(now())
   updatedAt          DateTime               @updatedAt
@@ -460,8 +460,8 @@ model FermentationAddition {
   productName    String?
   dose           Float?
   doseUnit       DoseUnit? // g/hL by default; % of volume for a pied de cuve
-  organic        Boolean? // Q12: certified-organic yeast
-  adviceLevel    FermentationStandard? // set when recorded from an advice; ORGANIC on a biodynamic lot makes the lot organic (D8)
+  organic        Boolean? // certified-organic yeast
+  adviceLevel    FermentationStandard? // set when recorded from an advice; ORGANIC on a biodynamic lot makes the lot organic
   createdAt      DateTime                 @default(now())
   fermentation   Fermentation             @relation(fields: [fermentationId], references: [id], onDelete: Cascade)
 

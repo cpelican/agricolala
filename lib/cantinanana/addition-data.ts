@@ -10,7 +10,7 @@ import {
 	type So2Form,
 } from "./fermentation-schemas";
 
-// Potassium metabisulfite (K₂S₂O₅) gives at most 57.6 % of its weight as SO₂ (D10).
+// Potassium metabisulfite (K₂S₂O₅) gives at most 57.6 % of its weight as SO₂.
 const SO2_SHARE_OF_METABISULFITE = 0.576;
 
 /** The dose as SO₂, in the same unit, without floating-point noise. */

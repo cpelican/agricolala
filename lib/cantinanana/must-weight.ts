@@ -1,6 +1,6 @@
 import { MustWeightUnit } from "@prisma/client";
 
-// Must-weight units, all converted through density (D1 in design-docs/fermentation.md).
+// Must-weight units, all converted through density (see design-docs/fermentation.md).
 // Formulas from its research section "Measuring sugar: units and the end of fermentation":
 // - °Oe = (density − 1) × 1000
 // - °Oe = °KMW × (4.54 + 0.022 × °KMW), where °KMW is °Babo

@@ -8,24 +8,24 @@ import {
 	deleteAddition,
 	updateAddition,
 } from "@/lib/cantinanana/actions-fermentations";
-import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import {
 	additionSchema,
 	hasDose,
-	type So2Form,
 } from "@/lib/cantinanana/fermentation-schemas";
-import { toNumberInput } from "@/lib/cantinanana/format";
-import { getIssuePaths } from "@/lib/cantinanana/issue-paths";
-import { parseDecimal } from "@/lib/cantinanana/parse-number";
-import { EditDialogFooter } from "./edit-dialog-footer";
-import { FormDialog } from "./form-dialog";
+import { getErrorText, getIssuePaths } from "@/lib/cantinanana/issue-paths";
+import {
+	type AdditionForm,
+	changeKind,
+	getAdditionForm,
+	hasSavedSo2Dose,
+	toAdditionAnswers,
+	type VatAddition,
+} from "./addition-form";
+import { EntryDialog } from "./entry-dialog";
 import { ChoiceField, NumberField, TextField } from "./form-fields";
 import { OrganicYeastField } from "./new-vat-details";
 import { So2DoseFields } from "./so2-dose-fields";
 import { useMomentField } from "./use-moment-field";
-import { useSave } from "./use-save";
-
-export type VatAddition = FermentationDetail["additions"][number];
 
 // Most likely first, for a vat that already ferments.
 const kinds = [
@@ -50,81 +50,41 @@ export function AdditionDialog({
 }) {
 	const { translations, locale } = useTranslations();
 	const texts = translations.cantinanana;
-	const { save, isSaving } = useSave();
 	const [errors, setErrors] = useState<ReadonlySet<string>>(new Set());
 	const { getMoment, ...momentField } = useMomentField(addition?.addedAt, () =>
 		setErrors(new Set()),
 	);
-	const [kind, setKind] = useState(
-		addition?.kind ?? FermentationAdditionKind.YEAST_HULLS,
-	);
-	const [productName, setProductName] = useState(addition?.productName ?? "");
-	const [dose, setDose] = useState(toNumberInput(addition?.dose, locale));
-	const [so2Form, setSo2Form] = useState<So2Form>("SO2");
-	const [isOrganic, setIsOrganic] = useState(addition?.organic ?? false);
+	const [form, setForm] = useState(() => getAdditionForm(addition, locale));
 
-	const isPiedDeCuve = kind === FermentationAdditionKind.PIED_DE_CUVE;
-	const isSo2 = kind === FermentationAdditionKind.SO2;
-	// Already converted to SO₂ (D10): asking again what was weighed would convert it twice.
-	const isSavedSo2Dose =
-		addition?.kind === FermentationAdditionKind.SO2 && addition.dose !== null;
-
-	const changeDose = (typed: string) => {
+	const change = (changes: Partial<AdditionForm>) => {
 		setErrors(new Set());
-		setDose(typed);
+		setForm((current) => ({ ...current, ...changes }));
 	};
 
-	const submit = () => {
-		const result = additionSchema.safeParse({
-			kind,
-			addedAt: getMoment(),
-			productName,
-			dose: hasDose(kind) ? parseDecimal(dose) : undefined,
-			so2Form: isSo2 ? so2Form : undefined,
-			organic: kind === FermentationAdditionKind.YEAST ? isOrganic : undefined,
-		});
+	const getSave = () => {
+		const result = additionSchema.safeParse(
+			toAdditionAnswers(form, getMoment()),
+		);
 		if (!result.success) {
 			setErrors(getIssuePaths(result.error));
-			return;
+			return null;
 		}
-		void save(
-			async () => {
-				if (addition) {
-					await updateAddition(addition.id, result.data);
-				} else {
-					await createAddition(vatId, result.data);
-				}
-			},
-			texts.additions.saved,
-			onClose,
-		);
+		return async () => {
+			if (addition) {
+				await updateAddition(addition.id, result.data);
+			} else {
+				await createAddition(vatId, result.data);
+			}
+		};
 	};
 
 	return (
-		<FormDialog
-			title={addition ? texts.additions.editTitle : texts.additions.newTitle}
-			description={texts.additions.description}
-			onClose={onClose}
-			onSubmit={submit}
+		<EntryDialog
+			texts={texts.additions}
 			errors={errors}
-			isSaving={isSaving}
-			footer={
-				<EditDialogFooter
-					isSaving={isSaving}
-					onCancel={onClose}
-					deletion={
-						addition && {
-							title: texts.additions.deleteTitle,
-							onConfirm: () =>
-								void save(
-									() => deleteAddition(addition.id),
-									texts.additions.deleted,
-									onClose,
-								),
-						}
-					}
-				/>
-			}
+			getSave={getSave}
+			remove={addition && (() => deleteAddition(addition.id))}
+			onClose={onClose}
 		>
 			<ChoiceField
 				label={texts.additions.kind}
@@ -133,69 +93,83 @@ export function AdditionDialog({
 					value,
 					label: texts.additionKinds[value],
 				}))}
-				value={kind}
-				onChange={(picked) => {
-					if (picked) {
-						setErrors(new Set());
-						setKind(picked);
-						// The dose changes unit: 30 g/hL is not 30 % of the volume.
-						if (
-							isPiedDeCuve !==
-							(picked === FermentationAdditionKind.PIED_DE_CUVE)
-						) {
-							setDose("");
-						}
-					}
-				}}
+				value={form.kind}
+				onChange={(picked) => picked && change(changeKind(form, picked))}
 			/>
-			{isSo2 && (
-				<So2DoseFields
-					isOptional
-					isAlreadySo2={isSavedSo2Dose}
-					form={so2Form}
-					onFormChange={setSo2Form}
-					dose={dose}
-					onDoseChange={changeDose}
-					hasError={errors.has("dose")}
-				/>
-			)}
-			{hasDose(kind) && !isSo2 && (
-				<NumberField
-					isOptional
-					label={texts.additions.dose}
-					suffix={
-						isPiedDeCuve
-							? texts.doseUnits.PERCENT_VOLUME
-							: texts.doseUnits.G_PER_HL
-					}
-					value={dose}
-					onChange={changeDose}
-					error={
-						errors.has("dose") &&
-						(isPiedDeCuve ? texts.errors.dosePercent : texts.errors.doseGPerHl)
-					}
-				/>
-			)}
+			<DoseFields
+				form={form}
+				onChange={change}
+				errors={errors}
+				isAlreadySo2={hasSavedSo2Dose(addition)}
+			/>
 			<TextField
 				isOptional
 				label={texts.additions.product}
 				maxLength={100}
-				value={productName}
-				onChange={(typed) => {
-					setErrors(new Set());
-					setProductName(typed);
-				}}
-				error={errors.has("productName") && texts.errors.product}
+				value={form.productName}
+				onChange={(productName) => change({ productName })}
+				error={getErrorText(errors, { productName: texts.errors.product })}
 			/>
-			{kind === FermentationAdditionKind.YEAST && (
-				<OrganicYeastField checked={isOrganic} onChange={setIsOrganic} />
+			{form.kind === FermentationAdditionKind.YEAST && (
+				<OrganicYeastField
+					checked={form.isOrganic}
+					onChange={(isOrganic) => change({ isOrganic })}
+				/>
 			)}
 			<TextField
 				{...momentField}
 				type="datetime-local"
 				label={texts.form.when}
-				error={errors.has("addedAt") && texts.errors.date}
+				error={getErrorText(errors, { addedAt: texts.errors.date })}
 			/>
-		</FormDialog>
+		</EntryDialog>
+	);
+}
+
+function DoseFields({
+	form: { kind, dose, so2Form },
+	onChange,
+	errors,
+	isAlreadySo2,
+}: {
+	form: AdditionForm;
+	onChange: (changes: Partial<AdditionForm>) => void;
+	errors: ReadonlySet<string>;
+	isAlreadySo2: boolean;
+}) {
+	const texts = useTranslations().translations.cantinanana;
+
+	if (!hasDose(kind)) {
+		return null;
+	}
+	if (kind === FermentationAdditionKind.SO2) {
+		return (
+			<So2DoseFields
+				isOptional
+				isAlreadySo2={isAlreadySo2}
+				form={so2Form}
+				onFormChange={(picked) => onChange({ so2Form: picked })}
+				dose={dose}
+				onDoseChange={(typed) => onChange({ dose: typed })}
+				hasError={errors.has("dose")}
+			/>
+		);
+	}
+	const unit =
+		kind === FermentationAdditionKind.PIED_DE_CUVE
+			? {
+					label: texts.doseUnits.PERCENT_VOLUME,
+					error: texts.errors.dosePercent,
+				}
+			: { label: texts.doseUnits.G_PER_HL, error: texts.errors.doseGPerHl };
+	return (
+		<NumberField
+			isOptional
+			label={texts.additions.dose}
+			suffix={unit.label}
+			value={dose}
+			onChange={(typed) => onChange({ dose: typed })}
+			error={getErrorText(errors, { dose: unit.error })}
+		/>
 	);
 }

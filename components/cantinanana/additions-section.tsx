@@ -8,7 +8,8 @@ import { SECTION_TEXT } from "@/components/ui/typography";
 import { useTranslations } from "@/contexts/translations-context";
 import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { formatNumber } from "@/lib/cantinanana/format";
-import { AdditionDialog, type VatAddition } from "./addition-dialog";
+import { AdditionDialog } from "./addition-dialog";
+import type { VatAddition } from "./addition-form";
 import { useLocalDateFormat } from "./local-date";
 import { EditButton } from "./readings-section";
 

@@ -7,13 +7,14 @@ import {
 } from "@prisma/client";
 import { useTranslations } from "@/contexts/translations-context";
 import { toDayInput } from "@/lib/cantinanana/date-inputs";
+import { getErrorText } from "@/lib/cantinanana/issue-paths";
 import { ChoiceField, TextField } from "./form-fields";
 import { MustWeightField, TemperatureField } from "./measure-fields";
 import { MustWeightUnitField } from "./must-weight-unit-field";
 import type { NewVatStepProps } from "./new-vat-dialog";
 import { WineColorDot } from "./wine-color-dot";
 
-/** Q1–Q7: everything a vat needs. */
+/** Everything a vat needs. */
 export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 	const texts = useTranslations().translations.cantinanana;
 	const { newVat } = texts;
@@ -27,7 +28,7 @@ export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 				maxLength={100}
 				value={form.name}
 				onChange={(name) => onChange({ name })}
-				error={errors.has("name") && texts.errors.name}
+				error={getErrorText(errors, { name: texts.errors.name })}
 			/>
 			<ChoiceField
 				label={newVat.color}
@@ -38,7 +39,7 @@ export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 				}))}
 				value={form.color}
 				onChange={(color) => onChange({ color })}
-				error={errors.has("color") && texts.errors.color}
+				error={getErrorText(errors, { color: texts.errors.color })}
 			/>
 			<ChoiceField
 				label={newVat.mode}
@@ -75,7 +76,7 @@ export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 					value={form.harvestedOn}
 					onChange={(harvestedOn) => onChange({ harvestedOn })}
 					hint={newVat.harvestedAtHint}
-					error={errors.has("harvestedAt") && texts.errors.date}
+					error={getErrorText(errors, { harvestedAt: texts.errors.date })}
 				/>
 				<TextField
 					type="date"
@@ -84,11 +85,10 @@ export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 					value={form.startedOn}
 					onChange={(startedOn) => onChange({ startedOn })}
 					hint={newVat.startedAtHint}
-					error={
-						(errors.has("startedAt") && texts.errors.date) ||
-						(errors.has("startBeforeHarvest") &&
-							texts.errors.startBeforeHarvest)
-					}
+					error={getErrorText(errors, {
+						startedAt: texts.errors.date,
+						startBeforeHarvest: texts.errors.startBeforeHarvest,
+					})}
 				/>
 			</div>
 			<fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">
