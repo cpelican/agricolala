@@ -438,7 +438,7 @@ model Fermentation {
   standard    FermentationStandard @default(BIODYNAMIC)
   color       WineColor
   harvestedAt DateTime         // Q5: pre-harvest windows
-  filledAt    DateTime         @map("startedAt") // Q6: when the must went into the vat, day 0 of the curve
+  filledAt    DateTime         // Q6: when the must went into the vat, day 0 of the curve
   startObservedAt DateTime?    // D18: when the grower saw the fermentation start; null until recorded
   mustWeightUnit MustWeightUnit // Q7: fixed once the lot has readings
   // Optional details (Q8–Q14)
@@ -490,7 +490,7 @@ model FermentationAddition {
 }
 ```
 
-Migrations come from `npx prisma migrate dev --name <short_description>` after editing the schema; no hand-written SQL. The column behind `filledAt` is called `startedAt`: only the Prisma field has the clearer name, so production never renames or drops a column.
+Migrations come from `npx prisma migrate dev --name <short_description>` after editing the schema; no hand-written SQL. `filledAt` replaces the first version's `startedAt` column, which is dropped without copying its values: nobody had used the feature in production yet (product owner). The migration only runs on an empty `Fermentation` table.
 
 ### Decisions
 
