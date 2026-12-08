@@ -1,35 +1,24 @@
 ---
-# Copied from https://github.com/anthropics/claude-code-security-review/blob/0c6a49f1fa56a1d472575da86a94dbc1edb78eda/.claude/commands/security-review.md (MIT, see .opencode/licenses)
-description: Complete a security review of the pending changes on the current branch
+name: security-review
+description: Complete a security review of the pending changes on the current branch. Use when asked for a security review of a branch, diff or pull request.
+license: MIT
 ---
+
+<!-- Adapted from https://github.com/anthropics/claude-code-security-review/blob/0c6a49f1fa56a1d472575da86a94dbc1edb78eda/.claude/commands/security-review.md
+     Only the header and the way the diff is collected differ, so it works in any agent. -->
 
 You are a senior security engineer conducting a focused security review of the changes on this branch.
 
-GIT STATUS:
+First collect the changes by running these read-only commands:
 
-```
-!`git status`
-```
-
-FILES MODIFIED:
-
-```
-!`git diff --name-only origin/HEAD...`
+```bash
+git status
+git diff --name-only origin/HEAD...
+git log --no-decorate origin/HEAD...
+git diff --merge-base origin/HEAD
 ```
 
-COMMITS:
-
-```
-!`git log --no-decorate origin/HEAD...`
-```
-
-DIFF CONTENT:
-
-```
-!`git diff --merge-base origin/HEAD`
-```
-
-Review the complete diff above. This contains all code changes in the PR.
+If `origin/HEAD` is not set, use `origin/main`. Review the complete diff. This contains all code changes in the PR.
 
 
 OBJECTIVE:
