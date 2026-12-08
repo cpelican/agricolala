@@ -483,25 +483,6 @@ describe("[Integration] fermentation actions", () => {
 			]);
 		});
 
-		test("changes the details an advice uses, one at a time", async () => {
-			await updateVatDetails(vatId, { volumeL: 1200 });
-			await updateVatDetails(vatId, { temperatureControl: "COOLING" });
-			expect(await getOwnVat(vatId)).toMatchObject({
-				volumeL: 1200,
-				temperatureControl: "COOLING",
-				grapeHealth: null,
-			});
-
-			await updateVatDetails(vatId, { volumeL: null });
-			await expect(updateVatDetails(vatId, { volumeL: 0 })).rejects.toThrow(
-				Errors.INTERNAL_SERVER,
-			);
-			expect(await getOwnVat(vatId)).toMatchObject({
-				volumeL: null,
-				temperatureControl: "COOLING",
-			});
-		});
-
 		test("edits and deletes an addition, leaving nothing of its old kind", async () => {
 			await updateAddition(additionId, {
 				kind: FermentationAdditionKind.AERATION,

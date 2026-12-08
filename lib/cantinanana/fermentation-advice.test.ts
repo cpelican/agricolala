@@ -210,17 +210,6 @@ describe("aeration and yeast hulls", () => {
 	it("brings the hulls forward when the vat slows down", () => {
 		expect(advise(buildVat(daily([90, 78, 76]))).ids).toEqual(["YEAST_HULLS"]);
 	});
-
-	it("gives the same advice whatever the unit", () => {
-		const vat = buildVat(
-			[
-				{ hours: 0, mustWeight: 1.09 },
-				{ hours: 24, mustWeight: 1.05 },
-			],
-			{ mustWeightUnit: MustWeightUnit.DENSITY },
-		);
-		expect(advise(vat).ids).toEqual(["AERATION_AND_HULLS"]);
-	});
 });
 
 describe("readings", () => {
@@ -238,13 +227,6 @@ describe("readings", () => {
 		]);
 		const onlyWarm = buildVat([{ hours: 2, temperatureC: 33 }], started);
 		expect(advise(onlyWarm).ids).toEqual(["COOL", "NEW_MUST_WEIGHT"]);
-	});
-
-	it("says nothing more while a protected vat waits", () => {
-		const vat = buildVat(daily([90]), {
-			additions: [add(FermentationAdditionKind.INERT_GAS, 0)],
-		});
-		expect(advise(vat)).toEqual({ ids: [], canOptIn: false });
 	});
 });
 

@@ -87,14 +87,14 @@ Review of this doc (product owner, 4 Nov and 7 Dec 2026):
 
 ## Status
 
-As of 8 Dec 2026. PR 1 and PR 2 are merged; recording the start from the card is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
+As of 8 Dec 2026. PR 1, PR 2 and recording the start from the card are merged; PR 3, the advice, is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
 
 | Phase | PR | State |
 | --- | --- | --- |
 | v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | Merged |
 | v1 · PR 2 — curve with the "normal fermentation" band and status chip | [#126](https://github.com/cpelican/agricolala/pull/126) | Merged |
-| v1 · Start from the card — vats added on harvest day, waiting to start, start recorded with one tap | [#127](https://github.com/cpelican/agricolala/pull/127) | In review |
-| v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
+| v1 · Start from the card — vats added on harvest day, waiting to start, start recorded with one tap | [#127](https://github.com/cpelican/agricolala/pull/127) | Merged |
+| v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing, pied de cuve reminder) | — | In review |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
 
 ## Current state
@@ -503,13 +503,13 @@ Migrations come from `npx prisma migrate dev --name <short_description>` after e
 | D5 | Yeast is an addition of kind `YEAST`, not a field on the lot | The issue asks "how much and when"; a second inoculation (restart) is just another row |
 | D6 | Doses in g/hL by default, with a unit per addition: % of volume for a pied de cuve | g/hL is the unit of the data sheets and of the EU 40 g/hL limit for yeast hulls; a pied de cuve is a share of the vat |
 | D7 | `mode` defaults to `SPONTANEOUS`, `standard` to `BIODYNAMIC` | The feature exists to help spontaneous and biodynamic fermentation; the grower lowers the standard, never the app |
-| D8 | Seeing advice beyond the lot's `standard` needs an explicit opt-in on that lot; **seeing changes nothing, following does** | Following a non-biodynamic advice can cost the certification for the whole vat; the grower must choose it knowingly. The opt-in (with its date) only reveals level 2; the lot becomes `ORGANIC` when the grower records an addition from that level (as in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu)) |
+| D8 | Seeing advice beyond the lot's `standard` needs an explicit opt-in on that lot; **seeing changes nothing, following does** | Following a non-biodynamic advice can cost the certification for the whole vat; the grower must choose it knowingly. The opt-in (with its date) only reveals level 2; the lot becomes `ORGANIC` when the grower records an addition from that level (as in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu)). That is **permanent**: editing or deleting the addition never makes the lot biodynamic again, because the app cannot know whether the product really stayed out of the vat, and must never wrongly say a vat is still Demeter. The server decides the level and saves the addition and the switch together |
 | D9 | Pied de cuve is both a mode (the vat was started with one) and an addition kind (when it was added, how much) | Same pattern as yeast in D5 |
 | D10 | SO₂ additions stored like other additions (`SO2`, dose in g/hL of SO₂ equivalent; metabisulfite converted on input at 57.6 %) | One timeline for the curve and the budget; the conversion is stoichiometric |
 | D11 | v1 assumes dry wines: no target-style question, dry-wine SO₂ limits only | Simplest first version (product owner); off-dry and sweet come in another iteration |
 | D12 | Seven required questions (Q1–Q7), the rest optional and asked again only when an advice needs it | Creation happens in the cellar on a phone; every extra required field is a reason not to start. Defaults (spontaneous, biodynamic, today) cover the common case |
 | D13 | The starting pH lives on the first reading, not on the lot | Same field as later readings, one place for the chart |
-| D14 | Pied de cuve reminder: estimated harvest = first `FLOWERING` observation of the year + 100 days, on the parcel that flowered first; reminder 14 days before | Tied to the harvest, which follows flowering by about 100 days (product owner). 14 days leaves time to pick the starter up to a week early, and some margin if harvest comes sooner than 100 days. No `FLOWERING` observation, no reminder |
+| D14 | Pied de cuve reminder: estimated harvest = first `FLOWERING` observation of the year + 100 days, on the parcel that flowered first; reminder 14 days before | Tied to the harvest, which follows flowering by about 100 days (product owner). 14 days leaves time to pick the starter up to a week early, and some margin if harvest comes sooner than 100 days. No `FLOWERING` observation, no reminder. Vineyard parcels only, the grower's own and those shared with them. It shows until the estimated harvest day, and goes once a vat of this year's vintage exists |
 | D15 | Later: add Botrytis and Sour rot to the disease catalogue (seed), with Botrytis stage levels from the matrix in `design-docs/phenological-stage.md` | Growers record their treatments against botrytis like any other; the season summary reads them instead of guessing from rain |
 | D16 | "Slowing" comes from the daily drop only; the normal band is a visual guide and never sets a status | The band is not validated yet; comparing a vat with itself does not depend on it (product owner) |
 | D17 | A reading can be taken from the day the must went into the vat, at any time that day, never on an earlier day. The **baseline** is the earliest reading with a must weight; at the same time, the one created first | A past filling day is stored as noon, so a reading from that morning is real and comes before the creation reading. The dialog checks the grower's local day; the server, which does not know it, allows 25 h before `filledAt` |
@@ -592,10 +592,18 @@ Every advice belongs to one level. The app shows the lowest level that fits the 
 | 1 — Biodynamic | Always; the only level while the curve is normal or "Slowing" | Before harvest: prepare a pied de cuve (reminder two weeks before the estimated harvest, D14). At crush and pressing: protect the must with argon. During: keep the temperature in range (heat or cool), aerate once about 50 g/L of sugar is gone, Demeter/organic yeast hulls at ⅓ of the fermentation, measure twice a day, no SO₂ during fermentation. After: inert tanks and headspace with argon, one SO₂ dose of 4–6 g/hL at the end of fermentation, within the lot's limit. "Stopped" with 50 g/L of sugar or less: certified-organic neutral yeast is still within Demeter |
 | 2 — Organic (loses Demeter) | "Stopped" with more than 50 g/L of sugar left, or as soon as the lot is "Not started" | Selected organic yeast, fresh lees from a dry wine (≤ 5 %), SO₂ up to the organic limit |
 
-- On a biodynamic lot, level 2 is hidden behind a "Show non-biodynamic options" action, offered only when its conditions are met. On an organic lot it shows directly. The confirmation says the vat would lose Demeter **if the grower follows one of them**, asks to tick "I understand", and records the opt-in date. Only the grower can hide them again, from the vat's settings; other vats are not affected. Recording an addition from level 2 makes the lot organic (D8).
-- The 50 g/L test uses the sugar test (`sugarGL`) when there is one. Without it, the app asks for one instead of guessing from the hydrometer.
+- On a biodynamic lot, level 2 is hidden behind a "Show non-biodynamic options" action, offered only when its conditions are met. On an organic lot it shows directly. The confirmation says the vat would lose Demeter **if the grower follows one of them**, asks to tick "I understand", and records the opt-in date. Only the grower can hide them again, next to the options or from "About this vat"; other vats are not affected. Recording an addition from level 2 makes the lot organic (D8).
+- The 50 g/L test uses the sugar test (`sugarGL`) when there is one. Without it, the app asks for one instead of guessing from the hydrometer. A test above 50 g/L only counts if it was taken since the must weight stopped dropping, because sugar may have fermented since; one at 50 g/L or less always counts, because sugar only goes down.
+- A sugar test below 2 g/L means the fermentation is finished, whatever the hydrometer says. On a "Finished?" lot, a current test of 2 g/L or more holds back the SO₂ advice: there is still sugar to ferment.
+- **Old readings:** when the last must weight is 48 h old or more (proposal), the app asks for a new one instead of giving advice that depends on the curve. A finished lot is exempt, since nothing moves any more. An old temperature is asked for again in the same way. A "Not started" lot still offers level 2 at once, after the request for a reading.
+- **After yeast or fresh lees are recorded**, the advice to restart and level 2 pause for 48 h (proposal), to give them time to work.
+- **Order:** temperature first, then a new reading, sugar test or restart, then aeration and hulls; level 2 last, under its own title. Only the first advice is open, the others show their title and level. "Measure twice a day" shows only when there is nothing else to consider during the fermentation.
+- **Temperature** advice only suggests what the lot can do (Q13: cool, heat, both); without an answer, it asks. For rosés it says that the range is our own estimate.
+- **Recording from an advice** opens the "New addition" dialog with the kind already chosen. The server checks that the kind matches the advice, that level 2 was opted in to, and, for the Demeter restart yeast, that it is organic and that the readings still show a stop at 50 g/L or less. Fresh lees are recorded as "Other" without a dose, since that dose is in g/hL and theirs is a share of the volume.
+- **Yeast recorded without an advice** on a biodynamic lot shows what Demeter allows, but does not change the lot: the app does not know why it was added.
+- The higher organic SO₂ limit (whites and rosés) is a line of information among the level 2 options, not something to record.
 - Every advice links to its source and says "consider", never "add".
-- **SO₂ before fermentation** is a very optional suggestion: never a hint, never a warning. It only appears folded under the argon advice ("If you also want SO₂ at crush: keep it small and adapted to pH; 4 g/hL for healthy grapes, 5–6 g/hL for damaged ones"), because OIV and Demeter both ask for the minimum and no source covers spontaneous fermentation specifically.
+- **SO₂ before fermentation** is a very optional suggestion: never a hint, never a warning. It only appears folded under the argon advice ("If you also want SO₂ at crush: keep it small and adapted to pH; 4 g/hL for healthy grapes, 5–6 g/hL for damaged ones"), because OIV and Demeter both ask for the minimum and no source covers spontaneous fermentation specifically. It shows only while the lot is "Waiting to start", and goes once the lot has SO₂.
 - Escalation triggers are proposals: tune them on the first vintage, like the curve thresholds.
 
 ### SO₂ timing and limit (`lib/cantinanana/fermentation-so2.ts`)
@@ -606,7 +614,9 @@ Every advice belongs to one level. The app shows the lowest level that fits the 
 - **Near the limit** from 80 % of it: "consider not adding more".
 - **Added so far**: the sum of `SO2` additions in mg/L, shown as "at least" (yeasts make SO₂ too).
 - **Hints:** "No SO₂ during fermentation" once the vat has started (by a drop or a recorded start) and until it is finished; "Good moment to sulphite" once the fermentation is finished, with the note "if you want malolactic fermentation, wait until it is over" (OIV); "Above 80 % of the limit" before any further addition; "Restarting a stuck fermentation: a small SO₂ addition first, with yeast hulls" (OIV).
-- Dose shown at the end of fermentation: 4–6 g/hL (Réussir Vigne 2025), capped so that the sum stays under the lot's limit.
+- Dose shown at the end of fermentation: 4–6 g/hL (Réussir Vigne 2025), capped so that the sum stays within the lot's limit. No dose is shown from 80 % of the limit, or when an SO₂ addition was recorded without its dose: the app asks for that dose first.
+- Only SO₂ added since the density reached 1.000, or since a dry sugar test, counts as the dose at the end. SO₂ at crush does not.
+- Doses in g/hL are also given in grams for the lot's volume, rounded down, and for SO₂ in metabisulfite too. Recording SO₂ shows the sum it would give against the limit.
 
 **Later:** measured free and total SO₂ replacing the sum, molecular SO₂ from free SO₂ and pH, and a dose helper from a free SO₂ target.
 
@@ -631,7 +641,9 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
   - "Undo" only removes the start its own tap recorded. If the start was already recorded on another device, the first one is kept and there is no "Undo".
   - The link to the vat covers the rest of the card; the chip and its button are beside it, not inside it.
 - Lot page:
-  - Header with status chip and the current hint.
+  - Header with status chip, then **"To consider now"**: the advice, with its level, dose, legal limit, sources and a button to record it. Behind the "experimental" label.
+  - **"SO₂ added"**, after the additions: the sum against the limit, and the hint that applies now.
+  - **"About this vat"**: the details the advice uses (volume, grape health, temperature control) can be corrected here.
   - Once started, the date and time of the observed start, or "not recorded". A dialog corrects or removes it.
   - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, a line on the observed start, the "normal fermentation" band shaded behind the readings. Chart.js via `components/ui/chart-wrapper.tsx`, with must weight in the upper part of the chart and temperature below it, so the two shaded ranges never overlap.
   - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH, optional sugar test (g/L). Big numeric inputs for wet hands.
@@ -645,13 +657,14 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 - Unit: the normal band for each colour × mode (start delay, days to dry, the fastest curve never above the slowest), and every curve check on synthetic series (normal inoculated, slow spontaneous start with identical first readings, plateau at 5 °Babo, plateau at −0.5 °Babo, finished at −1.5 °Babo, two readings an hour apart, red at 33 °C).
 - Unit: the wait for the start (each mode just before and after its window, with one reading or none, next to a cold vat), a start shown by a drop, and a recorded start (just after the tap, flat readings before and after 48 h or 96 h, no reading since).
 - Unit: unit conversions (known pairs, below-zero values), and the same fermentation typed in each of the four units giving the same statuses.
-- Unit: the pied de cuve reminder date from `FLOWERING` observations (several parcels, none).
+- Integration: the first `FLOWERING` observation comes from the grower's own and shared vineyard parcels only.
+- Integration: an addition from level 2 makes the lot organic for good, also after it is edited or deleted; it is refused without the opt-in, and a refused addition changes nothing. Demeter restart yeast is refused when it is not organic or the lot is not stopped at 50 g/L or less.
 - Integration: server actions reject creating, editing or deleting readings and additions on another user's lot; creating a lot with only Q1–Q7 works, and the conditional questions (e.g. Q11 for a lot that is not a pied de cuve) are rejected or ignored; the unit cannot change once the lot has readings. Recording, correcting and removing the start: refused on another user's lot, in the future or before the filling day; a second tap keeps the first start.
-- Unit: SO₂ sum of additions against the dry-wine limit by standard and colour; the end-of-fermentation dose never exceeding the limit.
+- Unit: SO₂ sum of additions, the warning from 80 % of the limit; the end-of-fermentation dose never exceeding the limit.
 - Unit: the aeration hint at 50 g/L fermented, not before, not past half, not after an aeration; both hints due at once give one card.
 - Unit: the advice ladder never returns level 2 for a biodynamic lot unless opted in; a "Not started" lot offers it at once; a stuck lot at 40 g/L stays at level 1, at 80 g/L reaches level 2.
 - E2e: create a lot, see it wait, start it from the card without leaving the list, undo, correct the date on the lot page; a failed save goes back to waiting.
-- E2e: create a lot (spontaneous and biodynamic by default), add three readings and a yeast-hulls addition, see the curve inside the normal band and a level-1 hint; opt in to non-biodynamic options and see the warning.
+- E2e: create a lot (spontaneous and biodynamic by default), add readings, see the curve inside the normal band and a level 1 advice, give the missing volume and record yeast hulls from the advice; opt in to non-biodynamic options after the warning, hide them, opt in again and record one: the lot becomes organic.
 
 ## Rollout plan
 

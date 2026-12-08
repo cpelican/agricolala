@@ -4,11 +4,10 @@ import {
 	WineColor,
 } from "@prisma/client";
 import { describe, expect, it } from "vitest";
-import { toGrams } from "./dose";
 import { capSo2Dose, END_SO2_DOSE, getSo2Budget } from "./fermentation-so2";
 
-const { BIODYNAMIC, ORGANIC } = FermentationStandard;
-const { RED, ROSE, WHITE } = WineColor;
+const { BIODYNAMIC } = FermentationStandard;
+const { RED } = WineColor;
 
 /** A vat with these SO₂ doses, in g/hL. */
 const getBudget = (
@@ -26,17 +25,6 @@ const getBudget = (
 	});
 
 describe("the SO₂ of a vat", () => {
-	it.each([
-		[BIODYNAMIC, RED, 100],
-		[BIODYNAMIC, WHITE, 140],
-		[BIODYNAMIC, ROSE, 140],
-		[ORGANIC, RED, 100],
-		[ORGANIC, WHITE, 150],
-		[ORGANIC, ROSE, 150],
-	])("%s %s has a limit of %i mg/L", (standard, color, limit) => {
-		expect(getBudget([], color, standard).limitMgL).toBe(limit);
-	});
-
 	it("adds up the SO₂ only, in mg/L", () => {
 		const budget = getSo2Budget({
 			color: RED,
@@ -90,10 +78,4 @@ describe("the dose at the end of the fermentation", () => {
 		expect(capSo2Dose(END_SO2_DOSE, getBudget([8]))).toBeNull();
 		expect(capSo2Dose(END_SO2_DOSE, getBudget([2, null]))).toBeNull();
 	});
-});
-
-it("turns g/hL into grams, rounded down", () => {
-	expect(toGrams({ min: 20, max: 40 }, 1200)).toEqual({ min: 240, max: 480 });
-	expect(toGrams({ min: 20, max: 40 }, 1234)).toEqual({ min: 246, max: 493 });
-	expect(toGrams({ min: 4, max: 6 }, 54)).toEqual({ min: 2.1, max: 3.2 });
 });

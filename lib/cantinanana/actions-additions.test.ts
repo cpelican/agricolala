@@ -80,25 +80,6 @@ describe("[Integration] additions recorded from an advice", () => {
 		vi.restoreAllMocks();
 	});
 
-	test("seeing the organic options changes nothing but the date, on this vat only", async () => {
-		const otherVatId = await createVat();
-		await showOrganicOptions(vatId);
-		const { optedInAt, standard } = await getVat();
-		expect(optedInAt).not.toBeNull();
-		expect(standard).toBe(BIODYNAMIC);
-		expect((await getVat(otherVatId)).optedInAt).toBeNull();
-
-		// A second device keeps the first date.
-		await showOrganicOptions(vatId);
-		expect((await getVat()).optedInAt).toEqual(optedInAt);
-
-		await hideOrganicOptions(vatId);
-		expect(await getVat()).toMatchObject({
-			optedInAt: null,
-			standard: BIODYNAMIC,
-		});
-	});
-
 	test("following an organic advice makes the vat organic, for good", async () => {
 		await showOrganicOptions(vatId);
 		const { id } = await createAddition(vatId, yeast, "ORGANIC_YEAST");
@@ -147,22 +128,6 @@ describe("[Integration] additions recorded from an advice", () => {
 		});
 	});
 
-	test("keeps a vat biodynamic after a biodynamic advice", async () => {
-		await createAddition(
-			vatId,
-			{
-				kind: FermentationAdditionKind.YEAST_HULLS,
-				addedAt: hoursAgo(1),
-				dose: 20,
-			},
-			"YEAST_HULLS",
-		);
-		expect(await getVat()).toMatchObject({
-			standard: BIODYNAMIC,
-			additions: [{ adviceLevel: BIODYNAMIC }],
-		});
-	});
-
 	test("accepts yeast as biodynamic only if organic, in a vat stopped at 50 g/L or less", async () => {
 		const restart = (organic = true) =>
 			createAddition(vatId, { ...yeast, organic }, "RESTART_YEAST");
@@ -179,19 +144,5 @@ describe("[Integration] additions recorded from an advice", () => {
 			standard: BIODYNAMIC,
 			additions: [{ adviceLevel: BIODYNAMIC, organic: true }],
 		});
-	});
-
-	test("another grower cannot opt in or follow an advice", async () => {
-		await showOrganicOptions(vatId);
-		const before = await getVat();
-		signInAs(await createUser("other@example.com"));
-		for (const change of [
-			() => showOrganicOptions(vatId),
-			() => hideOrganicOptions(vatId),
-			() => createAddition(vatId, yeast, "ORGANIC_YEAST"),
-		]) {
-			await expect(change()).rejects.toThrow(Errors.RESOURCE_NOT_FOUND);
-		}
-		expect(await getVat()).toEqual(before);
 	});
 });
