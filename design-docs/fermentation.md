@@ -627,6 +627,7 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 - Recording the start, on the card and on the lot page:
   - While the vat is "Waiting to start" or "Not started", it has an **"It has started"** button. A tap saves at once: no modal, no confirmation. Other problems (temperature, pH) keep their chips next to the waiting one.
   - The chip changes to "Fermenting" straight away and the button becomes "Undo" for 8 seconds. During that time the card keeps its place in the list. If the save fails, the app says so and the vat goes back to waiting. A double tap saves once and never presses "Undo".
+  - "Undo" only removes the start its own tap recorded. If the start was already recorded on another device, the first one is kept and there is no "Undo".
   - The link to the vat covers the rest of the card; the button is beside it, not inside it.
 - Lot page:
   - Header with status chip and the current hint.
