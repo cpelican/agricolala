@@ -26,6 +26,9 @@ ALTER TABLE IF EXISTS "AccessRequest" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS "_SubstanceDiseases" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS "UserSubstanceAggregation" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE IF EXISTS "ParcelSubstanceAggregation" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "Fermentation" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "FermentationReading" ENABLE ROW LEVEL SECURITY;
+ALTER TABLE IF EXISTS "FermentationAddition" ENABLE ROW LEVEL SECURITY;
 
 -- 1) Ensure private schema exists
 create schema if not exists private;
@@ -243,6 +246,129 @@ CREATE POLICY "Owners or admins can delete phenology observations" ON "Phenology
             SELECT 1 FROM "Parcel" p
             WHERE p.id = "PhenologyObservation"."parcelId"
             AND (EXISTS (SELECT 1 FROM "ParcelMember" m WHERE m."parcelId" = p.id AND m."userId" = (select auth.uid())::text) OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+-- Create RLS policies for Fermentation table (Cantinanana's vats)
+DROP POLICY IF EXISTS "Owners or admins can view fermentations" ON "Fermentation";
+CREATE POLICY "Owners or admins can view fermentations" ON "Fermentation"
+    FOR SELECT USING (
+        (select auth.role()) = 'service_role' OR
+        (select auth.uid())::text = "userId" OR
+        private.is_admin((select auth.uid())::text)
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can insert fermentations" ON "Fermentation";
+CREATE POLICY "Owners or admins can insert fermentations" ON "Fermentation"
+    FOR INSERT WITH CHECK (
+        (select auth.role()) = 'service_role' OR
+        (select auth.uid())::text = "userId" OR
+        private.is_admin((select auth.uid())::text)
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can update fermentations" ON "Fermentation";
+CREATE POLICY "Owners or admins can update fermentations" ON "Fermentation"
+    FOR UPDATE USING (
+        (select auth.role()) = 'service_role' OR
+        (select auth.uid())::text = "userId" OR
+        private.is_admin((select auth.uid())::text)
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can delete fermentations" ON "Fermentation";
+CREATE POLICY "Owners or admins can delete fermentations" ON "Fermentation"
+    FOR DELETE USING (
+        (select auth.role()) = 'service_role' OR
+        (select auth.uid())::text = "userId" OR
+        private.is_admin((select auth.uid())::text)
+    );
+
+-- Create RLS policies for FermentationReading table (through its fermentation)
+DROP POLICY IF EXISTS "Owners or admins can view fermentation readings" ON "FermentationReading";
+CREATE POLICY "Owners or admins can view fermentation readings" ON "FermentationReading"
+    FOR SELECT USING (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationReading"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can insert fermentation readings" ON "FermentationReading";
+CREATE POLICY "Owners or admins can insert fermentation readings" ON "FermentationReading"
+    FOR INSERT WITH CHECK (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationReading"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can update fermentation readings" ON "FermentationReading";
+CREATE POLICY "Owners or admins can update fermentation readings" ON "FermentationReading"
+    FOR UPDATE USING (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationReading"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can delete fermentation readings" ON "FermentationReading";
+CREATE POLICY "Owners or admins can delete fermentation readings" ON "FermentationReading"
+    FOR DELETE USING (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationReading"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+-- Create RLS policies for FermentationAddition table (through its fermentation)
+DROP POLICY IF EXISTS "Owners or admins can view fermentation additions" ON "FermentationAddition";
+CREATE POLICY "Owners or admins can view fermentation additions" ON "FermentationAddition"
+    FOR SELECT USING (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationAddition"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can insert fermentation additions" ON "FermentationAddition";
+CREATE POLICY "Owners or admins can insert fermentation additions" ON "FermentationAddition"
+    FOR INSERT WITH CHECK (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationAddition"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can update fermentation additions" ON "FermentationAddition";
+CREATE POLICY "Owners or admins can update fermentation additions" ON "FermentationAddition"
+    FOR UPDATE USING (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationAddition"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
+        )
+    );
+
+DROP POLICY IF EXISTS "Owners or admins can delete fermentation additions" ON "FermentationAddition";
+CREATE POLICY "Owners or admins can delete fermentation additions" ON "FermentationAddition"
+    FOR DELETE USING (
+        (select auth.role()) = 'service_role' OR
+        EXISTS (
+            SELECT 1 FROM "Fermentation" f
+            WHERE f.id = "FermentationAddition"."fermentationId"
+            AND (f."userId" = (select auth.uid())::text OR private.is_admin((select auth.uid())::text))
         )
     );
 

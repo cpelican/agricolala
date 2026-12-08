@@ -1,0 +1,355 @@
+import {
+	DoseUnit,
+	FermentationAdditionKind,
+	FermentationMode,
+	FermentationStandard,
+	MustWeightUnit,
+	type PrismaClient,
+	type User,
+	WineColor,
+} from "@prisma/client";
+import { getServerSession } from "next-auth/next";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { Errors } from "@/lib/constants";
+import { cleanDatabase } from "@/test/setup-utilities";
+import { getTestPrisma } from "@/test/test-prisma-client";
+import {
+	createAddition,
+	createFermentation,
+	createReading,
+	deleteAddition,
+	deleteReading,
+	updateAddition,
+	updateReading,
+} from "./actions-fermentations";
+import {
+	getDefaultMustWeightUnit,
+	getFermentation,
+	getFermentations,
+} from "./data-fetcher";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next-auth/next", () => ({ getServerSession: vi.fn() }));
+
+const signInAs = (user: User) => {
+	vi.mocked(getServerSession).mockResolvedValue({
+		expires: new Date(Date.now() + 60_000).toISOString(),
+		user: { ...user, locale: "en" },
+	});
+};
+
+const startedAt = new Date("2026-09-20T10:00:00Z");
+const measuredAt = new Date("2026-09-21T08:00:00Z");
+
+// Q1–Q7 only, with the defaults for Q3 and Q4.
+const requiredAnswers = {
+	name: "Vat 1",
+	color: WineColor.RED,
+	harvestedAt: "2026-09-19",
+	startedAt,
+	mustWeightUnit: MustWeightUnit.BABO,
+	mustWeight: 21.5,
+	temperatureC: 20,
+};
+
+describe("[Integration] fermentation actions", () => {
+	let prisma: PrismaClient;
+	let owner: User;
+	let otherGrower: User;
+
+	const createUser = (email: string, isAuthorized = true) =>
+		prisma.user.create({ data: { email, isAuthorized } });
+
+	const getOwnVat = async (id: string) => {
+		const vat = await getFermentation(id, owner.id);
+		expect(vat).not.toBeNull();
+		return vat!;
+	};
+
+	beforeEach(async () => {
+		vi.stubEnv(
+			"CANTINANANA_BETA_EMAILS",
+			"owner@example.com, other@example.com, waiting@example.com",
+		);
+		// The actions log every refusal.
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		prisma = getTestPrisma();
+		await cleanDatabase();
+		owner = await createUser("owner@example.com");
+		otherGrower = await createUser("other@example.com");
+		signInAs(owner);
+	});
+
+	afterEach(() => {
+		vi.unstubAllEnvs();
+		vi.restoreAllMocks();
+	});
+
+	describe("creating a vat", () => {
+		test("needs only Q1–Q7", async () => {
+			const { id } = await createFermentation(requiredAnswers);
+
+			const vat = await prisma.fermentation.findUniqueOrThrow({
+				where: { id },
+				include: { readings: true, additions: true },
+			});
+			expect(vat).toMatchObject({
+				userId: owner.id,
+				name: "Vat 1",
+				vintage: 2026,
+				mode: FermentationMode.SPONTANEOUS,
+				standard: FermentationStandard.BIODYNAMIC,
+				harvestedAt: new Date("2026-09-19T00:00:00Z"),
+				startedAt,
+				volumeL: null,
+				grapeHealth: null,
+				additions: [],
+			});
+			expect(vat.readings).toHaveLength(1);
+			expect(vat.readings[0]).toMatchObject({
+				measuredAt: startedAt,
+				mustWeight: 21.5,
+				temperatureC: 20,
+				ph: null,
+			});
+		});
+
+		test("saves the details, the metabisulfite as SO₂ and the pH on the first reading", async () => {
+			const { id } = await createFermentation({
+				...requiredAnswers,
+				mode: FermentationMode.PIED_DE_CUVE,
+				details: {
+					volumeL: 1200,
+					grapeHealth: "SOME_ROT",
+					ph: 3.3,
+					protection: {
+						kind: "SO2",
+						addedAt: startedAt,
+						dose: 10,
+						so2Form: "METABISULFITE",
+					},
+					piedDeCuve: { addedAt: new Date("2026-09-15T10:00:00Z"), dose: 5 },
+				},
+			});
+
+			const vat = await getOwnVat(id);
+			expect(vat).toMatchObject({ volumeL: 1200, grapeHealth: "SOME_ROT" });
+			expect(vat.readings[0].ph).toBe(3.3);
+			expect(vat.additions).toMatchObject([
+				{
+					kind: FermentationAdditionKind.SO2,
+					dose: 5.76,
+					doseUnit: DoseUnit.G_PER_HL,
+				},
+				{
+					kind: FermentationAdditionKind.PIED_DE_CUVE,
+					dose: 5,
+					doseUnit: DoseUnit.PERCENT_VOLUME,
+				},
+			]);
+		});
+
+		test("saves the selected yeast when the fermentation starts", async () => {
+			const { id } = await createFermentation({
+				...requiredAnswers,
+				mode: FermentationMode.INOCULATED,
+				details: { yeast: { productName: "Yeast A", dose: 20, organic: true } },
+			});
+
+			expect((await getOwnVat(id)).additions).toMatchObject([
+				{
+					kind: FermentationAdditionKind.YEAST,
+					addedAt: startedAt,
+					productName: "Yeast A",
+					dose: 20,
+					organic: true,
+				},
+			]);
+		});
+
+		test.each([
+			{
+				mode: FermentationMode.SPONTANEOUS,
+				details: { piedDeCuve: { addedAt: startedAt, dose: 5 } },
+			},
+			{
+				mode: FermentationMode.PIED_DE_CUVE,
+				details: { yeast: { dose: 20 } },
+			},
+			{
+				mode: FermentationMode.INOCULATED,
+				details: { piedDeCuve: { addedAt: startedAt } },
+			},
+		])("refuses another mode's details: $mode", async ({ mode, details }) => {
+			await expect(
+				createFermentation({ ...requiredAnswers, mode, details }),
+			).rejects.toThrow(Errors.INTERNAL_SERVER);
+			expect(await prisma.fermentation.count()).toBe(0);
+		});
+
+		test("starts from the unit of the last vat, Babo for the first", async () => {
+			expect(await getDefaultMustWeightUnit(owner.id)).toBe(
+				MustWeightUnit.BABO,
+			);
+			const { id } = await createFermentation({
+				...requiredAnswers,
+				mustWeightUnit: MustWeightUnit.DENSITY,
+				mustWeight: 1090,
+			});
+			expect((await getOwnVat(id)).readings[0].mustWeight).toBe(1.09);
+			expect(await getDefaultMustWeightUnit(owner.id)).toBe(
+				MustWeightUnit.DENSITY,
+			);
+			expect(await getDefaultMustWeightUnit(otherGrower.id)).toBe(
+				MustWeightUnit.BABO,
+			);
+		});
+	});
+
+	describe("with a vat", () => {
+		let vatId: string;
+		let readingId: string;
+		let additionId: string;
+		const addition = {
+			kind: FermentationAdditionKind.YEAST_HULLS,
+			addedAt: measuredAt,
+			dose: 30,
+		};
+
+		beforeEach(async () => {
+			vatId = (await createFermentation(requiredAnswers)).id;
+			readingId = (await getOwnVat(vatId)).readings[0].id;
+			additionId = (await createAddition(vatId, addition)).id;
+		});
+
+		// Every action that touches an existing vat.
+		const getChanges = () => [
+			() => createReading(vatId, { measuredAt, mustWeight: 18 }),
+			() => updateReading(readingId, { measuredAt, mustWeight: 1 }),
+			() => deleteReading(readingId),
+			() => createAddition(vatId, addition),
+			() => updateAddition(additionId, { ...addition, dose: 1 }),
+			() => deleteAddition(additionId),
+		];
+
+		test("another grower cannot see or change it", async () => {
+			const before = await getOwnVat(vatId);
+			signInAs(otherGrower);
+
+			expect(await getFermentations(otherGrower.id)).toEqual([]);
+			expect(await getFermentation(vatId, otherGrower.id)).toBeNull();
+			for (const change of getChanges()) {
+				await expect(change()).rejects.toThrow(Errors.RESOURCE_NOT_FOUND);
+			}
+			expect(await getOwnVat(vatId)).toEqual(before);
+		});
+
+		test.each([
+			{ who: "an account that waits for approval", isAuthorized: false },
+			{ who: "a grower outside the beta", isAuthorized: true },
+		])("refuses $who", async ({ isAuthorized }) => {
+			const before = await getOwnVat(vatId);
+			// Their own vat: only the account is refused.
+			vi.stubEnv(
+				"CANTINANANA_BETA_EMAILS",
+				isAuthorized ? "someone@example.com" : owner.email,
+			);
+			signInAs({ ...owner, isAuthorized });
+
+			await expect(createFermentation(requiredAnswers)).rejects.toThrow(
+				Errors.ACCESS_DENIED,
+			);
+			for (const change of getChanges()) {
+				await expect(change()).rejects.toThrow(Errors.ACCESS_DENIED);
+			}
+			expect(await getOwnVat(vatId)).toEqual(before);
+		});
+
+		test("refuses a signed-out visitor", async () => {
+			vi.mocked(getServerSession).mockResolvedValue(null);
+			for (const change of getChanges()) {
+				await expect(change()).rejects.toThrow(Errors.ACCESS_DENIED);
+			}
+		});
+
+		test("adds, edits and deletes a reading", async () => {
+			const { id } = await createReading(vatId, {
+				measuredAt,
+				mustWeight: -1.2,
+				temperatureC: 24,
+			});
+			await updateReading(id, { measuredAt, mustWeight: -1.4, sugarGL: 2 });
+
+			const [latest] = (await getOwnVat(vatId)).readings;
+			expect(latest).toEqual({
+				id,
+				measuredAt,
+				mustWeight: -1.4,
+				// Emptied in the dialog, so erased.
+				temperatureC: null,
+				ph: null,
+				sugarGL: 2,
+			});
+
+			await deleteReading(id);
+			expect((await getOwnVat(vatId)).readings.map((r) => r.id)).toEqual([
+				readingId,
+			]);
+		});
+
+		test("refuses an empty, future or impossible reading", async () => {
+			for (const reading of [
+				{ measuredAt },
+				{ measuredAt: new Date(Date.now() + 86_400_000), mustWeight: 18 },
+				{ measuredAt, mustWeight: 1090 },
+			]) {
+				await expect(createReading(vatId, reading)).rejects.toThrow(
+					Errors.INTERNAL_SERVER,
+				);
+			}
+			expect((await getOwnVat(vatId)).readings).toHaveLength(1);
+		});
+
+		test("keeps its unit while it has readings", async () => {
+			const inDensity = { measuredAt, mustWeight: 1085 };
+			await expect(
+				createReading(vatId, inDensity, MustWeightUnit.DENSITY),
+			).rejects.toThrow(Errors.INTERNAL_SERVER);
+			expect(await getOwnVat(vatId)).toMatchObject({
+				mustWeightUnit: MustWeightUnit.BABO,
+				readings: [{ id: readingId }],
+			});
+
+			await deleteReading(readingId);
+			await createReading(vatId, inDensity, MustWeightUnit.DENSITY);
+			expect(await getOwnVat(vatId)).toMatchObject({
+				mustWeightUnit: MustWeightUnit.DENSITY,
+				readings: [{ mustWeight: 1.085 }],
+			});
+		});
+
+		test("edits and deletes an addition, leaving nothing of its old kind", async () => {
+			await updateAddition(additionId, {
+				kind: FermentationAdditionKind.AERATION,
+				addedAt: measuredAt,
+				dose: 30,
+				organic: true,
+			});
+			expect((await getOwnVat(vatId)).additions).toEqual([
+				{
+					id: additionId,
+					addedAt: measuredAt,
+					kind: FermentationAdditionKind.AERATION,
+					productName: null,
+					dose: null,
+					doseUnit: null,
+					organic: null,
+				},
+			]);
+
+			await deleteAddition(additionId);
+			expect((await getOwnVat(vatId)).additions).toEqual([]);
+		});
+	});
+});

@@ -1,13 +1,16 @@
 import { Cylinder } from "lucide-react";
+import type { ReactNode } from "react";
 import { Card } from "@/components/ui/card";
 import { SECTION_TEXT } from "@/components/ui/typography";
 
 export function VatsEmptyState({
 	title,
 	description,
+	children,
 }: {
 	title: string;
 	description: string;
+	children: ReactNode;
 }) {
 	return (
 		<div className="p-4">
@@ -17,6 +20,7 @@ export function VatsEmptyState({
 				</span>
 				<h2 className="m-0 text-xl leading-7 font-semibold">{title}</h2>
 				<p className={SECTION_TEXT}>{description}</p>
+				{children}
 			</Card>
 		</div>
 	);

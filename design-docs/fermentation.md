@@ -84,11 +84,11 @@ Review of this doc (product owner, 4 Nov and 7 Dec 2026):
 
 ## Status
 
-As of 7 Dec 2026. Design only; nothing started. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
+As of 8 Dec 2026. PR 1 is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
 
 | Phase | PR | State |
 | --- | --- | --- |
-| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | — | Not started |
+| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | PR_LINK | In review |
 | v1 · PR 2 — curve with the "normal fermentation" band and status chip | — | Not started |
 | v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
@@ -99,7 +99,7 @@ The app stops at the vineyard. Nothing about the cellar exists, but most of what
 
 | Area | Where | What it does today | Gap for #99 |
 | --- | --- | --- | --- |
-| Data model | `prisma/schema.prisma` | Parcels, treatments, products, diseases, stages, weather | No lot, reading or addition |
+| Data model | `prisma/schema.prisma` | Parcels, treatments, products, diseases, stages, weather | No lot, reading or addition (added by PR 1) |
 | Rain | `WeatherHistory.cumulativePrecipitation`, daily per `WeatherHistoryTask`, from 1 March (`lib/weather-history.ts`) | Feeds the phenology estimate and coverage | Never summed over the season |
 | Diseases | `Treatment.diseaseIds`, `Disease` (Oidium, Peronospora) | Each treatment says which disease it targets | No "diseases this season" view. Botrytis and sour rot, the diseases that matter most for fermentation, are not in the catalogue yet (D15 adds them) |
 | Copper / sulfur | `ProductApplication` → `SubstanceDose` | Totals per year, coverage after rain | No "days between last sulfur and harvest" |
