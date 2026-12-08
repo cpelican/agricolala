@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, use } from "react";
+import { type ComponentProps, Suspense, use } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -95,6 +95,27 @@ function CoverageSection({
 	);
 }
 
+// Titled only under a "protection now" section, to tell the two apart. Alone in the card,
+// the page's own "Used this year" title is enough.
+function UsedThisYearSection({
+	coverageResultPromise,
+	...props
+}: Omit<ComponentProps<typeof CumulatedDoseSection>, "showTitle"> & {
+	coverageResultPromise: Promise<CoverageResult>;
+}) {
+	const state = getSubstanceCoverageState(
+		use(coverageResultPromise),
+		props.substance.name,
+	);
+
+	return (
+		<CumulatedDoseSection
+			{...props}
+			showTitle={state.kind !== "explainedAbove"}
+		/>
+	);
+}
+
 function CoverageHeadline({
 	substanceName,
 	coverageResultPromise,
@@ -134,6 +155,7 @@ export function SubstanceCard({
 	const translatedName = getSubstanceTranslation(substance.name);
 	const substanceMeta = substances.find((s) => s.name === substance.name);
 	const substanceColor = substanceMeta?.color ?? SUBSTANCE_FALLBACK_COLOR;
+	const usage = { substance, substanceColor, copperPacing };
 
 	return (
 		<Card>
@@ -175,12 +197,16 @@ export function SubstanceCard({
 					</Suspense>
 				)}
 
-				<CumulatedDoseSection
-					substance={substance}
-					substanceColor={substanceColor}
-					showTitle={Boolean(coverageResultPromise)}
-					copperPacing={copperPacing}
-				/>
+				{coverageResultPromise ? (
+					<Suspense fallback={<CumulatedDoseSection {...usage} showTitle />}>
+						<UsedThisYearSection
+							{...usage}
+							coverageResultPromise={coverageResultPromise}
+						/>
+					</Suspense>
+				) : (
+					<CumulatedDoseSection {...usage} />
+				)}
 			</CardContent>
 		</Card>
 	);

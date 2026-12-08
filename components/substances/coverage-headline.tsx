@@ -29,7 +29,7 @@ const CRITICAL_PERIOD_RETREAT_SOON_PERCENT =
 const CRITICAL_PERIOD_COPPER_RETREAT_SOON_MG_M2 =
 	COPPER_EFFICACY_THRESHOLD_MG_M2 / CRITICAL_PERIOD_SHARE_OF_FULL_DOSE;
 
-export type RetreatAdvice =
+type RetreatAdvice =
 	| "retreatNow"
 	| "retreatSoon"
 	| "protected"

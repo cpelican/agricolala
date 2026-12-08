@@ -32,8 +32,6 @@ import {
 	requestUserLocation,
 } from "@/lib/user-location";
 
-export type { ParcelMapParcel } from "@/components/parcels/parcel-map-leaflet";
-
 export interface ParcelMapProps {
 	parcels: ParcelMapParcel[];
 	drawing?: {

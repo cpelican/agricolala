@@ -37,7 +37,7 @@ export async function AccessPending({
 				</div>
 
 				<div className="flex flex-col gap-3">
-					<h1 className="m-0 text-3xl font-bold tracking-tight text-primary-700">
+					<h1 className="m-0 text-3xl font-semibold tracking-tight text-primary-700">
 						{t.title}
 					</h1>
 					<p className="m-0 text-base leading-relaxed text-neutral-700">

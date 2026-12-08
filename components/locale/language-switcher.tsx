@@ -23,6 +23,12 @@ export function LanguageSwitcher() {
 	};
 
 	const changeLanguage = async (newLocale: Locale) => {
+		// A choice made while the page is still hydrating can fire `change` twice: once with
+		// the choice, then with the current language, which React has put back.
+		if (newLocale === currentLocale) {
+			return;
+		}
+
 		try {
 			await updateUserLocale(newLocale);
 			redirectToLocale(newLocale);

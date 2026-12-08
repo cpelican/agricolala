@@ -40,7 +40,7 @@ export const COPPER_LEAF_AREA_FACTOR = 4 * 10;
 // range (more leaves = lower mg/m², the safe side). Dormant vines have no leaves; they
 // keep the smallest share for the same reason. Parcels without a current stage keep
 // the full canopy.
-export const LEAF_AREA_SHARE_BY_STAGE = {
+const LEAF_AREA_SHARE_BY_STAGE = {
 	DORMANT: 0.38,
 	BUD_BREAK: 0.38,
 	LEAVES_UNFOLDING: 0.38,
@@ -77,7 +77,7 @@ export const FULL_DOSE_G_PER_HA: Record<string, number> = {
 	Sulfur: 4_000,
 };
 
-export function getWashoffK(substanceName: string): number {
+function getWashoffK(substanceName: string): number {
 	return WASHOFF_COEFFICIENTS[substanceName] ?? DEFAULT_WASHOFF_K;
 }
 
@@ -120,7 +120,7 @@ export function sumRainAfterDate(
 	}, 0);
 }
 
-export function daysSince(date: Date): number {
+function daysSince(date: Date): number {
 	return (Date.now() - date.getTime()) / MS_PER_DAY;
 }
 

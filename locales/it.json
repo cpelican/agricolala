@@ -20,9 +20,275 @@
 		"treatments": "Trattamenti",
 		"profile": "Profilo"
 	},
+	"apps": {
+		"title": "Le tue app",
+		"change": "Cambia app",
+		"agricolala": {
+			"name": "Agricolala",
+			"description": "La vigna: campi, trattamenti, rischio malattie"
+		},
+		"cantinanana": {
+			"name": "Cantinanana",
+			"description": "La cantina: le fermentazioni, vasca per vasca"
+		}
+	},
+	"cantinanana": {
+		"navigation": {
+			"vats": "Vasche"
+		},
+		"vats": {
+			"title": "Vasche",
+			"emptyTitle": "Ancora nessuna vasca",
+			"emptyDescription": "Una vasca per ogni mosto che fermenta. Per crearla servono la data di raccolta e una prima lettura di zuccheri e temperatura.",
+			"vintage": "Annata {year}",
+			"day": "Giorno {day}",
+			"startedToday": "Iniziata nelle ultime 24 ore",
+			"lastRead": "letta {ago}",
+			"noReadings": "Ancora nessuna lettura",
+			"toCheck": "Da controllare",
+			"normal": "Nella norma"
+		},
+		"colors": {
+			"WHITE": "Bianco",
+			"ROSE": "Rosato",
+			"RED": "Rosso"
+		},
+		"modes": {
+			"SPONTANEOUS": "Spontanea",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"INOCULATED": "Lieviti selezionati"
+		},
+		"modeDescriptions": {
+			"SPONTANEOUS": "Con i lieviti dell’uva e della cantina",
+			"PIED_DE_CUVE": "Avviata con un po’ della tua uva già in fermentazione",
+			"INOCULATED": "Lievito acquistato e aggiunto al mosto"
+		},
+		"standards": {
+			"BIODYNAMIC": "Biodinamico",
+			"ORGANIC": "Biologico"
+		},
+		"units": {
+			"BABO": "°Babo",
+			"BRIX": "°Brix",
+			"OECHSLE": "°Oechsle",
+			"DENSITY": "Densità"
+		},
+		"grapeHealth": {
+			"HEALTHY": "Sane",
+			"SOME_ROT": "Un po’ di marciume",
+			"MUCH_ROT": "Molto marciume"
+		},
+		"sorting": {
+			"NONE": "Nessuna",
+			"VINEYARD": "In vigna",
+			"SORTING_TABLE": "Al tavolo"
+		},
+		"temperatureControl": {
+			"NONE": "No",
+			"COOLING": "Raffreddare",
+			"HEATING": "Scaldare",
+			"BOTH": "Entrambi"
+		},
+		"additionKinds": {
+			"YEAST": "Lievito",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"YEAST_HULLS": "Scorze di lievito",
+			"AERATION": "Aerazione",
+			"SO2": "SO₂",
+			"INERT_GAS": "Argon / gas inerte",
+			"OTHER": "Altro"
+		},
+		"doseUnits": {
+			"G_PER_HL": "g/hL",
+			"PERCENT_VOLUME": "% del volume"
+		},
+		"so2Forms": {
+			"SO2": "SO₂ (gas o soluzione)",
+			"METABISULFITE": "Metabisolfito"
+		},
+		"measures": {
+			"mustWeight": "Zuccheri",
+			"temperature": "Temperatura",
+			"ph": "pH",
+			"sugar": "Test zuccheri",
+			"optional": "facoltativo",
+			"changeSign": "Cambia il segno (+/−)",
+			"hydrometerHint": "Scrivi ciò che segna il mostimetro, senza correggere per la temperatura."
+		},
+		"newVat": {
+			"title": "Nuova vasca",
+			"step": "Passo {step} di 2",
+			"detailsTitle": "Aggiungi dettagli",
+			"detailsDescription": "Rispondi a ciò che sai, salta il resto.",
+			"name": "Nome della vasca",
+			"namePlaceholder": "Vasca 1",
+			"color": "Colore",
+			"mode": "Come fermenterà?",
+			"standard": "Quali regole segui?",
+			"inoculatedWarning": "Demeter non ammette i lieviti selezionati all’inizio. Per questa vasca è più adatto il biologico.",
+			"harvestedAt": "Uva raccolta il",
+			"harvestedAtHint": "L’ultimo giorno, se più di uno",
+			"startedAt": "Fermentazione iniziata il",
+			"startedAtHint": "O il mosto è entrato in vasca",
+			"firstReading": "Prima lettura",
+			"unit": "Unità",
+			"volume": "Volume in vasca",
+			"litres": "litri",
+			"grapeHealth": "Com’erano le uve?",
+			"sorting": "Cernita",
+			"protection": "Hai protetto il mosto alla pigiatura o in pressa?",
+			"protectionNone": "Niente",
+			"protectedAt": "Protetto il",
+			"piedDeCuveStartedAt": "Pied de cuve avviato il",
+			"piedDeCuveShare": "Parte del volume della vasca",
+			"yeastProduct": "Quale lievito?",
+			"yeastDose": "Quanto lievito?",
+			"organicYeast": "Lievito certificato biologico",
+			"temperatureControl": "Puoi raffreddare o scaldare la vasca?",
+			"ph": "pH del mosto",
+			"next": "Continua",
+			"back": "Indietro",
+			"skip": "Salta",
+			"create": "Crea la vasca",
+			"created": "Vasca creata"
+		},
+		"vat": {
+			"standard": "Regole",
+			"harvestedAt": "Uva raccolta",
+			"startedAt": "Inizio",
+			"volume": "Volume",
+			"volumeValue": "{litres} L",
+			"grapeHealth": "Uve",
+			"sorting": "Cernita",
+			"temperatureControl": "Controllo della temperatura",
+			"temperatureControls": {
+				"NONE": "Nessuno",
+				"COOLING": "Si può raffreddare",
+				"HEATING": "Si può scaldare",
+				"BOTH": "Si può raffreddare e scaldare"
+			},
+			"atTheStart": "All’inizio",
+			"lastReading": "Ultima lettura",
+			"status": "Stato"
+		},
+		"statuses": {
+			"FAR_TOO_HOT": {
+				"label": "Surriscaldata",
+				"description": "L’ultima temperatura supera i 32 °C: i lieviti faticano."
+			},
+			"STUCK": {
+				"label": "Ferma",
+				"description": "Gli zuccheri non scendono più, ma ne restano ancora."
+			},
+			"NOT_STARTED": {
+				"label": "Non partita",
+				"description": "Nessun calo dalla prima lettura, e il tempo abituale per partire è passato."
+			},
+			"SLOWING": {
+				"label": "Rallenta",
+				"description": "Il calo giornaliero è meno di un terzo del migliore finora."
+			},
+			"TOO_HOT": {
+				"label": "Troppo calda",
+				"description": "L’ultima temperatura è sopra l’intervallo normale."
+			},
+			"TOO_COLD": {
+				"label": "Troppo fredda",
+				"description": "L’ultima temperatura è sotto l’intervallo normale."
+			},
+			"LOW_PH": {
+				"label": "pH basso",
+				"description": "Con pH 3,0 o meno, alcuni lieviti non riescono a fermentare."
+			},
+			"FINISHED": {
+				"label": "Finita?",
+				"description": "Gli zuccheri non scendono più e ne restano pochi. Conferma con un test zuccheri: sotto 2 g/L."
+			},
+			"TOO_FEW_READINGS": {
+				"label": "Poche letture",
+				"description": "Per lo stato servono due letture degli zuccheri ad almeno 12 ore di distanza."
+			},
+			"NORMAL": {
+				"label": "Nella norma",
+				"description": "Niente di insolito nelle letture finora."
+			}
+		},
+		"curve": {
+			"title": "Curva",
+			"chartLabel": "Zuccheri e temperatura per giorno",
+			"days": "Giorni dall’inizio",
+			"leftAxis": "a sinistra",
+			"rightAxis": "a destra",
+			"normalBand": "Fermentazione normale",
+			"normalTemperature": "Temperatura normale",
+			"daysToDry": "Una fermentazione normale di questo tipo arriva a secco in {fastest}–{slowest} giorni.",
+			"lowActivity": "Sotto i 15 °C i lieviti sono meno attivi nei mosti bianchi.",
+			"empty": "Aggiungi una lettura degli zuccheri o della temperatura per vedere la curva.",
+			"disclaimer": "Gli stati e la fascia normale sono stime, non ancora verificate su vendemmie reali. Usali come indicazione.",
+			"positions": {
+				"INSIDE": "L’ultima lettura degli zuccheri è dentro la fascia normale.",
+				"ABOVE": "L’ultima lettura degli zuccheri è sopra la fascia normale: più lenta del solito.",
+				"BELOW": "L’ultima lettura degli zuccheri è sotto la fascia normale: più veloce del solito."
+			}
+		},
+		"readings": {
+			"title": "Letture",
+			"when": "Quando",
+			"add": "Aggiungi lettura",
+			"newTitle": "Nuova lettura",
+			"editTitle": "Modifica lettura",
+			"edit": "Modifica la lettura del {date}",
+			"description": "Compila ciò che hai misurato: basta un valore.",
+			"empty": "Ancora nessuna lettura. Aggiungi la prima per iniziare la scheda.",
+			"saved": "Lettura salvata",
+			"deleted": "Lettura eliminata",
+			"deleteTitle": "Eliminare questa lettura?"
+		},
+		"additions": {
+			"title": "Aggiunte",
+			"add": "Registra aggiunta",
+			"newTitle": "Nuova aggiunta",
+			"editTitle": "Modifica aggiunta",
+			"edit": "Modifica {kind} del {date}",
+			"description": "Cosa è entrato in vasca, e quando.",
+			"kind": "Cosa hai aggiunto?",
+			"product": "Prodotto",
+			"dose": "Dose",
+			"so2Form": "Che cosa hai pesato?",
+			"so2Equivalent": "Salvato come {dose} g/hL di SO₂: il metabisolfito ne dà il 57,6 % del suo peso.",
+			"organic": "Biologico",
+			"empty": "Ancora nessuna aggiunta.",
+			"saved": "Aggiunta salvata",
+			"deleted": "Aggiunta eliminata",
+			"deleteTitle": "Eliminare questa aggiunta?"
+		},
+		"form": {
+			"when": "Data e ora",
+			"save": "Salva",
+			"cancel": "Annulla",
+			"delete": "Elimina",
+			"deleteDescription": "L’operazione non può essere annullata.",
+			"saveFailed": "Salvataggio non riuscito. Controlla la connessione e riprova."
+		},
+		"errors": {
+			"name": "Dai un nome alla vasca",
+			"color": "Scegli un colore",
+			"date": "Scegli una data tra il 2000 e oggi",
+			"beforeStart": "Scegli il giorno d’inizio della fermentazione o uno successivo",
+			"startBeforeHarvest": "Più di due settimane prima della raccolta. Controlla le due date.",
+			"mustWeight": "Scrivi un valore adatto all’unità",
+			"temperature": "Tra −5 e 50 °C",
+			"ph": "Tra 2 e 5",
+			"sugar": "Tra 0 e 400 g/L",
+			"volume": "Scrivi un numero di litri",
+			"doseGPerHl": "Tra 0 e 1000 g/hL",
+			"dosePercent": "Tra 0 e 100 %",
+			"product": "Al massimo 100 caratteri",
+			"measures": "Compila almeno una misura"
+		}
+	},
 	"parcels": {
 		"title": "Campi",
-		"description": "Gestisci i tuoi vigneti",
 		"addParcel": "Aggiungi Campo",
 		"addNewParcel": "Aggiungi Nuovo Campo",
 		"addNewParcelDescription": "Aggiungi un nuovo campo al tuo sistema di gestione vigneti",
@@ -77,17 +343,17 @@
 		"upcomingTreatments": "Trattamenti In Arrivo",
 		"pastTreatments": "Trattamenti Passati",
 		"noPastTreatments": "Nessun trattamento passato",
-		"trackSubstanceApplications": "Monitora le tue applicazioni di sostanze per questo campo",
 		"productDose": "L/ha",
 		"errors": {
 			"createFailed": "Impossibile creare il campo",
 			"minPoints": "Disegna almeno 3 angoli prima di chiudere",
 			"invalidShape": "La forma non è valida. Modifica gli angoli e riprova."
-		}
+		},
+		"summaryOne": "1 campo, {area} ha",
+		"summaryOther": "{count} campi, {area} ha"
 	},
 	"treatments": {
 		"title": "Trattamenti",
-		"description": "Gestisci i trattamenti di vigneto",
 		"addTreatment": "Aggiungi Trattamento",
 		"addTreatmentDescription": "Aggiungi un nuovo trattamento per questo campo. Compila i dettagli qui sotto.",
 		"addTreatmentFormDescription": "Registra un trattamento: scegli campo, malattia, prodotto e dose.",
@@ -152,7 +418,8 @@
 			"name": "{product} su {parcel}",
 			"delete": "Elimina {product} su {parcel}",
 			"by": "Registrato da {author}"
-		}
+		},
+		"lastTreatment": "Ultimo trattamento: {date}"
 	},
 	"profile": {
 		"it": "Italiano",
@@ -163,12 +430,8 @@
 		"language": "Lingua",
 		"signOut": "Esci",
 		"languageChanged": "Lingua cambiata con successo",
-		"accountSettings": "Impostazioni Account",
 		"accountInformation": "Informazioni Account",
-		"accountDetails": "I dettagli del tuo profilo",
-		"languageDescription": "Scegli la tua lingua preferita",
 		"actions": "Azioni",
-		"accountManagement": "Opzioni di gestione account",
 		"aboutAgricolala": "Su Agricolala",
 		"aboutDescription": "Agricolala ti aiuta a gestire i trattamenti del tuo vigneto e monitorare l'uso delle sostanze per garantire la conformità alle normative agricole."
 	},
@@ -250,9 +513,6 @@
 		"copper": "Rame",
 		"sulfur": "Zolfo",
 		"olio essenziale di arancio dolce": "Olio essenziale di arancio dolce",
-		"usageThisYear": "Uso delle sostanze quest'anno",
-		"trackApplications": "Monitora le tue applicazioni di sostanze in tutti i trattamenti",
-		"trackApplicationsHome": "Monitora le tue applicazioni di sostanze in tutti i campi",
 		"details": "Dettagli sostanze",
 		"kgPerHa": "kg/ha di sostanza attiva pura",
 		"monthlyPureActiveSubstanceKg": "Sostanza attiva pura mensile (kg)",
@@ -266,7 +526,7 @@
 		"yearlyComparisonDescription": "Dose cumulata per ettaro negli anni",
 		"yearlyUsageTitle": "Uso cumulato per ettaro dal 1° gennaio a questo mese, per anno",
 		"year": "Anno",
-		"usageEyebrow": "Uso delle sostanze"
+		"monthByMonth": "Mese per mese"
 	},
 	"deleteTreatment": {
 		"title": "Elimina Trattamento",
@@ -625,37 +885,27 @@
 		},
 		"signIn": "Accedi",
 		"hero": {
-			"eyebrow": "App gratuita per la viticoltura",
-			"titleStart": "Il quaderno di campagna del tuo",
-			"titleHighlight": "vigneto.",
-			"lead": "Disegna i campi. Registra i trattamenti. Usane il meno possibile.",
+			"title": "Il quaderno di campagna del tuo vigneto.",
+			"lead": "Un’app gratuita per la viticoltura: disegna i campi, registra ogni trattamento e usane il meno possibile.",
 			"cta": "Apri il tuo quaderno",
-			"note": "Gratuito e open source, fatto da una sola persona. Per tenere lontani i bot apro i nuovi account a mano: accedi, presentati in poche parole e ti farò entrare."
+			"note": "Gratuito e open source. Apro i nuovi account a mano: presentati quando accedi."
 		},
 		"illustration": {
-			"parcelName": "Campo Nord",
-			"parcelMeta": "Vigneto · 0,8 ha",
-			"treatmentName": "Pasta cafaro",
-			"treatmentTarget": "Bersaglio: Peronospora",
-			"done": "Fatto",
 			"copper": "Rame",
 			"usedThisYear": "Usato quest’anno",
-			"activeSubstance": "sostanza attiva",
-			"exportTitle": "Export Excel",
-			"exportMeta": "Tutti i trattamenti dell’anno"
+			"activeSubstance": "sostanza attiva"
 		},
 		"season": {
 			"title": "Dalla prima gemma all’ultimo grappolo.",
-			"description": "È la vite a dettare il calendario, non il contrario. Segui i tuoi campi nelle otto fasi della stagione e ritrova ogni trattamento là dove è stato fatto.",
+			"description": "È la vite a dettare il calendario, non il contrario. Segui i tuoi campi nelle nove fasi della stagione e ritrova ogni trattamento là dove è stato fatto.",
 			"caption": "Stagione di esempio: i trattamenti fatti in ogni fase.",
 			"noTreatment": "Nessun trattamento",
 			"oneTreatment": "1 trattamento",
 			"manyTreatments": "{count} trattamenti"
 		},
 		"app": {
-			"eyebrow": "L’app",
-			"title": "Tutto il vigneto, in tasca.",
-			"description": "Pensata per il telefono che porti tra i filari. Aprila per vedere quali malattie tenere d’occhio nella fase di oggi e quanto hai usato di ogni sostanza quest’anno.",
+			"title": "Pensata per il telefono che porti tra i filari.",
+			"description": "Apri l’app per vedere quali malattie tenere d’occhio nella fase di oggi e quanto hai usato di ogni sostanza quest’anno.",
 			"imageAlt": "La schermata iniziale di Agricolala su un telefono: rischio malattie in fioritura e uso delle sostanze quest’anno",
 			"features": [
 				{
@@ -673,8 +923,7 @@
 			]
 		},
 		"usage": {
-			"eyebrow": "Uso delle sostanze",
-			"title": "Tratta solo quando serve. Usa meno chimica.",
+			"title": "Guarda quanto rame ti resta quest’anno.",
 			"description": "Ogni trattamento viene sommato dal 1° gennaio, campo per campo e su tutto il vigneto, e confrontato con i limiti annuali. Sapere cosa hanno già ricevuto le tue viti ti permette di trattare solo quando serve davvero e di ridurre la chimica al minimo.",
 			"exampleVineyard": "Vigneto di esempio",
 			"usedThisYear": "Usato quest’anno",
@@ -684,10 +933,10 @@
 			"limitMax": "max {max} kg/ha",
 			"meterLabel": "Rame usato quest’anno, rispetto al limite annuale"
 		},
-		"openSource": {
-			"eyebrow": "Gratuito e open source",
-			"title": "Gratis per chi coltiva la vite. Aperto alla lettura di chiunque.",
-			"description": "Agricolala non costa nulla e il suo codice è pubblico. Crediamo che gli strumenti che aiutano a coltivare in modo più pulito debbano appartenere a chi li usa: puoi verificare come viene calcolato ogni numero, proporre miglioramenti o installarlo in autonomia.",
+		"maker": {
+			"title": "Agricolala è fatta da una sola persona.",
+			"access": "Per tenere lontani i bot apro i nuovi account a mano: accedi, presentati in poche parole e ti farò entrare.",
+			"openSource": "Agricolala è gratuita e il suo codice è pubblico, perché credo che gli strumenti che aiutano a coltivare in modo più pulito debbano appartenere a chi li usa. Puoi verificare come viene calcolato ogni numero, proporre miglioramenti o installarla in autonomia.",
 			"github": "Guarda il codice su GitHub"
 		},
 		"closing": {

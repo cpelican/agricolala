@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { CultureType } from "@prisma/client";
 import { requireAuth } from "@/lib/auth-utils";
 import { ParcelMapWrapper } from "@/components/parcels/parcel-map-wrapper";
 import {
@@ -12,6 +13,7 @@ import {
 import { ParcelDetail } from "@/components/parcels/parcel-detail";
 import { ParcelDetailSkeleton } from "@/components/parcels/parcel-detail-skeleton";
 import { type Locale } from "@/lib/i18n/locale";
+import { tServer } from "@/lib/i18n/server";
 import { Header } from "@/components/layout/header";
 import { DeleteParcelButton } from "@/components/parcels/delete-parcel-button";
 import { formatParcelAreaDisplay } from "@/lib/parcel-geometry";
@@ -19,7 +21,7 @@ import { SUBSTANCE_FALLBACK_COLOR } from "@/lib/substance-colors";
 import { getMedianTreatmentDoseGPerHa } from "@/lib/copper-budget-pacing";
 import { COPPER_SUBSTANCE_NAME } from "@/lib/coverage-helpers";
 
-export type PageProps<T extends Record<string, string>> = {
+type PageProps<T extends Record<string, string>> = {
 	params: Promise<T>;
 	searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
@@ -31,11 +33,20 @@ export default async function ParcelPage({
 		params,
 		requireAuth(),
 	]);
+	// The layout shows the waiting screen, but a request can ask for the page alone.
+	if (!session.user.isAuthorized) {
+		return null;
+	}
 	const parcel = await getParcelDetail(parcelId, session.user.id);
 	if (!parcel) {
 		notFound();
 	}
 
+	const { parcels: dict } = tServer(lang);
+	const cultureName = {
+		[CultureType.VINEYARD]: dict.wineyard,
+		[CultureType.PEACHES]: dict.peaches,
+	} satisfies Record<CultureType, string>;
 	const currentYear = new Date().getFullYear();
 	const currentYearTreatments = parcel.treatments.filter((treatment) => {
 		if (!treatment.appliedDate) return false;
@@ -74,7 +85,7 @@ export default async function ParcelPage({
 		<>
 			<Header
 				title={`${parcel.name}`}
-				subtitle={`${parcel.type} - ${formatParcelAreaDisplay(parcel)}`}
+				subtitle={`${cultureName[parcel.type]}, ${formatParcelAreaDisplay(parcel)}`}
 			>
 				{/* Only the creator deletes a shared parcel (D3). */}
 				{parcel.userId === session.user.id && (

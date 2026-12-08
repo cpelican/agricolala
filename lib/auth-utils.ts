@@ -10,6 +10,10 @@ const getSession = cache(async () => {
 	return await getServerSession(authOptions);
 });
 
+/**
+ * For layouts and pages: returns the session, or redirects to the sign-in page. It does not
+ * check that the account is open: pages also check `session.user.isAuthorized`.
+ */
 export async function requireAuth() {
 	const session = await getSession();
 

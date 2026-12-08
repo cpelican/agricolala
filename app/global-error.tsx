@@ -1,5 +1,6 @@
 "use client";
 
+import { fontVariables } from "@/lib/fonts";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import {
 	defaultLocale,
@@ -24,7 +25,7 @@ export default function GlobalError({ reset }: GlobalErrorProps) {
 	const copy = getDictionary(locale).errors.page;
 
 	return (
-		<html lang={locale} suppressHydrationWarning>
+		<html lang={locale} className={fontVariables} suppressHydrationWarning>
 			<body className="min-h-screen bg-background p-4 font-sans text-foreground">
 				<main className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-4 text-center">
 					<h1 className="text-2xl font-semibold">{copy.title}</h1>

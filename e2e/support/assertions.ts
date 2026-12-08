@@ -21,5 +21,5 @@ export async function expectDashboardLoaded(page: Page) {
 
 	const main = page.getByRole("main");
 	await expect(getDashboardChart(main)).toBeVisible();
-	await expect(main.getByText("Substance Usage This Year")).toBeVisible();
+	await expect(main.getByText("Month by month")).toBeVisible();
 }

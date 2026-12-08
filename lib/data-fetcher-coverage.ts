@@ -58,7 +58,3 @@ export const getTreatmentsWithParcelWeather = cache(async (userId: string) => {
 		},
 	});
 });
-
-export type CoverageParcel = Awaited<
-	ReturnType<typeof getTreatmentsWithParcelWeather>
->[number];

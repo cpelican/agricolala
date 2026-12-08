@@ -20,9 +20,275 @@
 		"treatments": "Treatments",
 		"profile": "Profile"
 	},
+	"apps": {
+		"title": "Your apps",
+		"change": "Change app",
+		"agricolala": {
+			"name": "Agricolala",
+			"description": "The vineyard: parcels, treatments, disease risk"
+		},
+		"cantinanana": {
+			"name": "Cantinanana",
+			"description": "The cellar: fermentations, vat by vat"
+		}
+	},
+	"cantinanana": {
+		"navigation": {
+			"vats": "Vats"
+		},
+		"vats": {
+			"title": "Vats",
+			"emptyTitle": "No vats yet",
+			"emptyDescription": "One vat for each must that ferments. To create one, you need the picking date and a first reading of sugar and temperature.",
+			"vintage": "Vintage {year}",
+			"day": "Day {day}",
+			"startedToday": "Started in the last 24 hours",
+			"lastRead": "read {ago}",
+			"noReadings": "No readings yet",
+			"toCheck": "To check",
+			"normal": "Normal"
+		},
+		"colors": {
+			"WHITE": "White",
+			"ROSE": "Rosé",
+			"RED": "Red"
+		},
+		"modes": {
+			"SPONTANEOUS": "Spontaneous",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"INOCULATED": "Selected yeast"
+		},
+		"modeDescriptions": {
+			"SPONTANEOUS": "With the yeasts of the grapes and the cellar",
+			"PIED_DE_CUVE": "Started with some of your own grapes, already fermenting",
+			"INOCULATED": "Yeast bought and added to the must"
+		},
+		"standards": {
+			"BIODYNAMIC": "Biodynamic",
+			"ORGANIC": "Organic"
+		},
+		"units": {
+			"BABO": "°Babo",
+			"BRIX": "°Brix",
+			"OECHSLE": "°Oechsle",
+			"DENSITY": "Density"
+		},
+		"grapeHealth": {
+			"HEALTHY": "Healthy",
+			"SOME_ROT": "Some rot",
+			"MUCH_ROT": "Much rot"
+		},
+		"sorting": {
+			"NONE": "Not sorted",
+			"VINEYARD": "In the vineyard",
+			"SORTING_TABLE": "At the sorting table"
+		},
+		"temperatureControl": {
+			"NONE": "No",
+			"COOLING": "Cool",
+			"HEATING": "Heat",
+			"BOTH": "Both"
+		},
+		"additionKinds": {
+			"YEAST": "Yeast",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"YEAST_HULLS": "Yeast hulls",
+			"AERATION": "Aeration",
+			"SO2": "SO₂",
+			"INERT_GAS": "Argon / inert gas",
+			"OTHER": "Other"
+		},
+		"doseUnits": {
+			"G_PER_HL": "g/hL",
+			"PERCENT_VOLUME": "% of volume"
+		},
+		"so2Forms": {
+			"SO2": "SO₂ (gas or solution)",
+			"METABISULFITE": "Metabisulfite"
+		},
+		"measures": {
+			"mustWeight": "Must weight",
+			"temperature": "Temperature",
+			"ph": "pH",
+			"sugar": "Sugar test",
+			"optional": "optional",
+			"changeSign": "Change the sign (+/−)",
+			"hydrometerHint": "Type what your hydrometer shows, without temperature correction."
+		},
+		"newVat": {
+			"title": "New vat",
+			"step": "Step {step} of 2",
+			"detailsTitle": "Add details",
+			"detailsDescription": "Answer what you know and skip the rest.",
+			"name": "Name of the vat",
+			"namePlaceholder": "Vat 1",
+			"color": "Colour",
+			"mode": "How will it ferment?",
+			"standard": "Which rules do you follow?",
+			"inoculatedWarning": "Demeter does not allow selected yeast at the start. Organic fits this vat better.",
+			"harvestedAt": "Grapes picked on",
+			"harvestedAtHint": "Last day, if several",
+			"startedAt": "Fermentation started on",
+			"startedAtHint": "Or the must went into the vat",
+			"firstReading": "First reading",
+			"unit": "Unit",
+			"volume": "Volume in the vat",
+			"litres": "litres",
+			"grapeHealth": "How healthy were the grapes?",
+			"sorting": "Were they sorted?",
+			"protection": "Did you protect the must at crush or in the press?",
+			"protectionNone": "Nothing",
+			"protectedAt": "Protected on",
+			"piedDeCuveStartedAt": "Pied de cuve started on",
+			"piedDeCuveShare": "Share of the vat’s volume",
+			"yeastProduct": "Which yeast?",
+			"yeastDose": "How much yeast?",
+			"organicYeast": "Certified-organic yeast",
+			"temperatureControl": "Can you cool or heat the vat?",
+			"ph": "pH of the must",
+			"next": "Continue",
+			"back": "Back",
+			"skip": "Skip",
+			"create": "Create the vat",
+			"created": "Vat created"
+		},
+		"vat": {
+			"standard": "Rules",
+			"harvestedAt": "Grapes picked",
+			"startedAt": "Started",
+			"volume": "Volume",
+			"volumeValue": "{litres} L",
+			"grapeHealth": "Grapes",
+			"sorting": "Sorting",
+			"temperatureControl": "Temperature control",
+			"temperatureControls": {
+				"NONE": "None",
+				"COOLING": "Can be cooled",
+				"HEATING": "Can be heated",
+				"BOTH": "Can be cooled and heated"
+			},
+			"atTheStart": "At the start",
+			"lastReading": "Last reading",
+			"status": "Status"
+		},
+		"statuses": {
+			"FAR_TOO_HOT": {
+				"label": "Much too hot",
+				"description": "The last temperature is above 32 °C, where yeasts struggle."
+			},
+			"STUCK": {
+				"label": "Stopped",
+				"description": "The must weight has stopped dropping and there is sugar left."
+			},
+			"NOT_STARTED": {
+				"label": "Not started",
+				"description": "No drop since the first reading, and the usual time to start has passed."
+			},
+			"SLOWING": {
+				"label": "Slowing",
+				"description": "The daily drop is less than a third of the best one so far."
+			},
+			"TOO_HOT": {
+				"label": "Too hot",
+				"description": "The last temperature is above the normal range."
+			},
+			"TOO_COLD": {
+				"label": "Too cold",
+				"description": "The last temperature is below the normal range."
+			},
+			"LOW_PH": {
+				"label": "Low pH",
+				"description": "At pH 3.0 or below, some yeasts cannot ferment."
+			},
+			"FINISHED": {
+				"label": "Finished?",
+				"description": "The must weight has stopped dropping, with little sugar left. Confirm with a sugar test: below 2 g/L."
+			},
+			"TOO_FEW_READINGS": {
+				"label": "Too few readings",
+				"description": "The status needs two must weights at least 12 hours apart."
+			},
+			"NORMAL": {
+				"label": "Normal",
+				"description": "Nothing unusual in the readings so far."
+			}
+		},
+		"curve": {
+			"title": "Curve",
+			"chartLabel": "Must weight and temperature by day",
+			"days": "Days since the start",
+			"leftAxis": "left",
+			"rightAxis": "right",
+			"normalBand": "Normal fermentation",
+			"normalTemperature": "Normal temperature",
+			"daysToDry": "A normal fermentation of this kind is dry after {fastest} to {slowest} days.",
+			"lowActivity": "Below 15 °C, yeasts are less active in white musts.",
+			"empty": "Add a must weight or a temperature to see the curve.",
+			"disclaimer": "Statuses and the normal band are estimates, not yet checked on real vintages. Use them as a guide.",
+			"positions": {
+				"INSIDE": "The last must weight is inside the normal band.",
+				"ABOVE": "The last must weight is above the normal band: slower than usual.",
+				"BELOW": "The last must weight is below the normal band: faster than usual."
+			}
+		},
+		"readings": {
+			"title": "Readings",
+			"when": "When",
+			"add": "Add reading",
+			"newTitle": "New reading",
+			"editTitle": "Edit reading",
+			"edit": "Edit the reading of {date}",
+			"description": "Fill in what you measured: one value is enough.",
+			"empty": "No readings yet. Add the first one to start the sheet.",
+			"saved": "Reading saved",
+			"deleted": "Reading deleted",
+			"deleteTitle": "Delete this reading?"
+		},
+		"additions": {
+			"title": "Additions",
+			"add": "Record an addition",
+			"newTitle": "New addition",
+			"editTitle": "Edit addition",
+			"edit": "Edit {kind} of {date}",
+			"description": "What went into the vat, and when.",
+			"kind": "What did you add?",
+			"product": "Product",
+			"dose": "Dose",
+			"so2Form": "What did you weigh?",
+			"so2Equivalent": "Saved as {dose} g/hL of SO₂: metabisulfite gives 57.6 % of its weight.",
+			"organic": "Organic",
+			"empty": "Nothing added yet.",
+			"saved": "Addition saved",
+			"deleted": "Addition deleted",
+			"deleteTitle": "Delete this addition?"
+		},
+		"form": {
+			"when": "Date and time",
+			"save": "Save",
+			"cancel": "Cancel",
+			"delete": "Delete",
+			"deleteDescription": "This cannot be undone.",
+			"saveFailed": "Could not save. Check your connection and try again."
+		},
+		"errors": {
+			"name": "Give the vat a name",
+			"color": "Choose a colour",
+			"date": "Choose a date between 2000 and today",
+			"beforeStart": "Choose the day the fermentation started, or a later one",
+			"startBeforeHarvest": "More than two weeks before the picking date. Check both dates.",
+			"mustWeight": "Type a value that fits the unit",
+			"temperature": "Between −5 and 50 °C",
+			"ph": "Between 2 and 5",
+			"sugar": "Between 0 and 400 g/L",
+			"volume": "Type a number of litres",
+			"doseGPerHl": "Between 0 and 1000 g/hL",
+			"dosePercent": "Between 0 and 100 %",
+			"product": "100 characters at most",
+			"measures": "Fill in at least one measure"
+		}
+	},
 	"parcels": {
 		"title": "Parcels",
-		"description": "Manage your vineyard parcels",
 		"addParcel": "Add Parcel",
 		"addNewParcel": "Add New Parcel",
 		"addNewParcelDescription": "Add a new parcel to your vineyard management system",
@@ -77,17 +343,17 @@
 		"upcomingTreatments": "Upcoming Treatments",
 		"pastTreatments": "Past Treatments",
 		"noPastTreatments": "No past treatments",
-		"trackSubstanceApplications": "Track your substance applications for this parcel",
 		"productDose": "L/ha",
 		"errors": {
 			"createFailed": "Failed to create parcel",
 			"minPoints": "Draw at least 3 corners before finishing",
 			"invalidShape": "The shape is invalid. Adjust the corners and try again."
-		}
+		},
+		"summaryOne": "1 parcel, {area} ha",
+		"summaryOther": "{count} parcels, {area} ha"
 	},
 	"treatments": {
 		"title": "Treatments",
-		"description": "Manage your vineyard treatments",
 		"addTreatment": "Add Treatment",
 		"addTreatmentDescription": "Add a new treatment for this parcel. Fill in the details below.",
 		"addTreatmentFormDescription": "Record a treatment: choose parcel, disease, product, and dose.",
@@ -152,7 +418,8 @@
 			"name": "{product} on {parcel}",
 			"delete": "Delete {product} on {parcel}",
 			"by": "By {author}"
-		}
+		},
+		"lastTreatment": "Last treatment: {date}"
 	},
 	"profile": {
 		"it": "Italian",
@@ -163,12 +430,8 @@
 		"language": "Language",
 		"signOut": "Sign Out",
 		"languageChanged": "Language changed successfully",
-		"accountSettings": "Account Settings",
 		"accountInformation": "Account Information",
-		"accountDetails": "Your profile details",
-		"languageDescription": "Choose your preferred language",
 		"actions": "Actions",
-		"accountManagement": "Account management options",
 		"aboutAgricolala": "About Agricolala",
 		"aboutDescription": "Agricolala helps you manage your vineyard treatments and track substance usage to ensure compliance with agricultural regulations."
 	},
@@ -250,9 +513,6 @@
 		"copper": "Copper",
 		"sulfur": "Sulfur",
 		"olio essenziale di arancio dolce": "Sweet orange essential oil",
-		"usageThisYear": "Substance Usage This Year",
-		"trackApplications": "Track your substance applications across all treatments",
-		"trackApplicationsHome": "Track your substance applications across all parcels",
 		"details": "Substance details",
 		"kgPerHa": "kg/ha of pure active substance",
 		"monthlyPureActiveSubstanceKg": "Monthly pure active substance (kg)",
@@ -266,7 +526,7 @@
 		"yearlyComparisonDescription": "Cumulated dose per hectare across all years",
 		"yearlyUsageTitle": "Cumulated substance use per hectare, Jan 1 to this month, by year",
 		"year": "Year",
-		"usageEyebrow": "Substance usage"
+		"monthByMonth": "Month by month"
 	},
 	"deleteTreatment": {
 		"title": "Delete Treatment",
@@ -625,37 +885,27 @@
 		},
 		"signIn": "Sign in",
 		"hero": {
-			"eyebrow": "Free vineyard management app",
-			"titleStart": "Your vineyard’s treatment",
-			"titleHighlight": "notebook.",
-			"lead": "Map parcels. Log treatments. Use as few as you can.",
+			"title": "Your vineyard’s treatment notebook.",
+			"lead": "A free vineyard management app to map your parcels, log every treatment and use as few as you can.",
 			"cta": "Start your notebook",
-			"note": "Free and open source, made by one person. To keep bots out, I open new accounts by hand: sign in, introduce yourself in a few words, and I’ll let you in."
+			"note": "Free and open source. I open new accounts by hand, so introduce yourself when you sign in."
 		},
 		"illustration": {
-			"parcelName": "North Field",
-			"parcelMeta": "Vineyard · 0.8 ha",
-			"treatmentName": "Pasta cafaro",
-			"treatmentTarget": "Target: Peronospora",
-			"done": "Done",
 			"copper": "Copper",
 			"usedThisYear": "Used this year",
-			"activeSubstance": "active substance",
-			"exportTitle": "Excel export",
-			"exportMeta": "Every treatment of the year"
+			"activeSubstance": "active substance"
 		},
 		"season": {
 			"title": "From the first bud to the last bunch.",
-			"description": "The vine sets the calendar, not the other way round. Follow your parcels through the eight stages of the season and see every treatment where it happened.",
+			"description": "The vine sets the calendar, not the other way round. Follow your parcels through the nine stages of the season and see every treatment where it happened.",
 			"caption": "Example season: the treatments made at each stage.",
 			"noTreatment": "No treatment",
 			"oneTreatment": "1 treatment",
 			"manyTreatments": "{count} treatments"
 		},
 		"app": {
-			"eyebrow": "The app",
-			"title": "Your whole vineyard, in your pocket.",
-			"description": "Made for the phone you carry between the rows. Open it to see which diseases to watch at today’s growth stage, and how much of each substance you have used this year.",
+			"title": "Made for the phone you carry between the rows.",
+			"description": "Open it to see which diseases to watch at today’s growth stage, and how much of each substance you have used this year.",
 			"imageAlt": "The Agricolala home screen on a phone: disease risk at flowering and substance usage this year",
 			"features": [
 				{
@@ -673,8 +923,7 @@
 			]
 		},
 		"usage": {
-			"eyebrow": "Substance usage",
-			"title": "Treat only when it counts. Use fewer chemicals.",
+			"title": "See how much copper you have left this year.",
 			"description": "Every treatment is added up from 1 January, parcel by parcel and across the whole vineyard, and checked against the yearly limits. Knowing what your vines have already received lets you treat only when it is really needed and keep chemicals to a minimum.",
 			"exampleVineyard": "Example vineyard",
 			"usedThisYear": "Used this year",
@@ -684,10 +933,10 @@
 			"limitMax": "{max} kg/ha max",
 			"meterLabel": "Copper used this year, against the yearly limit"
 		},
-		"openSource": {
-			"eyebrow": "Free and open source",
-			"title": "Free for every grower. Open for everyone to read.",
-			"description": "Agricolala costs nothing, and its code is public. We believe the tools that help growers farm cleaner should belong to the people who use them: you can check how every number is calculated, suggest improvements, or run it yourself.",
+		"maker": {
+			"title": "Agricolala is made by one person.",
+			"access": "To keep bots out, I open new accounts by hand: sign in, introduce yourself in a few words, and I’ll let you in.",
+			"openSource": "Agricolala is free and its code is public, because I believe the tools that help growers farm cleaner should belong to the people who use them. You can check how every number is calculated, suggest improvements, or run it yourself.",
 			"github": "See the code on GitHub"
 		},
 		"closing": {

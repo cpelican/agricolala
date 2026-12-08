@@ -1,6 +1,6 @@
 import { DEFAULT_MAP_CENTER } from "@/lib/map-tiles";
 
-export type UserLocationLatLng = readonly [lat: number, lng: number];
+type UserLocationLatLng = readonly [lat: number, lng: number];
 
 export type UserLocationFailureReason =
 	| "insecure"
@@ -9,7 +9,7 @@ export type UserLocationFailureReason =
 	| "unavailable"
 	| "timeout";
 
-export type UserLocationResult =
+type UserLocationResult =
 	| { ok: true; location: UserLocationLatLng }
 	| { ok: false; reason: UserLocationFailureReason };
 
@@ -63,10 +63,6 @@ function normalizeLatLng(lat: number, lng: number): UserLocationLatLng | null {
 }
 
 let cachedResult: UserLocationResult | null = null;
-
-export function clearUserLocationCache() {
-	cachedResult = null;
-}
 
 export function requestUserLocation(
 	force = false,

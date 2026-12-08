@@ -1,5 +1,5 @@
 import { type LucideIcon } from "lucide-react";
-import { ExperimentalLabel } from "./disease-badges";
+import { ExperimentalLabel } from "@/components/ui/experimental-label";
 
 // Title row shared by the substance card's sections, so "protection now" and
 // "used this year" read as clearly separate questions.

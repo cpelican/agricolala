@@ -64,7 +64,7 @@ export interface ParcelMapParcel {
 	boundary?: Prisma.JsonValue | null;
 }
 
-export function getParcelBoundary(
+function getParcelBoundary(
 	parcel: ParcelMapParcel,
 ): ParcelBoundaryPoint[] | null {
 	if (parcel.boundary == null) {
@@ -92,7 +92,7 @@ export function getSafeMapCenter(map: L.Map): L.LatLng | null {
 }
 
 // Leaflet moveend cannot tell user pans from our flyTo/fitBounds — flag programmatic moves.
-export type BooleanRef = { current: boolean };
+type BooleanRef = { current: boolean };
 
 export function setViewLatLng(
 	map: L.Map,
@@ -168,6 +168,27 @@ export function getInitialCenterFromParcels(
 	return [center.lat, center.lng];
 }
 
+// Leaflet renders popup strings as HTML. Parcel names are typed by users and seen by
+// everyone the parcel is shared with, so build elements and set the name as text.
+function createParcelPopup(name: string, coordinates?: string): HTMLElement {
+	const popup = document.createElement("div");
+	popup.className = "p-2";
+
+	const title = document.createElement("h3");
+	title.className = "font-semibold";
+	title.textContent = name;
+	popup.append(title);
+
+	if (coordinates) {
+		const text = document.createElement("p");
+		text.className = "text-sm text-muted-foreground";
+		text.textContent = coordinates;
+		popup.append(text);
+	}
+
+	return popup;
+}
+
 // Renders parcel polygons/markers (and the user location on an empty map) into the layer group.
 export function renderParcelLayers(
 	parcelLayers: L.LayerGroup,
@@ -201,9 +222,7 @@ export function renderParcelLayers(
 				...PARCEL_POLYGON_STYLE,
 				...(isHighlighted ? { color: "#dc2626", fillColor: "#ef4444" } : {}),
 			})
-				.bindPopup(
-					`<div class="p-2"><h3 class="font-medium">${parcel.name}</h3></div>`,
-				)
+				.bindPopup(createParcelPopup(parcel.name))
 				.addTo(parcelLayers);
 			for (const ll of latLngs) {
 				boundsPoints.push(ll);
@@ -214,7 +233,10 @@ export function renderParcelLayers(
 			icon: isHighlighted ? highlightedIcon : parcelMarkerIcon,
 		})
 			.bindPopup(
-				`<div class="p-2"><h3 class="font-medium">${parcel.name}</h3><p class="text-sm text-muted-foreground">${parcel.latitude.toFixed(4)}, ${parcel.longitude.toFixed(4)}</p></div>`,
+				createParcelPopup(
+					parcel.name,
+					`${parcel.latitude.toFixed(4)}, ${parcel.longitude.toFixed(4)}`,
+				),
 			)
 			.addTo(parcelLayers);
 

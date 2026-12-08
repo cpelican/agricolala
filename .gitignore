@@ -38,3 +38,5 @@ next-env.d.ts
 
 # monthly research scan output (findings, triage plans, digests)
 /research/
+# fallow cache
+/.fallow/

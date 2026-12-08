@@ -20,9 +20,275 @@
 		"treatments": "Traitements",
 		"profile": "Profil"
 	},
+	"apps": {
+		"title": "Vos applications",
+		"change": "Changer d’application",
+		"agricolala": {
+			"name": "Agricolala",
+			"description": "La vigne : parcelles, traitements, risque de maladies"
+		},
+		"cantinanana": {
+			"name": "Cantinanana",
+			"description": "Le chai : les fermentations, cuve par cuve"
+		}
+	},
+	"cantinanana": {
+		"navigation": {
+			"vats": "Cuves"
+		},
+		"vats": {
+			"title": "Cuves",
+			"emptyTitle": "Pas encore de cuve",
+			"emptyDescription": "Une cuve pour chaque moût qui fermente. Pour la créer, il faut la date de récolte et un premier relevé du sucre et de la température.",
+			"vintage": "Millésime {year}",
+			"day": "Jour {day}",
+			"startedToday": "Commencée il y a moins de 24 heures",
+			"lastRead": "relevé {ago}",
+			"noReadings": "Pas encore de relevé",
+			"toCheck": "À vérifier",
+			"normal": "Normales"
+		},
+		"colors": {
+			"WHITE": "Blanc",
+			"ROSE": "Rosé",
+			"RED": "Rouge"
+		},
+		"modes": {
+			"SPONTANEOUS": "Spontanée",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"INOCULATED": "Levures sélectionnées"
+		},
+		"modeDescriptions": {
+			"SPONTANEOUS": "Avec les levures du raisin et du chai",
+			"PIED_DE_CUVE": "Lancée avec un peu de votre raisin, déjà en fermentation",
+			"INOCULATED": "Levure achetée et ajoutée au moût"
+		},
+		"standards": {
+			"BIODYNAMIC": "Biodynamie",
+			"ORGANIC": "Bio"
+		},
+		"units": {
+			"BABO": "°Babo",
+			"BRIX": "°Brix",
+			"OECHSLE": "°Oechsle",
+			"DENSITY": "Densité"
+		},
+		"grapeHealth": {
+			"HEALTHY": "Sains",
+			"SOME_ROT": "Un peu de pourriture",
+			"MUCH_ROT": "Beaucoup de pourriture"
+		},
+		"sorting": {
+			"NONE": "Aucun tri",
+			"VINEYARD": "À la vigne",
+			"SORTING_TABLE": "Sur table de tri"
+		},
+		"temperatureControl": {
+			"NONE": "Non",
+			"COOLING": "Refroidir",
+			"HEATING": "Chauffer",
+			"BOTH": "Les deux"
+		},
+		"additionKinds": {
+			"YEAST": "Levure",
+			"PIED_DE_CUVE": "Pied de cuve",
+			"YEAST_HULLS": "Écorces de levure",
+			"AERATION": "Aération",
+			"SO2": "SO₂",
+			"INERT_GAS": "Argon / gaz inerte",
+			"OTHER": "Autre"
+		},
+		"doseUnits": {
+			"G_PER_HL": "g/hL",
+			"PERCENT_VOLUME": "% du volume"
+		},
+		"so2Forms": {
+			"SO2": "SO₂ (gaz ou solution)",
+			"METABISULFITE": "Métabisulfite"
+		},
+		"measures": {
+			"mustWeight": "Sucre du moût",
+			"temperature": "Température",
+			"ph": "pH",
+			"sugar": "Test de sucre",
+			"optional": "facultatif",
+			"changeSign": "Changer le signe (+/−)",
+			"hydrometerHint": "Notez ce qu’affiche le densimètre, sans correction de température."
+		},
+		"newVat": {
+			"title": "Nouvelle cuve",
+			"step": "Étape {step} sur 2",
+			"detailsTitle": "Ajouter des détails",
+			"detailsDescription": "Répondez à ce que vous savez, passez le reste.",
+			"name": "Nom de la cuve",
+			"namePlaceholder": "Cuve 1",
+			"color": "Couleur",
+			"mode": "Comment va-t-elle fermenter ?",
+			"standard": "Quelles règles suivez-vous ?",
+			"inoculatedWarning": "Demeter n’autorise pas les levures sélectionnées au départ. Le bio convient mieux à cette cuve.",
+			"harvestedAt": "Raisin récolté le",
+			"harvestedAtHint": "Dernier jour, s’il y en a plusieurs",
+			"startedAt": "Fermentation commencée le",
+			"startedAtHint": "Ou mise en cuve du moût",
+			"firstReading": "Premier relevé",
+			"unit": "Unité",
+			"volume": "Volume dans la cuve",
+			"litres": "litres",
+			"grapeHealth": "Dans quel état était le raisin ?",
+			"sorting": "A-t-il été trié ?",
+			"protection": "Avez-vous protégé le moût au foulage ou au pressoir ?",
+			"protectionNone": "Non",
+			"protectedAt": "Protégé le",
+			"piedDeCuveStartedAt": "Pied de cuve lancé le",
+			"piedDeCuveShare": "Part du volume de la cuve",
+			"yeastProduct": "Quelle levure ?",
+			"yeastDose": "Quelle dose de levure ?",
+			"organicYeast": "Levure certifiée bio",
+			"temperatureControl": "Pouvez-vous refroidir ou chauffer la cuve ?",
+			"ph": "pH du moût",
+			"next": "Continuer",
+			"back": "Retour",
+			"skip": "Passer",
+			"create": "Créer la cuve",
+			"created": "Cuve créée"
+		},
+		"vat": {
+			"standard": "Règles",
+			"harvestedAt": "Raisin récolté",
+			"startedAt": "Début",
+			"volume": "Volume",
+			"volumeValue": "{litres} L",
+			"grapeHealth": "Raisin",
+			"sorting": "Tri",
+			"temperatureControl": "Contrôle de la température",
+			"temperatureControls": {
+				"NONE": "Aucun",
+				"COOLING": "Refroidissement possible",
+				"HEATING": "Chauffage possible",
+				"BOTH": "Refroidissement et chauffage possibles"
+			},
+			"atTheStart": "Au départ",
+			"lastReading": "Dernier relevé",
+			"status": "Statut"
+		},
+		"statuses": {
+			"FAR_TOO_HOT": {
+				"label": "Beaucoup trop chaude",
+				"description": "La dernière température dépasse 32 °C : les levures peinent."
+			},
+			"STUCK": {
+				"label": "Arrêtée",
+				"description": "Le sucre ne baisse plus, mais il en reste."
+			},
+			"NOT_STARTED": {
+				"label": "Pas démarrée",
+				"description": "Aucune baisse depuis le premier relevé, et le délai habituel de départ est passé."
+			},
+			"SLOWING": {
+				"label": "Ralentit",
+				"description": "La baisse par jour est inférieure au tiers de la meilleure jusqu’ici."
+			},
+			"TOO_HOT": {
+				"label": "Trop chaude",
+				"description": "La dernière température est au-dessus de la plage normale."
+			},
+			"TOO_COLD": {
+				"label": "Trop froide",
+				"description": "La dernière température est en dessous de la plage normale."
+			},
+			"LOW_PH": {
+				"label": "pH bas",
+				"description": "À pH 3,0 ou moins, certaines levures ne peuvent pas fermenter."
+			},
+			"FINISHED": {
+				"label": "Terminée ?",
+				"description": "Le sucre ne baisse plus et il en reste peu. Confirmez par un test de sucre : moins de 2 g/L."
+			},
+			"TOO_FEW_READINGS": {
+				"label": "Trop peu de relevés",
+				"description": "Pour le statut, il faut deux relevés du sucre à au moins 12 heures d’écart."
+			},
+			"NORMAL": {
+				"label": "Normale",
+				"description": "Rien d’inhabituel dans les relevés jusqu’ici."
+			}
+		},
+		"curve": {
+			"title": "Courbe",
+			"chartLabel": "Sucre du moût et température par jour",
+			"days": "Jours depuis le début",
+			"leftAxis": "à gauche",
+			"rightAxis": "à droite",
+			"normalBand": "Fermentation normale",
+			"normalTemperature": "Température normale",
+			"daysToDry": "Une fermentation normale de ce type est sèche après {fastest} à {slowest} jours.",
+			"lowActivity": "En dessous de 15 °C, les levures sont moins actives dans les moûts blancs.",
+			"empty": "Ajoutez un relevé du sucre ou de la température pour voir la courbe.",
+			"disclaimer": "Les statuts et la bande normale sont des estimations, pas encore vérifiées sur de vraies vendanges. Utilisez-les comme repère.",
+			"positions": {
+				"INSIDE": "Le dernier relevé du sucre est dans la bande normale.",
+				"ABOVE": "Le dernier relevé du sucre est au-dessus de la bande normale : plus lent que d’habitude.",
+				"BELOW": "Le dernier relevé du sucre est en dessous de la bande normale : plus rapide que d’habitude."
+			}
+		},
+		"readings": {
+			"title": "Relevés",
+			"when": "Quand",
+			"add": "Ajouter un relevé",
+			"newTitle": "Nouveau relevé",
+			"editTitle": "Modifier le relevé",
+			"edit": "Modifier le relevé du {date}",
+			"description": "Remplissez ce que vous avez mesuré : une valeur suffit.",
+			"empty": "Pas encore de relevé. Ajoutez le premier pour commencer la fiche.",
+			"saved": "Relevé enregistré",
+			"deleted": "Relevé supprimé",
+			"deleteTitle": "Supprimer ce relevé ?"
+		},
+		"additions": {
+			"title": "Ajouts",
+			"add": "Noter un ajout",
+			"newTitle": "Nouvel ajout",
+			"editTitle": "Modifier l’ajout",
+			"edit": "Modifier {kind} du {date}",
+			"description": "Ce qui est entré dans la cuve, et quand.",
+			"kind": "Qu’avez-vous ajouté ?",
+			"product": "Produit",
+			"dose": "Dose",
+			"so2Form": "Qu’avez-vous pesé ?",
+			"so2Equivalent": "Enregistré comme {dose} g/hL de SO₂ : le métabisulfite en donne 57,6 % de son poids.",
+			"organic": "Bio",
+			"empty": "Aucun ajout pour l’instant.",
+			"saved": "Ajout enregistré",
+			"deleted": "Ajout supprimé",
+			"deleteTitle": "Supprimer cet ajout ?"
+		},
+		"form": {
+			"when": "Date et heure",
+			"save": "Enregistrer",
+			"cancel": "Annuler",
+			"delete": "Supprimer",
+			"deleteDescription": "Cette action est définitive.",
+			"saveFailed": "Enregistrement impossible. Vérifiez votre connexion et réessayez."
+		},
+		"errors": {
+			"name": "Donnez un nom à la cuve",
+			"color": "Choisissez une couleur",
+			"date": "Choisissez une date entre 2000 et aujourd’hui",
+			"beforeStart": "Choisissez le jour du début de la fermentation, ou un jour suivant",
+			"startBeforeHarvest": "Plus de deux semaines avant la récolte. Vérifiez les deux dates.",
+			"mustWeight": "Saisissez une valeur qui correspond à l’unité",
+			"temperature": "Entre −5 et 50 °C",
+			"ph": "Entre 2 et 5",
+			"sugar": "Entre 0 et 400 g/L",
+			"volume": "Saisissez un nombre de litres",
+			"doseGPerHl": "Entre 0 et 1000 g/hL",
+			"dosePercent": "Entre 0 et 100 %",
+			"product": "100 caractères au maximum",
+			"measures": "Remplissez au moins une mesure"
+		}
+	},
 	"parcels": {
 		"title": "Parcelles",
-		"description": "Gérez les parcelles de votre vignoble",
 		"addParcel": "Ajouter une parcelle",
 		"addNewParcel": "Ajouter une nouvelle parcelle",
 		"addNewParcelDescription": "Ajoutez une nouvelle parcelle à votre système de gestion du vignoble",
@@ -77,17 +343,17 @@
 		"upcomingTreatments": "Traitements à venir",
 		"pastTreatments": "Traitements passés",
 		"noPastTreatments": "Aucun traitement passé",
-		"trackSubstanceApplications": "Suivez les applications de substances sur cette parcelle",
 		"productDose": "L/ha",
 		"errors": {
 			"createFailed": "Impossible de créer la parcelle",
 			"minPoints": "Dessinez au moins 3 coins avant de terminer",
 			"invalidShape": "La forme n’est pas valide. Ajustez les coins et réessayez."
-		}
+		},
+		"summaryOne": "1 parcelle, {area} ha",
+		"summaryOther": "{count} parcelles, {area} ha"
 	},
 	"treatments": {
 		"title": "Traitements",
-		"description": "Gérez les traitements de votre vignoble",
 		"addTreatment": "Ajouter un traitement",
 		"addTreatmentDescription": "Ajoutez un nouveau traitement pour cette parcelle. Remplissez les informations ci-dessous.",
 		"addTreatmentFormDescription": "Enregistrez un traitement : choisissez la parcelle, la maladie, le produit et la dose.",
@@ -152,7 +418,8 @@
 			"name": "{product} sur {parcel}",
 			"delete": "Supprimer {product} sur {parcel}",
 			"by": "Par {author}"
-		}
+		},
+		"lastTreatment": "Dernier traitement : {date}"
 	},
 	"profile": {
 		"it": "Italien",
@@ -163,12 +430,8 @@
 		"language": "Langue",
 		"signOut": "Se déconnecter",
 		"languageChanged": "Langue modifiée",
-		"accountSettings": "Paramètres du compte",
 		"accountInformation": "Informations du compte",
-		"accountDetails": "Les informations de votre profil",
-		"languageDescription": "Choisissez votre langue préférée",
 		"actions": "Actions",
-		"accountManagement": "Options de gestion du compte",
 		"aboutAgricolala": "À propos d’Agricolala",
 		"aboutDescription": "Agricolala vous aide à gérer les traitements de votre vignoble et à suivre l’utilisation des substances pour respecter la réglementation agricole."
 	},
@@ -250,9 +513,6 @@
 		"copper": "Cuivre",
 		"sulfur": "Soufre",
 		"olio essenziale di arancio dolce": "Huile essentielle d’orange douce",
-		"usageThisYear": "Utilisation des substances cette année",
-		"trackApplications": "Suivez les applications de substances sur tous vos traitements",
-		"trackApplicationsHome": "Suivez les applications de substances sur toutes vos parcelles",
 		"details": "Détails de la substance",
 		"kgPerHa": "kg/ha de substance active pure",
 		"monthlyPureActiveSubstanceKg": "Substance active pure par mois (kg)",
@@ -266,7 +526,7 @@
 		"yearlyComparisonDescription": "Dose cumulée par hectare, toutes années confondues",
 		"yearlyUsageTitle": "Utilisation cumulée des substances par hectare, du 1er janvier à ce mois-ci, par année",
 		"year": "Année",
-		"usageEyebrow": "Utilisation des substances"
+		"monthByMonth": "Mois par mois"
 	},
 	"deleteTreatment": {
 		"title": "Supprimer le traitement",
@@ -625,37 +885,27 @@
 		},
 		"signIn": "Se connecter",
 		"hero": {
-			"eyebrow": "Application gratuite de viticulture",
-			"titleStart": "Le carnet de traitements de votre",
-			"titleHighlight": "vignoble.",
-			"lead": "Dessinez vos parcelles. Notez vos traitements. Traitez le moins possible.",
+			"title": "Le carnet de traitements de votre vignoble.",
+			"lead": "Une application gratuite de viticulture pour dessiner vos parcelles, noter chaque traitement et traiter le moins possible.",
 			"cta": "Ouvrir mon carnet",
-			"note": "Gratuit et open source, fait par une seule personne. Pour éviter les robots, j’ouvre les nouveaux comptes à la main : connectez-vous, présentez-vous en quelques mots, et je vous laisserai entrer."
+			"note": "Gratuit et open source. J’ouvre les nouveaux comptes à la main : présentez-vous en vous connectant."
 		},
 		"illustration": {
-			"parcelName": "Champ Nord",
-			"parcelMeta": "Vigne · 0,8 ha",
-			"treatmentName": "Bouillie bordelaise",
-			"treatmentTarget": "Cible : mildiou",
-			"done": "Fait",
 			"copper": "Cuivre",
 			"usedThisYear": "Utilisé cette année",
-			"activeSubstance": "substance active",
-			"exportTitle": "Export Excel",
-			"exportMeta": "Tous les traitements de l’année"
+			"activeSubstance": "substance active"
 		},
 		"season": {
 			"title": "Du premier bourgeon à la dernière grappe.",
-			"description": "C’est la vigne qui fixe le calendrier, pas l’inverse. Suivez vos parcelles à travers les huit stades de la saison et retrouvez chaque traitement là où il a été fait.",
+			"description": "C’est la vigne qui fixe le calendrier, pas l’inverse. Suivez vos parcelles à travers les neuf stades de la saison et retrouvez chaque traitement là où il a été fait.",
 			"caption": "Exemple de saison : les traitements faits à chaque stade.",
 			"noTreatment": "Aucun traitement",
 			"oneTreatment": "1 traitement",
 			"manyTreatments": "{count} traitements"
 		},
 		"app": {
-			"eyebrow": "L’appli",
-			"title": "Tout votre vignoble, dans votre poche.",
-			"description": "Pensée pour le téléphone que vous emportez entre les rangs. Ouvrez-la pour voir quelles maladies surveiller au stade de développement du jour, et quelle quantité de chaque substance vous avez utilisée cette année.",
+			"title": "Pensée pour le téléphone que vous emportez entre les rangs.",
+			"description": "Ouvrez l’appli pour voir quelles maladies surveiller au stade de développement du jour, et quelle quantité de chaque substance vous avez utilisée cette année.",
 			"imageAlt": "L’écran d’accueil d’Agricolala sur un téléphone : risque de maladie à la floraison et utilisation des substances cette année",
 			"features": [
 				{
@@ -673,8 +923,7 @@
 			]
 		},
 		"usage": {
-			"eyebrow": "Utilisation des substances",
-			"title": "Traitez seulement quand c’est utile. Utilisez moins de produits chimiques.",
+			"title": "Voyez combien de cuivre il vous reste cette année.",
 			"description": "Chaque traitement est cumulé depuis le 1er janvier, parcelle par parcelle et sur l’ensemble du vignoble, et comparé aux limites annuelles. Savoir ce que vos vignes ont déjà reçu vous permet de ne traiter que lorsque c’est vraiment nécessaire et de réduire les produits chimiques au minimum.",
 			"exampleVineyard": "Vignoble d’exemple",
 			"usedThisYear": "Utilisé cette année",
@@ -684,10 +933,10 @@
 			"limitMax": "{max} kg/ha max",
 			"meterLabel": "Cuivre utilisé cette année, par rapport à la limite annuelle"
 		},
-		"openSource": {
-			"eyebrow": "Gratuit et open source",
-			"title": "Gratuit pour chaque vigneron·ne. Open-source.",
-			"description": "Agricolala ne coûte rien, et son code est public. Nous pensons que les outils qui aident les vigneron·nes à cultiver plus proprement doivent appartenir à qui les utilise : vous pouvez vérifier comment chaque chiffre est calculé, proposer des améliorations ou l’héberger vous-même.",
+		"maker": {
+			"title": "Agricolala est faite par une seule personne.",
+			"access": "Pour éviter les robots, j’ouvre les nouveaux comptes à la main : connectez-vous, présentez-vous en quelques mots, et je vous laisserai entrer.",
+			"openSource": "Agricolala est gratuite et son code est public, car je pense que les outils qui aident les vigneron·nes à cultiver plus proprement doivent appartenir à qui les utilise. Vous pouvez vérifier comment chaque chiffre est calculé, proposer des améliorations ou l’héberger vous-même.",
 			"github": "Voir le code sur GitHub"
 		},
 		"closing": {
