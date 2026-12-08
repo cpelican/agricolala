@@ -8,7 +8,7 @@ import {
 } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { type AdvisedVat, getAdvice } from "./fermentation-advice";
-import { canRestartWithinDemeter } from "./sugar-test";
+import { isYeastWithinDemeter } from "./sugar-test";
 
 const FILLED = new Date("2026-09-20T08:00:00Z").getTime();
 const atHour = (hours: number) => new Date(FILLED + hours * 60 * 60 * 1000);
@@ -68,6 +68,10 @@ function advise(
 
 const organic = { standard: FermentationStandard.ORGANIC };
 const optedIn = { optedInAt: atHour(1) };
+const organicYeast = (hours: number) => ({
+	organic: true,
+	addedAt: atHour(hours),
+});
 const ORGANIC_IDS = ["ORGANIC_YEAST", "FRESH_LEES"];
 
 /** Stopped at 40 °Oechsle, with what the sugar test found on the last day. */
@@ -139,9 +143,22 @@ describe("the organic level", () => {
 			...expected,
 			...(opens ? ORGANIC_IDS : []),
 		]);
-		expect(canRestartWithinDemeter(stuck(sugarGL), atHour(96))).toBe(
+		expect(isYeastWithinDemeter(stuck(sugarGL), organicYeast(96))).toBe(
 			expected.includes("RESTART_YEAST"),
 		);
+	});
+
+	it("judges yeast on the readings from before it went in", () => {
+		const vat = stuck(40);
+		const restarted = {
+			...vat,
+			readings: [
+				{ ...vat.readings[0], measuredAt: atHour(130), mustWeight: 20 },
+				...vat.readings,
+			],
+		};
+		expect(isYeastWithinDemeter(restarted, organicYeast(97))).toBe(true);
+		expect(isYeastWithinDemeter(restarted, organicYeast(95))).toBe(false);
 	});
 
 	it("does not trust a high sugar test from before the last drop", () => {
@@ -293,7 +310,7 @@ describe("the end", () => {
 			ids: ["END_SO2", "END_ARGON"],
 			canOptIn: false,
 		});
-		expect(canRestartWithinDemeter(vat, atHour(96))).toBe(false);
+		expect(isYeastWithinDemeter(vat, organicYeast(96))).toBe(false);
 	});
 
 	it("counts what was added since the end, not at crush", () => {

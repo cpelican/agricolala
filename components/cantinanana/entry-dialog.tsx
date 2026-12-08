@@ -24,7 +24,7 @@ export function EntryDialog({
 		string
 	>;
 	errors: ReadonlySet<string>;
-	/** Checks the answers. Returns what saves them, or null if one is refused. */
+	/** Checks the answers. Returns what saves them, or null if one is refused. See `useSave`. */
 	getSave: () => (() => Promise<unknown>) | null;
 	remove?: () => Promise<void>;
 	onClose: () => void;

@@ -422,7 +422,14 @@
 			},
 			"followWarning": "Si vous enregistrez, la cuve devient bio et perd Demeter. Supprimer l’ajout plus tard n’y change rien.",
 			"staysOrganic": "La cuve reste bio, même si vous modifiez ou supprimez cet ajout.",
-			"yeastWarning": "Demeter n’admet une levure achetée que si elle est certifiée bio et neutre, et seulement après un arrêt à 50 g/L de sucre ou moins. Dans tout autre cas, cette cuve perd Demeter, même si l’app l’affiche encore en biodynamie."
+			"yeastWarning": "Demeter n’admet une levure achetée que si elle est certifiée bio et neutre, et seulement après un arrêt à 50 g/L de sucre ou moins. Dans tout autre cas, cette cuve perd Demeter.",
+			"standardQuestion": {
+				"title": "Demeter ne l’admet pas ici. Passer cette cuve en bio ?",
+				"text": "Demeter n’admet une levure achetée que si elle est certifiée bio et neutre, et seulement après un arrêt à 50 g/L de sucre ou moins, confirmé par un test de sucre. Si ce test manque, revenez en arrière et notez-le d’abord. Une fois en bio, la cuve ne peut plus repasser en biodynamie dans l’app, même si vous supprimez cet ajout.",
+				"organic": "Passer en bio et enregistrer",
+				"keep": "Enregistrer et garder en biodynamie",
+				"back": "Retour"
+			}
 		},
 		"so2": {
 			"title": "SO₂ ajouté",

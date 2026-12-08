@@ -422,7 +422,14 @@
 			},
 			"followWarning": "Se salvi, la vasca diventa biologica e perde Demeter. Eliminare l’aggiunta più tardi non lo cambia.",
 			"staysOrganic": "La vasca resta biologica, anche se modifichi o elimini questa aggiunta.",
-			"yeastWarning": "Demeter ammette il lievito acquistato solo se è certificato biologico e neutro, e solo dopo un arresto a 50 g/L di zuccheri o meno. Negli altri casi questa vasca perde Demeter, anche se l’app la mostra ancora come biodinamica."
+			"yeastWarning": "Demeter ammette il lievito acquistato solo se è certificato biologico e neutro, e solo dopo un arresto a 50 g/L di zuccheri o meno. Negli altri casi questa vasca perde Demeter.",
+			"standardQuestion": {
+				"title": "Demeter qui non lo ammette. Vuoi rendere biologica questa vasca?",
+				"text": "Demeter ammette il lievito acquistato solo se è certificato biologico e neutro, e solo dopo un arresto con 50 g/L di zuccheri o meno, confermato da un test zuccheri. Se il test manca, torna indietro e registralo prima. Una volta biologica, la vasca non può tornare biodinamica nell’app, anche se elimini questa aggiunta.",
+				"organic": "Rendila biologica e salva",
+				"keep": "Salva e lasciala biodinamica",
+				"back": "Torna indietro"
+			}
 		},
 		"so2": {
 			"title": "SO₂ aggiunta",

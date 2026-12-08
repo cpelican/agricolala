@@ -1,4 +1,4 @@
-import type { FermentationReading } from "@prisma/client";
+import type { FermentationAddition, FermentationReading } from "@prisma/client";
 import {
 	type CheckedVat,
 	getPlateauStart,
@@ -50,8 +50,27 @@ export function isWithinDemeterSugar(vat: SugarTestedVat) {
 	return test?.isCurrent ? false : null;
 }
 
-/** The one case where Demeter allows brought-in yeast. The server checks it again. */
-export const canRestartWithinDemeter = (vat: SugarTestedVat, now: Date) =>
+/** The one case where Demeter allows brought-in yeast, if it is certified organic. */
+const canRestartWithinDemeter = (vat: SugarTestedVat, now: Date) =>
 	getStatuses(vat, now).includes("STUCK") &&
 	!isConfirmedDry(vat) &&
 	isWithinDemeterSugar(vat) === true;
+
+/**
+ * Judged on the vat as it was when the yeast went in. What was measured later does not count:
+ * yeast that worked ends the stop, and yeast added too early can be followed by one.
+ */
+export function isYeastWithinDemeter(
+	vat: SugarTestedVat,
+	{ organic, addedAt }: Pick<FermentationAddition, "organic" | "addedAt">,
+) {
+	const vatThen = {
+		...vat,
+		startObservedAt:
+			vat.startObservedAt && vat.startObservedAt <= addedAt
+				? vat.startObservedAt
+				: null,
+		readings: vat.readings.filter(({ measuredAt }) => measuredAt <= addedAt),
+	};
+	return organic === true && canRestartWithinDemeter(vatThen, addedAt);
+}

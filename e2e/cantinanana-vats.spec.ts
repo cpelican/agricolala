@@ -367,6 +367,28 @@ test("records yeast hulls from an advice, with the grams to weigh", async ({
 	// Only the air is left to consider.
 	await expect(page.getByText("Good moment to aerate the must")).toBeVisible();
 	await expect(page.getByText("Show non-biodynamic options")).toHaveCount(0);
+
+	// Yeast Demeter does not allow here: the grower says what the vat becomes.
+	await page.getByRole("button", { name: "Record an addition" }).click();
+	const newAddition = page.getByRole("dialog", { name: "New addition" });
+	await newAddition.getByRole("radio", { name: "Yeast", exact: true }).click();
+	await newAddition.getByRole("button", { name: "Save" }).click();
+	const question = page.getByRole("alertdialog", {
+		name: "Make this vat organic?",
+	});
+	await question.getByRole("button", { name: "Go back" }).click();
+	await newAddition.getByLabel("Product").fill("Yeast A");
+	await newAddition.getByRole("button", { name: "Save" }).click();
+	await question
+		.getByRole("button", { name: "Make it organic and save" })
+		.click();
+	await expect(newAddition).toBeHidden();
+	await expect(
+		page.getByRole("definition").filter({ hasText: /^Organic$/ }),
+	).toBeVisible();
+	await expect(getAdditions(page).filter({ hasText: "Yeast A" })).toHaveCount(
+		1,
+	);
 });
 
 test("shows the non-biodynamic options only after the warning, and following one makes the vat organic", async ({

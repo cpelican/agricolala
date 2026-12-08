@@ -422,7 +422,14 @@
 			},
 			"followWarning": "If you save this, the vat becomes organic and loses Demeter. Deleting the addition later does not change that.",
 			"staysOrganic": "The vat stays organic, even if you change or delete this addition.",
-			"yeastWarning": "Demeter allows bought yeast only if it is certified organic and neutral, and only after a stop at 50 g/L of sugar or less. In any other case this vat loses Demeter, even if the app still shows it as biodynamic."
+			"yeastWarning": "Demeter allows bought yeast only if it is certified organic and neutral, and only after a stop at 50 g/L of sugar or less. In any other case this vat loses Demeter.",
+			"standardQuestion": {
+				"title": "Demeter doesn’t allow this here. Make this vat organic?",
+				"text": "Demeter allows bought yeast only if it is certified organic and neutral, and only after a stop that a sugar test shows at 50 g/L or less. If that test is missing, go back and record it first. Once organic, the vat cannot go back to biodynamic in the app, even if you delete this addition.",
+				"organic": "Make it organic and save",
+				"keep": "Save and keep it biodynamic",
+				"back": "Go back"
+			}
 		},
 		"so2": {
 			"title": "SO₂ added",

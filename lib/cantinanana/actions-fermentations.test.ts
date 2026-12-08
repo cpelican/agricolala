@@ -259,7 +259,8 @@ describe("[Integration] fermentation actions", () => {
 		beforeEach(async () => {
 			vatId = (await createFermentation(requiredAnswers)).id;
 			readingId = (await getOwnVat(vatId)).readings[0].id;
-			additionId = (await createAddition(vatId, addition)).id;
+			await createAddition(vatId, addition);
+			additionId = (await getOwnVat(vatId)).additions[0].id;
 		});
 
 		// Every action that touches an existing vat.

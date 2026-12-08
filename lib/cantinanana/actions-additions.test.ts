@@ -28,7 +28,7 @@ const { BIODYNAMIC, ORGANIC } = FermentationStandard;
 const HOUR_MS = 60 * 60 * 1000;
 const hoursAgo = (hours: number) => new Date(Date.now() - hours * HOUR_MS);
 
-describe("[Integration] additions recorded from an advice", () => {
+describe("[Integration] additions and the standard of the vat", () => {
 	let prisma: PrismaClient;
 	let vatId: string;
 
@@ -82,10 +82,11 @@ describe("[Integration] additions recorded from an advice", () => {
 
 	test("following an organic advice makes the vat organic, for good", async () => {
 		await showOrganicOptions(vatId);
-		const { id } = await createAddition(vatId, yeast, "ORGANIC_YEAST");
+		await createAddition(vatId, yeast, "ORGANIC_YEAST");
+		const id = (await getVat()).additions[0].id;
 		expect(await getVat()).toMatchObject({
 			standard: ORGANIC,
-			additions: [{ id, adviceLevel: ORGANIC }],
+			additions: [{ adviceLevel: ORGANIC }],
 		});
 
 		await hideOrganicOptions(vatId);
@@ -128,21 +129,70 @@ describe("[Integration] additions recorded from an advice", () => {
 		});
 	});
 
-	test("accepts yeast as biodynamic only if organic, in a vat stopped at 50 g/L or less", async () => {
-		const restart = (organic = true) =>
-			createAddition(vatId, { ...yeast, organic }, "RESTART_YEAST");
-		await createReading(vatId, { measuredAt: hoursAgo(48), mustWeight: 20 });
-		await createReading(vatId, { measuredAt: hoursAgo(24), mustWeight: 20 });
-		await expect(restart()).rejects.toThrow(Errors.INTERNAL_SERVER);
-		await createReading(vatId, { measuredAt: hoursAgo(3), sugarGL: 80 });
-		await expect(restart()).rejects.toThrow(Errors.INTERNAL_SERVER);
+	describe("yeast on a biodynamic vat", () => {
+		const unchanged = { standard: BIODYNAMIC, additions: [] };
 
-		await createReading(vatId, { measuredAt: hoursAgo(2), sugarGL: 40 });
-		await expect(restart(false)).rejects.toThrow(Errors.INTERNAL_SERVER);
-		await restart();
-		expect(await getVat()).toMatchObject({
-			standard: BIODYNAMIC,
-			additions: [{ adviceLevel: BIODYNAMIC, organic: true }],
+		// Within Demeter from an hour ago, for certified-organic yeast.
+		const stopAt40 = async () => {
+			await createReading(vatId, { measuredAt: hoursAgo(48), mustWeight: 20 });
+			await createReading(vatId, { measuredAt: hoursAgo(24), mustWeight: 20 });
+			await createReading(vatId, { measuredAt: hoursAgo(2), sugarGL: 40 });
+		};
+
+		test("is saved without a question only if organic, after a stop at 50 g/L or less", async () => {
+			expect(await createAddition(vatId, yeast)).toBe("ASK_STANDARD");
+			await stopAt40();
+			for (const advised of [undefined, "RESTART_YEAST"] as const) {
+				expect(
+					await createAddition(vatId, { ...yeast, organic: false }, advised),
+				).toBe("ASK_STANDARD");
+			}
+			expect(await getVat()).toMatchObject(unchanged);
+
+			expect(await createAddition(vatId, yeast, "RESTART_YEAST")).toBe("SAVED");
+			expect(await getVat()).toMatchObject({
+				standard: BIODYNAMIC,
+				additions: [{ adviceLevel: BIODYNAMIC, organic: true }],
+			});
+		});
+
+		test.each([
+			BIODYNAMIC,
+			ORGANIC,
+		])("makes the vat %s, as the grower answers", async (standard) => {
+			expect(await createAddition(vatId, yeast, undefined, standard)).toBe(
+				"SAVED",
+			);
+			expect(await getVat()).toMatchObject({
+				standard,
+				optedInAt: null,
+				additions: [{ adviceLevel: null }],
+			});
+		});
+
+		test("asks when an edit leaves the rule, and not again after that", async () => {
+			await stopAt40();
+			await createAddition(vatId, yeast, "RESTART_YEAST");
+			const { id } = (await getVat()).additions[0];
+			const notOrganic = { ...yeast, organic: false };
+
+			expect(await updateAddition(id, { ...yeast, dose: 20 })).toBe("SAVED");
+			expect(await updateAddition(id, notOrganic)).toBe("ASK_STANDARD");
+			expect((await getVat()).additions).toMatchObject([{ organic: true }]);
+
+			await updateAddition(id, notOrganic, BIODYNAMIC);
+			expect(await updateAddition(id, { ...notOrganic, dose: 25 })).toBe(
+				"SAVED",
+			);
+			expect(await getVat()).toMatchObject({
+				standard: BIODYNAMIC,
+				additions: [{ organic: false, dose: 25, adviceLevel: null }],
+			});
+
+			// Back within the rule, then out of it again.
+			await updateAddition(id, yeast);
+			await updateAddition(id, notOrganic, ORGANIC);
+			expect((await getVat()).standard).toBe(ORGANIC);
 		});
 	});
 });

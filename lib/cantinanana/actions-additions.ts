@@ -1,8 +1,15 @@
 "use server";
 
-import { FermentationStandard, type Prisma } from "@prisma/client";
+import {
+	type FermentationAddition,
+	FermentationAdditionKind,
+	FermentationStandard,
+	type Prisma,
+} from "@prisma/client";
+import z from "zod";
+import { Errors } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
-import { toAdditionData } from "./addition-data";
+import { type AdditionOutcome, toAdditionData } from "./addition-data";
 import {
 	ADVISED_ADDITIONS,
 	type AdvisedAddition,
@@ -17,20 +24,16 @@ import {
 	lockOwnLot,
 	runAsUser,
 } from "./own-lot";
-import { canRestartWithinDemeter } from "./sugar-test";
+import { isYeastWithinDemeter } from "./sugar-test";
 
-/**
- * Brought-in yeast stays within Demeter only if it is certified organic and the vat has
- * stopped with little sugar left. The vat's readings decide, not the page it was sent from.
- */
-async function assertRestartWithinDemeter(
-	tx: Prisma.TransactionClient,
-	lotId: string,
-	organic: boolean | undefined,
-) {
+const standardSchema = z.enum(FermentationStandard).optional();
+
+/** Checks yeast against Demeter's rule with the vat's own saved readings, not the page's. */
+async function getYeastCheck(tx: Prisma.TransactionClient, lotId: string) {
 	const vat = await tx.fermentation.findUniqueOrThrow({
 		where: { id: lotId },
 		select: {
+			standard: true,
 			color: true,
 			mode: true,
 			mustWeightUnit: true,
@@ -39,9 +42,30 @@ async function assertRestartWithinDemeter(
 			readings: { select: readingSelect, orderBy: readingOrder },
 		},
 	});
-	if (!organic || !canRestartWithinDemeter(vat, new Date())) {
-		throw new Error("This yeast is not within Demeter for this vat");
+	return {
+		isBiodynamic: vat.standard === FermentationStandard.BIODYNAMIC,
+		isOutsideDemeter: (
+			addition: Pick<FermentationAddition, "kind" | "organic" | "addedAt">,
+		) =>
+			addition.kind === FermentationAdditionKind.YEAST &&
+			!isYeastWithinDemeter(vat, addition),
+	};
+}
+
+/** The level of the advice an addition is recorded from, or null without one. */
+function getAdviceLevel(
+	advised: AdvisedAddition | undefined,
+	kind: FermentationAdditionKind,
+) {
+	const adviceId = advisedAdditionSchema.optional().parse(advised);
+	if (!adviceId) {
+		return null;
 	}
+	const advice = ADVISED_ADDITIONS[adviceId];
+	if (advice.kind !== kind) {
+		throw new Error("The addition is not the one advised");
+	}
+	return advice.level;
 }
 
 /** Following an organic advice makes the vat organic. The grower must have opted in. */
@@ -64,53 +88,110 @@ async function followOrganicAdvice(
 	}
 }
 
+/** Applies what the grower said the vat becomes. False if they have not been asked yet. */
+async function applyAnswer(
+	tx: Prisma.TransactionClient,
+	lotId: string,
+	answer: FermentationStandard | undefined,
+) {
+	if (answer === FermentationStandard.ORGANIC) {
+		await tx.fermentation.update({
+			where: { id: lotId },
+			data: { standard: answer },
+		});
+	}
+	return answer !== undefined;
+}
+
 /**
  * `advised` names the advice the addition is recorded from. Its level comes from the server's
- * own list, and the vat's standard changes together with the addition, or not at all.
+ * own list. `standard` is the grower's answer about yeast Demeter does not allow. The vat's
+ * standard changes together with the addition, or not at all.
  */
 export async function createAddition(
 	fermentationId: string,
 	input: AdditionInput,
 	advised?: AdvisedAddition,
+	standard?: FermentationStandard,
 ) {
 	return await runAsUser("creating addition", (userId) =>
-		prisma.$transaction(async (tx) => {
+		prisma.$transaction(async (tx): Promise<AdditionOutcome> => {
 			const lot = await lockOwnLot(tx, fermentationId, userId);
-			const addition = additionSchema.parse(input);
-			const adviceId = advisedAdditionSchema.optional().parse(advised);
-			const advice = adviceId && ADVISED_ADDITIONS[adviceId];
-
-			if (advice && advice.kind !== addition.kind) {
-				throw new Error("The addition is not the one advised");
-			}
-			if (adviceId === "RESTART_YEAST") {
-				await assertRestartWithinDemeter(tx, lot.id, addition.organic);
-			}
-			if (advice?.level === FermentationStandard.ORGANIC) {
+			const data = toAdditionData(additionSchema.parse(input));
+			const answer = standardSchema.parse(standard);
+			const level = getAdviceLevel(advised, data.kind);
+			const isOrganicAdvice = level === FermentationStandard.ORGANIC;
+			if (isOrganicAdvice) {
 				await followOrganicAdvice(tx, lot.id);
 			}
-			return await tx.fermentationAddition.create({
+
+			const { isBiodynamic, isOutsideDemeter } = await getYeastCheck(
+				tx,
+				lot.id,
+			);
+			const isOutside = isOutsideDemeter(data);
+			if (
+				isOutside &&
+				isBiodynamic &&
+				!(await applyAnswer(tx, lot.id, answer))
+			) {
+				return "ASK_STANDARD";
+			}
+			await tx.fermentationAddition.create({
 				data: {
-					...toAdditionData(addition),
-					adviceLevel: advice?.level,
+					...data,
+					// Yeast outside the rule did not follow a biodynamic advice.
+					adviceLevel: isOutside && !isOrganicAdvice ? null : level,
 					fermentationId: lot.id,
 				},
-				select: { id: true },
 			});
+			return "SAVED";
 		}),
 	);
 }
 
-// Editing or deleting an addition never changes the vat's standard: what went into an organic
-// vat was in it, even if its record is corrected or removed.
-export async function updateAddition(additionId: string, input: AdditionInput) {
-	await runAsUser("updating addition", async (userId) => {
-		const { count } = await prisma.fermentationAddition.updateMany({
-			where: { id: idSchema.parse(additionId), fermentation: { userId } },
-			data: toAdditionData(additionSchema.parse(input)),
-		});
-		assertFound(count);
-	});
+// Editing can make a vat organic, when it turns an addition into yeast Demeter does not allow.
+// Nothing makes it biodynamic again: what went into an organic vat was in it, even if its
+// record is corrected or removed.
+export async function updateAddition(
+	additionId: string,
+	input: AdditionInput,
+	standard?: FermentationStandard,
+) {
+	return await runAsUser("updating addition", (userId) =>
+		prisma.$transaction(async (tx): Promise<AdditionOutcome> => {
+			const saved = await tx.fermentationAddition.findFirst({
+				where: { id: idSchema.parse(additionId), fermentation: { userId } },
+			});
+			if (!saved) {
+				throw new Error(Errors.RESOURCE_NOT_FOUND);
+			}
+			const data = toAdditionData(additionSchema.parse(input));
+			const answer = standardSchema.parse(standard);
+
+			const { isBiodynamic, isOutsideDemeter } = await getYeastCheck(
+				tx,
+				saved.fermentationId,
+			);
+			// Yeast that was already outside the rule was settled when it was recorded.
+			const leavesRule =
+				isBiodynamic && isOutsideDemeter(data) && !isOutsideDemeter(saved);
+			if (
+				leavesRule &&
+				!(await applyAnswer(tx, saved.fermentationId, answer))
+			) {
+				return "ASK_STANDARD";
+			}
+			await tx.fermentationAddition.update({
+				where: { id: saved.id },
+				data: {
+					...data,
+					...(leavesRule && { adviceLevel: null }),
+				},
+			});
+			return "SAVED";
+		}),
+	);
 }
 
 export async function deleteAddition(additionId: string) {
