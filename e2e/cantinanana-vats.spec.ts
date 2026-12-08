@@ -1,14 +1,19 @@
 import type { Page } from "@playwright/test";
 import { expectCantinananaHome } from "./support/app-switcher";
+import { getChartSummary, getDataset } from "./support/chart";
 import { expect, test } from "./support/test";
 
-/** Yesterday, as a date field wants it. */
-function yesterday() {
+/** A past day, as a date field wants it. */
+function daysAgo(days: number) {
 	const date = new Date();
-	date.setDate(date.getDate() - 1);
+	date.setDate(date.getDate() - days);
 	const pad = (value: number) => String(value).padStart(2, "0");
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+/** The list of additions, not their markers on the curve. */
+const getAdditions = (page: Page) =>
+	page.getByRole("list", { name: "Additions" }).getByRole("listitem");
 
 async function answerRequiredQuestions(page: Page, name: string) {
 	await page.goto("/en/cantinanana");
@@ -16,7 +21,7 @@ async function answerRequiredQuestions(page: Page, name: string) {
 	const questions = page.getByRole("dialog", { name: "New vat" });
 	await questions.getByLabel("Name of the vat").fill(name);
 	await questions.getByRole("radio", { name: "Red" }).click();
-	await questions.getByLabel("Grapes picked on").fill(yesterday());
+	await questions.getByLabel("Grapes picked on").fill(daysAgo(1));
 	await questions.getByLabel("Must weight").fill("21,5");
 	await questions.getByLabel("Temperature").fill("20");
 	return questions;
@@ -94,7 +99,7 @@ test("creates a vat, then adds, edits and deletes a reading and adds an addition
 	await newAddition.getByRole("button", { name: "Save" }).click();
 	await expect(newAddition).toBeHidden();
 	await expect(
-		page.getByRole("listitem").filter({ hasText: "Yeast hulls" }),
+		getAdditions(page).filter({ hasText: "Yeast hulls" }),
 	).toContainText("30 g/hL");
 
 	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
@@ -128,7 +133,7 @@ test("asks about the yeast and saves metabisulfite as SO₂", async ({
 	await expect(
 		page.getByRole("heading", { level: 1, name: "Vat 2" }),
 	).toBeVisible();
-	const additions = page.getByRole("main").getByRole("listitem");
+	const additions = getAdditions(page);
 	await expect(additions).toHaveCount(2);
 	await expect(additions.filter({ hasText: "Yeast" })).toContainText("20 g/hL");
 	const so2 = additions.filter({ hasText: "SO₂" });
@@ -144,4 +149,62 @@ test("asks about the yeast and saves metabisulfite as SO₂", async ({
 	await editAddition.getByRole("button", { name: "Save" }).click();
 	await expect(editAddition).toBeHidden();
 	await expect(so2).toContainText("5.76 g/hL");
+});
+
+test("draws the curve and moves the vat between groups with its status", async ({
+	page,
+}) => {
+	const questions = await answerRequiredQuestions(page, "Vat 3");
+	await questions.getByLabel("Grapes picked on").fill(daysAgo(3));
+	await questions.getByLabel("Fermentation started on").fill(daysAgo(3));
+	await questions.getByRole("button", { name: "Continue" }).click();
+	await page
+		.getByRole("dialog", { name: "Add details" })
+		.getByRole("button", { name: "Skip" })
+		.click();
+
+	const status = page.getByRole("list", { name: "Status" });
+	const curve = page.getByRole("figure", {
+		name: "Must weight and temperature by day",
+	});
+	await expect(status).toContainText("Too few readings");
+	await expect(curve).toBeVisible();
+
+	// Three days later: enough to say how it is going.
+	await page.getByRole("button", { name: "Add reading" }).click();
+	const newReading = page.getByRole("dialog", { name: "New reading" });
+	await newReading.getByLabel("Must weight").fill("16");
+	await newReading.getByLabel("Temperature").fill("25");
+	await newReading.getByRole("button", { name: "Save" }).click();
+	await expect(newReading).toBeHidden();
+	await expect(status).toContainText("Normal");
+	await expect(
+		page.getByText("The last must weight is inside the normal band."),
+	).toBeVisible();
+	const summary = await getChartSummary(curve);
+	expect(getDataset(summary, "Must weight")?.data).toEqual([21.5, 16]);
+	expect(getDataset(summary, "Temperature")?.data).toEqual([20, 25]);
+
+	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
+	const normal = page.getByRole("region", { name: "Normal" });
+	const toCheck = page.getByRole("region", { name: "To check" });
+	await expect(toCheck).toHaveCount(0);
+	await normal.getByRole("link", { name: /Vat 3/ }).click();
+
+	// Too hot: the status changes, and the vat needs checking.
+	await page
+		.getByRole("button", { name: /^Edit the reading/ })
+		.first()
+		.click();
+	const editReading = page.getByRole("dialog", { name: "Edit reading" });
+	await editReading.getByLabel("Temperature").fill("33");
+	await editReading.getByRole("button", { name: "Save" }).click();
+	await expect(editReading).toBeHidden();
+	await expect(status).toContainText("Much too hot");
+
+	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
+	await expect(toCheck.getByRole("link", { name: /Vat 3/ })).toContainText(
+		"Much too hot",
+	);
+	await expect(normal).toHaveCount(0);
 });

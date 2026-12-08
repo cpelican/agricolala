@@ -6,11 +6,13 @@ import type { SubstanceData } from "../types";
 import { useTranslations } from "@/contexts/translations-context";
 import { GRAMS_PER_KILOGRAM } from "@/lib/constants";
 import type { ChartData, ChartOptions } from "chart.js";
-import { ChartSkeleton } from "./chart-wrapper";
+import { ChartSkeleton } from "@/components/ui/chart-wrapper";
 
 const ChartWrapper = dynamic(
 	() =>
-		import("./chart-wrapper").then((mod) => ({ default: mod.ChartWrapper })),
+		import("@/components/ui/chart-wrapper").then((mod) => ({
+			default: mod.ChartWrapper,
+		})),
 	{
 		ssr: false,
 		loading: () => <ChartSkeleton />,

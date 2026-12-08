@@ -19,7 +19,7 @@ Files the feature reads from, extends or copies patterns from.
 | Substances | [lib/substance-helpers.ts](../lib/substance-helpers.ts), [lib/product-dose-to-grams.ts](../lib/product-dose-to-grams.ts) | Last copper and sulfur applications before harvest |
 | Navigation (agricolala side) | [lib/app-shell.ts](../lib/app-shell.ts), [components/layout/bottom-navigation.tsx](../components/layout/bottom-navigation.tsx), [components/layout/sidebar-navigation.tsx](../components/layout/sidebar-navigation.tsx) | A link to cantinanana from agricolala: the app switcher in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) |
 | Routes | [app/[lang]/(app)/treatments/page.tsx](../app/%5Blang%5D/%28app%29/treatments/page.tsx), [app/[lang]/(app)/parcels/[parcelId]/page.tsx](../app/%5Blang%5D/%28app%29/parcels/%5BparcelId%5D/page.tsx) | List and detail page patterns for `/cantinanana/fermentations` and `/cantinanana/fermentations/[id]` |
-| Charts | [components/ui/chart.tsx](../components/ui/chart.tsx) (Recharts), [components/substances/chart-wrapper.tsx](../components/substances/chart-wrapper.tsx) (Chart.js) | The fermentation curve |
+| Charts | [components/ui/chart-wrapper.tsx](../components/ui/chart-wrapper.tsx) (Chart.js) | The fermentation curve |
 | Dialogs | [components/phenology/update-stage-dialog.tsx](../components/phenology/update-stage-dialog.tsx), [components/treatments/add-treatment-dialog-form.tsx](../components/treatments/add-treatment-dialog-form.tsx) | Modal + form patterns for "Add reading" / "Add addition" |
 | Translations | [locales/en.json](../locales/en.json), [locales/it.json](../locales/it.json), [lib/i18n](../lib/i18n) | New keys under `cantinanana.*` |
 | Tests | [e2e/TESTING.md](../e2e/TESTING.md), [e2e/phenology-stage.spec.ts](../e2e/phenology-stage.spec.ts), [lib/phenology.test.ts](../lib/phenology.test.ts) | E2e and unit test patterns |
@@ -84,12 +84,12 @@ Review of this doc (product owner, 4 Nov and 7 Dec 2026):
 
 ## Status
 
-As of 8 Dec 2026. PR 1 is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
+As of 8 Dec 2026. PR 1 is merged and PR 2 is in review. The first version is scoped down to **plotting the fermentation against a "normal" curve and advising when to add substances** (product owner, 30 Oct 2026); everything else is "Later".
 
 | Phase | PR | State |
 | --- | --- | --- |
-| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | In review |
-| v1 · PR 2 — curve with the "normal fermentation" band and status chip | — | Not started |
+| v1 · PR 1 — models, lot creation, readings and additions, list and lot pages | [#124](https://github.com/cpelican/agricolala/pull/124) | Merged |
+| v1 · PR 2 — curve with the "normal fermentation" band and status chip | [#126](https://github.com/cpelican/agricolala/pull/126) | In review |
 | v1 · PR 3 — advice on when to add substances (advice ladder, SO₂ timing) | — | Not started |
 | Later — season summary, botrytis in the catalogue, SO₂ analyses, water balance | — | Not planned yet |
 
@@ -138,6 +138,7 @@ Findings from English, Italian and French sources. Numbers are given with their 
 - Start: an inoculated must should start quickly with ~1–2 × 10⁶ yeast cells/mL (OIV 631-2020); spontaneous fermentations are led by non-*Saccharomyces* yeasts for the first ~5 days and start more slowly (Italian sources above), but none of these gives a number for the delay.
 - **Measured spontaneous curves:** López et al. 2000 plot eight small-scale spontaneous fermentations of Viura white juice (four conditions, with and without yeast hulls). Read off their figure 1, so approximate: at 18 °C the normal ones started dropping after about 2–4 days and levelled off after 12 (1998) to 19 days (1996); at 30 °C the drop started after 1–2 days but the fermentation got stuck. The 1997 one dropped slowly from the first days and still had 48.8 g/L of sugar after 42 days. The juice was heavily clarified and had 6 g/hL of SO₂. The °Brix were read with a refractometer, so their values can't be compared with a hydrometer's.
 - **Reference shape (AWRI, Fermentation calculator):** a chart of an "optimal fermentation" next to a delayed, a slow and a stuck one. It starts slowly, drops steeply, then flattens: from 13 °Baumé to 0 in about 250 hours. AWRI gives 7–14 days as optimal and about 1 °Baumé a day as the usual target. It is a guide drawing, not a fit on measured data.
+- **Cool whites can pause and still finish (Parpinello et al. 2020):** small-scale Chardonnay fermentations (3 L flasks in 2014) with added yeast. Read off their figure 2a, so approximate: at 10 °C, with *S. cerevisiae* and no added nitrogen, the CO₂ loss hardly moved from day 16 (59.5 g/L) to day 20 (59.8 g/L), then rose again to about 71 g/L, and the wine finished at 1.9 g/L of sugar. The authors call a fermentation complete only after four days in a row without weight change. **Limits:** they do not comment on the pause; it shows in one condition (mean of two flasks), at 10 °C, below our 12–18 °C range for whites. It supports waiting longer, not the exact number of days.
 - **Added yeast vs spontaneous, same must (UC Davis, Problem Fermentations):** a Grenache must at 26 °Brix and 20 °C was dry on day 14 with a commercial yeast; left to ferment spontaneously it also went dry, but took about a week more. Sugar falls in two roughly straight phases with added yeast, and three in the spontaneous one.
 - **Late spontaneous starts (UC Davis):** depending on how many *Saccharomyces* are present, spontaneous fermentations may take 7 to 10 days or longer to start, especially after SO₂, and can still finish well.
 - **Implication:** the "normal" band uses AWRI's shape, stretched to the durations above, with a week more for spontaneous lots. Shape and durations are sourced; combining them is our proposal. It is labelled experimental and tuned on the first vintage's real curves.
@@ -535,7 +536,7 @@ The shape is read off AWRI's chart (approximate). The constants carry their sour
  * AWRI, Fermentation calculator,
  * https://www.awri.com.au/industry_support/winemaking_resources/wine_fermentation/fermentation_calculator/
  */
-export const NORMAL_DROP_SHARE = [
+const NORMAL_DROP_SHARE = [
   0, 0.04, 0.11, 0.23, 0.38, 0.53, 0.69, 0.82, 0.92, 0.96, 1,
 ] as const;
 ```
@@ -544,7 +545,7 @@ Between two points the curve is a straight line. Density at time *t* = first den
 
 ### Curve checks (`lib/cantinanana/fermentation-curve.ts`)
 
-Pure functions over the readings, unit-tested like `lib/phenology.ts`. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is two readings in a row less than 1 °Oe apart and at least 12 h apart (proposal), so two readings taken minutes apart never count as one.
+Pure functions over the readings, unit-tested like `lib/phenology.ts`. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is a drop of less than 1 °Oe, or a rise, between two readings at least 12 h apart (proposal), so two readings taken minutes apart never count as one. With sugar left, a white only counts as stopped once the plateau has lasted four days: less than 1 °Oe since a reading at least 96 h older.
 
 Two values are used by several checks:
 
@@ -553,9 +554,9 @@ Two values are used by several checks:
 
 | Check | Rule (proposal) | Source |
 | --- | --- | --- |
-| Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous) | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
+| Not started | No drop since the first reading after 48 h (inoculated), 72 h (pied de cuve) or 120 h (spontaneous), and the last reading is not dropping either (a must can get sweeter after the first one). Before that, a total drop under 3 °Oe is still a normal start, so one step of the hydrometer never leads to "Stopped" | Windows to validate; spontaneous starts slower (Italian sources; up to about 4 days in López et al. 2000) |
 | Slowing | Daily drop below ⅓ of the best daily drop so far while density > 1.010 | Idea from AWRI "see the slowdown before the stop"; thresholds to validate. Known false alarm: UC Davis' healthy spontaneous curve has one very fast day, after which this rule would say "Slowing". The only effect is level 1 advice |
-| Stopped / stuck | Plateau with density > 1.000, once the drop has started (before that, "Not started" applies) | BNIC plateau rule |
+| Stopped / stuck | Plateau with density > 1.000, once the drop has started (before that, "Not started" applies). Whites: only after four days; until then "Slowing" can show above 1.010, and nothing below it | BNIC plateau rule; four days for whites from Parpinello et al. 2020. Rosés keep the short rule: no source for them yet |
 | Finished? | Plateau with density ≤ 1.000: "confirm with a sugar test (< 2 g/L)" | BNIC |
 | Temperature | Range shaded on the chart: white 12–18 °C, rosé 14–20 °C (proposal), red 20–28 °C. "Too cold" below the range; for whites a note that activity drops below 15 °C. "Too hot" above the range for whites and rosés; for reds warn above 30 °C, alert above 32 °C | AWRI; Vinetur; Réussir Vigne |
 | pH | Warn at ≤ 3.0 | AWRI |
@@ -606,7 +607,7 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 - List page ("Vasche"): lots grouped into **Da controllare** (not normal: not started, too hot, too cold, stuck, slowing) and **Nella norma**; each card shows name, colour, mode, day and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New vat" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
 - Lot page:
   - Header with status chip and the current hint.
-  - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Recharts via `components/ui/chart.tsx`.
+  - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Chart.js via `components/ui/chart-wrapper.tsx`, with must weight in the upper part of the chart and temperature below it, so the two shaded ranges never overlap.
   - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH, optional sugar test (g/L). Big numeric inputs for wet hands.
   - "New addition" dialog: kind, product, dose (g/hL; % of volume for a pied de cuve).
   - Readings and additions can be edited (same dialogs, filled in) and deleted.
@@ -693,6 +694,7 @@ Pages opened for this doc (as of 25 Oct 2026):
 27. [UC Davis Viticulture and Enology — Problem Fermentations](https://wine.ucdavis.edu/industry-info/enology/fermentation-management-guides/wine-fermentation/problem-fermentations) (opened 7 Dec 2026)
 28. [OIV — International Code of Oenological Practices, II.2.1.1 Oxygenation](https://www.oiv.int/node/2225/download/pdf) (opened 7 Dec 2026)
 29. [Rosenfeld, Beauvoit, Blondin, Salmon (2003) — Oxygen consumption by anaerobic *Saccharomyces cerevisiae* under enological conditions: effect on fermentation kinetics, *Applied and Environmental Microbiology*](https://pmc.ncbi.nlm.nih.gov/articles/PMC152411/) (opened 7 Dec 2026)
+30. [Parpinello, Ricci, Folegatti, Patrignani, Lanciotti, Versari (2020) — Unraveling the potential of cryotolerant *Saccharomyces eubayanus* in Chardonnay white wine production, *LWT* 134:110183 (accepted manuscript)](https://cris.unibo.it/bitstream/11585/794538/1/pre%20proof.pdf) (opened 8 Dec 2026)
 
 Abstract only (full text unreachable):
 

@@ -1,7 +1,9 @@
 import { ChevronLeft } from "lucide-react";
 import { notFound } from "next/navigation";
 import { AdditionsSection } from "@/components/cantinanana/additions-section";
+import { CurveSection } from "@/components/cantinanana/curve-section";
 import { ReadingsSection } from "@/components/cantinanana/readings-section";
+import { VatStatus } from "@/components/cantinanana/vat-status";
 import { VatSummary } from "@/components/cantinanana/vat-summary";
 import { VatType } from "@/components/cantinanana/vat-type";
 import { Header } from "@/components/layout/header";
@@ -43,6 +45,7 @@ export default async function FermentationPage({
 			{/* Room at the bottom for the floating "Add reading" button. */}
 			<div className="flex flex-col gap-4 px-4 pb-24">
 				<VatType vat={vat} locale={locale} texts={texts} />
+				<VatStatus vat={vat} texts={texts} />
 				{lastReading && (
 					<p className="m-0 flex flex-col gap-0.5">
 						<span className="text-[13px] leading-[18px] text-neutral-600">
@@ -54,6 +57,7 @@ export default async function FermentationPage({
 						</span>
 					</p>
 				)}
+				<CurveSection vat={vat} texts={texts} />
 				<ReadingsSection vat={vat} />
 				<AdditionsSection vat={vat} />
 				<VatSummary vat={vat} locale={locale} texts={texts} />

@@ -1,4 +1,4 @@
-import { ChartSkeleton } from "@/components/substances/chart-wrapper";
+import { ChartSkeleton } from "@/components/ui/chart-wrapper";
 import { HeaderSkeleton } from "@/components/layout/header-skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";

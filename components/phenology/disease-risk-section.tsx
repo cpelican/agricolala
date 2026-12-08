@@ -7,11 +7,9 @@ import {
 import { Info } from "lucide-react";
 import { Suspense, use } from "react";
 import { StageIcon } from "@/components/phenology/stage-icon";
-import {
-	ExperimentalLabel,
-	useDiseaseLabel,
-} from "@/components/substances/disease-badges";
+import { useDiseaseLabel } from "@/components/substances/disease-badges";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ExperimentalLabel } from "@/components/ui/experimental-label";
 import {
 	Popover,
 	PopoverContent,
