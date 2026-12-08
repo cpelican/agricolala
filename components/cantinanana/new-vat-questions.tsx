@@ -84,7 +84,11 @@ export function NewVatQuestions({ form, onChange, errors }: NewVatStepProps) {
 					value={form.startedOn}
 					onChange={(startedOn) => onChange({ startedOn })}
 					hint={newVat.startedAtHint}
-					error={errors.has("startedAt") && texts.errors.date}
+					error={
+						(errors.has("startedAt") && texts.errors.date) ||
+						(errors.has("startBeforeHarvest") &&
+							texts.errors.startBeforeHarvest)
+					}
 				/>
 			</div>
 			<fieldset className="m-0 flex min-w-0 flex-col gap-4 border-0 p-0">

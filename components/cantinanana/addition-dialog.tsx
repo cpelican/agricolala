@@ -51,19 +51,23 @@ export function AdditionDialog({
 	const { translations, locale } = useTranslations();
 	const texts = translations.cantinanana;
 	const { save, isSaving } = useSave();
-	const { getMoment, ...momentField } = useMomentField(addition?.addedAt);
+	const [errors, setErrors] = useState<ReadonlySet<string>>(new Set());
+	const { getMoment, ...momentField } = useMomentField(addition?.addedAt, () =>
+		setErrors(new Set()),
+	);
 	const [kind, setKind] = useState(
 		addition?.kind ?? FermentationAdditionKind.YEAST_HULLS,
 	);
 	const [productName, setProductName] = useState(addition?.productName ?? "");
 	const [dose, setDose] = useState(toNumberInput(addition?.dose, locale));
-	// A saved dose is already SO₂ (D10).
 	const [so2Form, setSo2Form] = useState<So2Form>("SO2");
 	const [isOrganic, setIsOrganic] = useState(addition?.organic ?? false);
-	const [errors, setErrors] = useState<ReadonlySet<string>>(new Set());
 
 	const isPiedDeCuve = kind === FermentationAdditionKind.PIED_DE_CUVE;
 	const isSo2 = kind === FermentationAdditionKind.SO2;
+	// Already converted to SO₂ (D10): asking again what was weighed would convert it twice.
+	const isSavedSo2Dose =
+		addition?.kind === FermentationAdditionKind.SO2 && addition.dose !== null;
 
 	const changeDose = (typed: string) => {
 		setErrors(new Set());
@@ -139,6 +143,7 @@ export function AdditionDialog({
 			{isSo2 && (
 				<So2DoseFields
 					isOptional
+					isAlreadySo2={isSavedSo2Dose}
 					form={so2Form}
 					onFormChange={setSo2Form}
 					dose={dose}
@@ -168,7 +173,10 @@ export function AdditionDialog({
 				label={texts.additions.product}
 				maxLength={100}
 				value={productName}
-				onChange={setProductName}
+				onChange={(typed) => {
+					setErrors(new Set());
+					setProductName(typed);
+				}}
 				error={errors.has("productName") && texts.errors.product}
 			/>
 			{kind === FermentationAdditionKind.YEAST && (

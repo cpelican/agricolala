@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/contexts/translations-context";
 import { createFermentation } from "@/lib/cantinanana/actions-fermentations";
+import { toDayInput } from "@/lib/cantinanana/date-inputs";
 import { createFermentationSchema } from "@/lib/cantinanana/fermentation-schemas";
 import { getIssuePaths } from "@/lib/cantinanana/issue-paths";
 import { FOOTER_BUTTON, FormDialog } from "./form-dialog";
@@ -51,7 +52,12 @@ export function NewVatDialog({
 			details: hasDetails ? toDetails(form) : undefined,
 		};
 		const result = createFermentationSchema.safeParse(answers);
-		setErrors(result.success ? noErrors : getIssuePaths(result.error));
+		const issues = result.success ? noErrors : getIssuePaths(result.error);
+		if (form.harvestedOn > toDayInput(new Date())) {
+			setErrors(new Set([...issues, "harvestedAt"]));
+			return null;
+		}
+		setErrors(issues);
 		return result.success ? result.data : null;
 	};
 

@@ -1,6 +1,10 @@
 "use server";
 
-import { FermentationAdditionKind, type MustWeightUnit } from "@prisma/client";
+import {
+	FermentationAdditionKind,
+	type MustWeightUnit,
+	type Prisma,
+} from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import z from "zod";
 import { Errors, isAccessError } from "@/lib/constants";
@@ -48,8 +52,12 @@ function assertFound(count: number) {
 	}
 }
 
-async function getOwnLot(fermentationId: string, userId: string) {
-	const lot = await prisma.fermentation.findFirst({
+async function getOwnLot(
+	db: Prisma.TransactionClient,
+	fermentationId: string,
+	userId: string,
+) {
+	const lot = await db.fermentation.findFirst({
 		where: { id: idSchema.parse(fermentationId), userId },
 		select: { id: true, mustWeightUnit: true },
 	});
@@ -105,14 +113,19 @@ export async function createReading(
 	input: ReadingInput,
 	unit?: MustWeightUnit,
 ) {
-	return await runAsUser("creating reading", async (userId) => {
-		const lot = await getOwnLot(fermentationId, userId);
-		const mustWeightUnit = mustWeightUnitSchema.parse(
-			unit ?? lot.mustWeightUnit,
-		);
-		const reading = readingSchema(mustWeightUnit).parse(input);
+	return await runAsUser("creating reading", (userId) =>
+		prisma.$transaction(async (tx) => {
+			// One at a time per vat: two first readings must not save two units.
+			await tx.$queryRaw`
+				SELECT "id" FROM "Fermentation"
+				WHERE "id" = ${idSchema.parse(fermentationId)} AND "userId" = ${userId}
+				FOR UPDATE`;
+			const lot = await getOwnLot(tx, fermentationId, userId);
+			const mustWeightUnit = mustWeightUnitSchema.parse(
+				unit ?? lot.mustWeightUnit,
+			);
+			const reading = readingSchema(mustWeightUnit).parse(input);
 
-		return await prisma.$transaction(async (tx) => {
 			if (mustWeightUnit !== lot.mustWeightUnit) {
 				const { count } = await tx.fermentation.updateMany({
 					where: { id: lot.id, readings: { none: {} } },
@@ -126,8 +139,8 @@ export async function createReading(
 				data: { ...reading, fermentationId: lot.id },
 				select: { id: true },
 			});
-		});
-	});
+		}),
+	);
 }
 
 export async function updateReading(readingId: string, input: ReadingInput) {
@@ -176,7 +189,7 @@ export async function createAddition(
 	input: AdditionInput,
 ) {
 	return await runAsUser("creating addition", async (userId) => {
-		const lot = await getOwnLot(fermentationId, userId);
+		const lot = await getOwnLot(prisma, fermentationId, userId);
 		return await prisma.fermentationAddition.create({
 			data: {
 				...toAdditionData(additionSchema.parse(input)),

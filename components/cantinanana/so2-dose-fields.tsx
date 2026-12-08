@@ -15,6 +15,7 @@ export function So2DoseFields({
 	onDoseChange,
 	hasError,
 	isOptional,
+	isAlreadySo2 = false,
 }: {
 	form: So2Form;
 	onFormChange: (form: So2Form) => void;
@@ -22,10 +23,13 @@ export function So2DoseFields({
 	onDoseChange: (dose: string) => void;
 	hasError: boolean;
 	isOptional?: boolean;
+	/** A saved dose: shown as SO₂, without asking what was weighed. */
+	isAlreadySo2?: boolean;
 }) {
 	const { translations, locale } = useTranslations();
 	const {
 		additions,
+		additionKinds,
 		doseUnits,
 		errors,
 		so2Forms: labels,
@@ -34,16 +38,22 @@ export function So2DoseFields({
 
 	return (
 		<>
-			<ChoiceField
-				label={additions.so2Form}
-				className="grid-cols-2"
-				choices={so2Forms.map((value) => ({ value, label: labels[value] }))}
-				value={form}
-				onChange={(picked) => picked && onFormChange(picked)}
-			/>
+			{!isAlreadySo2 && (
+				<ChoiceField
+					label={additions.so2Form}
+					className="grid-cols-2"
+					choices={so2Forms.map((value) => ({ value, label: labels[value] }))}
+					value={form}
+					onChange={(picked) => picked && onFormChange(picked)}
+				/>
+			)}
 			<NumberField
 				label={additions.dose}
-				suffix={doseUnits.G_PER_HL}
+				suffix={
+					isAlreadySo2
+						? `${doseUnits.G_PER_HL} ${additionKinds.SO2}`
+						: doseUnits.G_PER_HL
+				}
 				isOptional={isOptional}
 				value={dose}
 				onChange={onDoseChange}

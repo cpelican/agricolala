@@ -37,7 +37,11 @@ export function ReadingDialog({
 	const { translations, locale } = useTranslations();
 	const texts = translations.cantinanana;
 	const { save, isSaving } = useSave();
-	const { getMoment, ...momentField } = useMomentField(reading?.measuredAt);
+	const [errors, setErrors] = useState<ReadonlySet<string>>(new Set());
+	const { getMoment, ...momentField } = useMomentField(
+		reading?.measuredAt,
+		() => setErrors(new Set()),
+	);
 	const [unit, setUnit] = useState(vat.mustWeightUnit);
 	const [values, setValues] = useState({
 		mustWeight: toMustWeightInput(reading?.mustWeight, unit, locale),
@@ -45,7 +49,6 @@ export function ReadingDialog({
 		ph: toNumberInput(reading?.ph, locale),
 		sugar: toNumberInput(reading?.sugarGL, locale),
 	});
-	const [errors, setErrors] = useState<ReadonlySet<string>>(new Set());
 
 	const setValue = (field: keyof typeof values) => (value: string) => {
 		setErrors(new Set());
@@ -104,7 +107,13 @@ export function ReadingDialog({
 		>
 			{/* The unit is fixed once the vat has readings (D1). */}
 			{!vat.hasReadings && (
-				<MustWeightUnitField value={unit} onChange={setUnit} />
+				<MustWeightUnitField
+					value={unit}
+					onChange={(picked) => {
+						setErrors(new Set());
+						setUnit(picked);
+					}}
+				/>
 			)}
 			<MustWeightField
 				unit={unit}

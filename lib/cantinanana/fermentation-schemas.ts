@@ -16,10 +16,17 @@ import { isPlausibleMustWeight, normalizeMustWeight } from "./must-weight";
 const MINUTE_MS = 60_000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
 
+// Stops a mistyped year: "26" in a date field is the year 0026.
+const isRecentYear = (date: Date) => date.getUTCFullYear() >= 2000;
+
 // A phone's clock can be slightly ahead of the server's.
 const pastInstant = z
 	.date()
-	.refine((date) => date.getTime() <= Date.now() + 5 * MINUTE_MS);
+	.refine((date) => date.getTime() <= Date.now() + 5 * MINUTE_MS)
+	.refine(isRecentYear);
+
+// A vat can start before the last picking day, but not by this much.
+const MAX_START_BEFORE_HARVEST_MS = 14 * DAY_MS;
 
 const temperatureC = z.number().min(-5).max(50);
 const ph = z.number().min(2).max(5);
@@ -110,7 +117,7 @@ const detailsSchema = z
 					.object({
 						kind: z.literal(FermentationAdditionKind.SO2),
 						addedAt: pastInstant,
-						dose: doseGPerHl,
+						dose: doseGPerHl.optional(),
 						so2Form,
 					})
 					.strict(),
@@ -140,12 +147,12 @@ export const createFermentationSchema = z
 			.enum(FermentationStandard)
 			.default(FermentationStandard.BIODYNAMIC),
 		// A calendar day, kept at midnight UTC whatever the grower's time zone. Somewhere
-		// on Earth it is already tomorrow.
+		// on Earth it is already tomorrow; the dialog compares with the grower's own day.
 		harvestedAt: z.iso
 			.date()
 			.transform((day) => new Date(day))
 			.refine((date) => date.getTime() <= Date.now() + DAY_MS)
-			.refine((date) => date.getUTCFullYear() >= 2000),
+			.refine(isRecentYear),
 		startedAt: pastInstant,
 		mustWeightUnit: mustWeightUnitSchema,
 		mustWeight: z.number(),
@@ -161,6 +168,12 @@ export const createFermentationSchema = z
 		({ mustWeight, mustWeightUnit }) =>
 			isPlausibleMustWeight(mustWeight, mustWeightUnit),
 		{ path: ["mustWeight"] },
+	)
+	.refine(
+		({ harvestedAt, startedAt }) =>
+			harvestedAt.getTime() - startedAt.getTime() <=
+			MAX_START_BEFORE_HARVEST_MS,
+		{ path: ["startBeforeHarvest"] },
 	)
 	.refine(
 		({ mode, details }) =>

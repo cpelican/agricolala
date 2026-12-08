@@ -210,7 +210,8 @@
 		"errors": {
 			"name": "Donnez un nom à la cuve",
 			"color": "Choisissez une couleur",
-			"date": "Choisissez une date, pas dans le futur",
+			"date": "Choisissez une date entre 2000 et aujourd’hui",
+			"startBeforeHarvest": "Plus de deux semaines avant la récolte. Vérifiez les deux dates.",
 			"mustWeight": "Saisissez une valeur qui correspond à l’unité",
 			"temperature": "Entre −5 et 50 °C",
 			"ph": "Entre 2 et 5",

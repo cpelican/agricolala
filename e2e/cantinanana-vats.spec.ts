@@ -130,5 +130,17 @@ test("asks about the yeast and saves metabisulfite as SO₂", async ({
 	const additions = page.getByRole("main").getByRole("listitem");
 	await expect(additions).toHaveCount(2);
 	await expect(additions.filter({ hasText: "Yeast" })).toContainText("20 g/hL");
-	await expect(additions.filter({ hasText: "SO₂" })).toContainText("5.76 g/hL");
+	const so2 = additions.filter({ hasText: "SO₂" });
+	await expect(so2).toContainText("5.76 g/hL");
+
+	// Already SO₂: editing must not convert it again.
+	await so2.getByRole("button", { name: /^Edit/ }).click();
+	const editAddition = page.getByRole("dialog", { name: "Edit addition" });
+	await expect(editAddition.getByLabel("Dose")).toHaveValue("5.76");
+	await expect(
+		editAddition.getByRole("radio", { name: "Metabisulfite" }),
+	).toHaveCount(0);
+	await editAddition.getByRole("button", { name: "Save" }).click();
+	await expect(editAddition).toBeHidden();
+	await expect(so2).toContainText("5.76 g/hL");
 });

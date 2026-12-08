@@ -34,7 +34,7 @@ export const getInitialForm = (unit: MustWeightUnit) => ({
 	grapeHealth: noAnswer<GrapeHealth>(),
 	sorting: noAnswer<GrapeSorting>(),
 	protection: noAnswer<Protection>(),
-	protectedOn: "",
+	protectedOn: noAnswer<string>(),
 	so2Form: answer<So2Form>("SO2"),
 	so2Dose: "",
 	piedDeCuveOn: "",
@@ -61,9 +61,10 @@ export const toRequiredAnswers = (form: NewVatForm) => ({
 	temperatureC: parseDecimal(form.temperature),
 });
 
-// Grapes are crushed when they are picked, unless the grower says otherwise.
+// Grapes are crushed when they are picked, unless the grower says otherwise. An emptied
+// field stays empty: browsers also send "" while a date is being typed.
 export const getProtectedOn = (form: NewVatForm) =>
-	form.protectedOn || form.harvestedOn;
+	form.protectedOn ?? form.harvestedOn;
 
 function toProtection(form: NewVatForm) {
 	const addedAt = dayToInstant(getProtectedOn(form));

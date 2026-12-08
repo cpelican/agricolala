@@ -188,6 +188,36 @@ describe("[Integration] fermentation actions", () => {
 			expect(await prisma.fermentation.count()).toBe(0);
 		});
 
+		test("saves SO₂ without a dose", async () => {
+			const { id } = await createFermentation({
+				...requiredAnswers,
+				details: {
+					protection: { kind: "SO2", addedAt: startedAt, so2Form: "SO2" },
+				},
+			});
+			expect((await getOwnVat(id)).additions).toMatchObject([
+				{ kind: FermentationAdditionKind.SO2, dose: null, doseUnit: null },
+			]);
+		});
+
+		test.each([
+			{ why: "a mistyped year", start: "0026-09-20T10:00:00Z" },
+			{ why: "weeks before the picking", start: "2026-08-20T10:00:00Z" },
+		])("refuses a start with $why", async ({ start }) => {
+			await expect(
+				createFermentation({ ...requiredAnswers, startedAt: new Date(start) }),
+			).rejects.toThrow(Errors.INTERNAL_SERVER);
+			expect(await prisma.fermentation.count()).toBe(0);
+		});
+
+		test("can start before the last picking day", async () => {
+			await createFermentation({
+				...requiredAnswers,
+				startedAt: new Date("2026-09-15T10:00:00Z"),
+			});
+			expect(await prisma.fermentation.count()).toBe(1);
+		});
+
 		test("starts from the unit of the last vat, Babo for the first", async () => {
 			expect(await getDefaultMustWeightUnit(owner.id)).toBe(
 				MustWeightUnit.BABO,
@@ -302,6 +332,7 @@ describe("[Integration] fermentation actions", () => {
 			for (const reading of [
 				{ measuredAt },
 				{ measuredAt: new Date(Date.now() + 86_400_000), mustWeight: 18 },
+				{ measuredAt: new Date("0026-09-21T08:00:00Z"), mustWeight: 18 },
 				{ measuredAt, mustWeight: 1090 },
 			]) {
 				await expect(createReading(vatId, reading)).rejects.toThrow(
@@ -327,6 +358,31 @@ describe("[Integration] fermentation actions", () => {
 				mustWeightUnit: MustWeightUnit.DENSITY,
 				readings: [{ mustWeight: 1.085 }],
 			});
+		});
+
+		test("two first readings at once cannot save two units", async () => {
+			await deleteReading(readingId);
+			const results = await Promise.allSettled([
+				createReading(
+					vatId,
+					{ measuredAt, mustWeight: 18 },
+					MustWeightUnit.BABO,
+				),
+				createReading(
+					vatId,
+					{ measuredAt, mustWeight: 1085 },
+					MustWeightUnit.DENSITY,
+				),
+			]);
+
+			expect(results.map(({ status }) => status).sort()).toEqual([
+				"fulfilled",
+				"rejected",
+			]);
+			const { mustWeightUnit, readings } = await getOwnVat(vatId);
+			expect(readings.map(({ mustWeight }) => mustWeight)).toEqual([
+				mustWeightUnit === MustWeightUnit.BABO ? 18 : 1.085,
+			]);
 		});
 
 		test("edits and deletes an addition, leaving nothing of its old kind", async () => {

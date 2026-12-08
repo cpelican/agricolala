@@ -210,7 +210,8 @@
 		"errors": {
 			"name": "Dai un nome alla vasca",
 			"color": "Scegli un colore",
-			"date": "Scegli una data, non nel futuro",
+			"date": "Scegli una data tra il 2000 e oggi",
+			"startBeforeHarvest": "Più di due settimane prima della raccolta. Controlla le due date.",
 			"mustWeight": "Scrivi un valore adatto all’unità",
 			"temperature": "Tra −5 e 50 °C",
 			"ph": "Tra 2 e 5",

@@ -14,7 +14,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useTranslations } from "@/contexts/translations-context";
-import { cn } from "@/lib/utils";
 import { FOOTER_BUTTON } from "./form-dialog";
 
 /** Save and cancel, plus delete (with a confirmation) for something already saved. */
@@ -41,7 +40,8 @@ export function EditDialogFooter({
 							className="mr-auto h-12 px-3 text-base text-destructive hover:bg-destructive/10 hover:text-destructive"
 						>
 							<Trash2 aria-hidden="true" />
-							{form.delete}
+							{/* Three labels do not fit a phone in French. */}
+							<span className="max-sm:sr-only">{form.delete}</span>
 						</Button>
 					</AlertDialogTrigger>
 					<AlertDialogContent>
@@ -71,8 +71,7 @@ export function EditDialogFooter({
 			<Button
 				type="button"
 				variant="outline"
-				// Three buttons do not fit a phone in French; the dialog's X also cancels.
-				className={cn("h-12 px-4 text-base", deletion && "max-sm:hidden")}
+				className="h-12 px-4 text-base"
 				onClick={onCancel}
 			>
 				{form.cancel}
