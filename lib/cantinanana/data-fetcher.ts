@@ -2,7 +2,7 @@ import "server-only";
 import { MustWeightUnit, type Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-const readingSelect = {
+export const readingSelect = {
 	id: true,
 	measuredAt: true,
 	mustWeight: true,
@@ -12,7 +12,7 @@ const readingSelect = {
 } satisfies Prisma.FermentationReadingSelect;
 
 // Newest first; two readings at the same time keep the order they were typed in.
-const readingOrder = [
+export const readingOrder = [
 	{ measuredAt: "desc" },
 	{ createdAt: "desc" },
 ] satisfies Prisma.FermentationReadingOrderByWithRelationInput[];
@@ -57,6 +57,7 @@ export function getFermentation(id: string, userId: string) {
 			grapeHealth: true,
 			sorting: true,
 			temperatureControl: true,
+			optedInAt: true,
 			readings: { select: readingSelect, orderBy: readingOrder },
 			additions: {
 				select: {
@@ -67,6 +68,7 @@ export function getFermentation(id: string, userId: string) {
 					dose: true,
 					doseUnit: true,
 					organic: true,
+					adviceLevel: true,
 				},
 				orderBy: [{ addedAt: "desc" }, { createdAt: "desc" }],
 			},

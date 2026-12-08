@@ -110,10 +110,12 @@ export const additionSchema = z
 	);
 export type AdditionInput = z.input<typeof additionSchema>;
 
+const volumeL = z.number().min(1).max(1_000_000);
+
 /** The optional answers. `piedDeCuve` and `yeast` each belong to one mode. */
 const detailsSchema = z
 	.object({
-		volumeL: z.number().min(1).max(1_000_000).optional(),
+		volumeL: volumeL.optional(),
 		grapeHealth: z.enum(GrapeHealth).optional(),
 		sorting: z.enum(GrapeSorting).optional(),
 		temperatureControl: z.enum(TemperatureControl).optional(),
@@ -150,6 +152,16 @@ const detailsSchema = z
 			.optional(),
 	})
 	.strict();
+
+/** The details an advice uses, changed on the vat's page. null erases one. */
+export const vatDetailsSchema = z
+	.object({
+		volumeL: volumeL.nullable().optional(),
+		grapeHealth: z.enum(GrapeHealth).nullable().optional(),
+		temperatureControl: z.enum(TemperatureControl).nullable().optional(),
+	})
+	.strict();
+export type VatDetailsInput = z.input<typeof vatDetailsSchema>;
 
 const firstMustWeight = z.object({
 	mustWeight: z.number(),

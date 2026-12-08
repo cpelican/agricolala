@@ -17,7 +17,7 @@ import { EditButton } from "./readings-section";
 export function AdditionsSection({
 	vat,
 }: {
-	vat: Pick<FermentationDetail, "id" | "additions">;
+	vat: Pick<FermentationDetail, "id" | "standard" | "color" | "additions">;
 }) {
 	const { translations, locale } = useTranslations();
 	const texts = translations.cantinanana;
@@ -81,7 +81,7 @@ export function AdditionsSection({
 			)}
 			{opened && (
 				<AdditionDialog
-					vatId={vat.id}
+					vat={vat}
 					addition={opened === "new" ? undefined : opened}
 					onClose={() => setOpened(null)}
 				/>

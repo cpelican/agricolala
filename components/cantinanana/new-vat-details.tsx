@@ -1,15 +1,15 @@
 "use client";
 
-import {
-	FermentationMode,
-	GrapeHealth,
-	GrapeSorting,
-	TemperatureControl,
-} from "@prisma/client";
+import { FermentationMode, GrapeSorting } from "@prisma/client";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useTranslations } from "@/contexts/translations-context";
 import { toDayInput } from "@/lib/cantinanana/date-inputs";
 import { getErrorText } from "@/lib/cantinanana/issue-paths";
+import {
+	GrapeHealthField,
+	TemperatureControlField,
+	VolumeField,
+} from "./detail-fields";
 import { ChoiceField, NumberField, TextField } from "./form-fields";
 import type { NewVatStepProps } from "./new-vat-dialog";
 import { getProtectedOn, protections } from "./new-vat-form";
@@ -27,20 +27,12 @@ export function NewVatDetails(step: NewVatStepProps) {
 				<PiedDeCuveFields {...step} />
 			)}
 			{form.mode === FermentationMode.INOCULATED && <YeastFields {...step} />}
-			<NumberField
-				label={newVat.volume}
-				suffix={newVat.litres}
+			<VolumeField
 				value={form.volume}
 				onChange={(volume) => onChange({ volume })}
-				error={getErrorText(errors, { "details.volumeL": texts.errors.volume })}
+				hasError={errors.has("details.volumeL")}
 			/>
-			<ChoiceField
-				isOptional
-				label={newVat.grapeHealth}
-				choices={Object.values(GrapeHealth).map((value) => ({
-					value,
-					label: texts.grapeHealth[value],
-				}))}
+			<GrapeHealthField
 				value={form.grapeHealth}
 				onChange={(grapeHealth) => onChange({ grapeHealth })}
 			/>
@@ -55,14 +47,7 @@ export function NewVatDetails(step: NewVatStepProps) {
 				onChange={(sorting) => onChange({ sorting })}
 			/>
 			<ProtectionFields {...step} />
-			<ChoiceField
-				isOptional
-				label={newVat.temperatureControl}
-				className="grid-cols-2 sm:grid-cols-4"
-				choices={Object.values(TemperatureControl).map((value) => ({
-					value,
-					label: texts.temperatureControl[value],
-				}))}
+			<TemperatureControlField
 				value={form.temperatureControl}
 				onChange={(temperatureControl) => onChange({ temperatureControl })}
 			/>

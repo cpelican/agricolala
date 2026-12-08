@@ -1,9 +1,12 @@
+import { FermentationStandard } from "@prisma/client";
 import type { ReactNode } from "react";
 import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { formatNumber } from "@/lib/cantinanana/format";
 import type { TranslationType } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locale";
 import { LocalDay } from "./local-date";
+import { HideOrganicOptions } from "./organic-options";
+import { EditVatDetails } from "./vat-details-dialog";
 
 const getLabel = <Value extends string>(
 	labels: Record<Value, string>,
@@ -49,7 +52,10 @@ export function VatSummary({
 
 	return (
 		<section className="flex flex-col gap-3 px-4 pt-2">
-			<h2 className="m-0 text-lg leading-6 font-semibold">{labels.about}</h2>
+			<div className="flex items-center gap-1">
+				<h2 className="m-0 text-lg leading-6 font-semibold">{labels.about}</h2>
+				<EditVatDetails vat={vat} />
+			</div>
 			<dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
 				{entries
 					.filter(([, value]) => value)
@@ -62,6 +68,34 @@ export function VatSummary({
 						</div>
 					))}
 			</dl>
+			<OptedIn vat={vat} texts={texts} />
 		</section>
+	);
+}
+
+/** The grower asked to see options beyond Demeter: since when, and how to hide them. */
+function OptedIn({
+	vat: { id, standard, optedInAt },
+	texts: { advice },
+}: {
+	vat: FermentationDetail;
+	texts: TranslationType["cantinanana"];
+}) {
+	if (!optedInAt || standard !== FermentationStandard.BIODYNAMIC) {
+		return null;
+	}
+	const [before, after] = advice.options.shownSince.split("{date}");
+	return (
+		<div className="text-sm leading-5">
+			<h3 className="m-0 text-[13px] leading-[18px] font-normal text-neutral-600">
+				{advice.options.title}
+			</h3>
+			<p className="m-0 font-medium">
+				{before}
+				<LocalDay date={optedInAt} />
+				{after}
+			</p>
+			<HideOrganicOptions vatId={id} />
+		</div>
 	);
 }

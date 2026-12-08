@@ -1,34 +1,15 @@
 import type { Page } from "@playwright/test";
 import { expectCantinananaHome } from "./support/app-switcher";
+import {
+	answerRequiredQuestions,
+	daysAgo,
+	getAdditions,
+} from "./support/cantinanana-vats";
 import { getChartSummary, getDataset } from "./support/chart";
 import { expect, test } from "./support/test";
 
-/** A past day, as a date field wants it. */
-function daysAgo(days: number) {
-	const date = new Date();
-	date.setDate(date.getDate() - days);
-	const pad = (value: number) => String(value).padStart(2, "0");
-	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/** The list of additions, not their markers on the curve. */
-const getAdditions = (page: Page) =>
-	page.getByRole("list", { name: "Additions" }).getByRole("listitem");
-
 const getCard = (page: Page, name: string) =>
 	page.getByRole("article").filter({ has: page.getByRole("link", { name }) });
-
-async function answerRequiredQuestions(page: Page, name: string) {
-	await page.goto("/en/cantinanana");
-	await page.getByRole("button", { name: "New vat" }).click();
-	const questions = page.getByRole("dialog", { name: "New vat" });
-	await questions.getByLabel("Name of the vat").fill(name);
-	await questions.getByRole("radio", { name: "Red" }).click();
-	await questions.getByLabel("Grapes picked on").fill(daysAgo(1));
-	await questions.getByLabel("Must weight").fill("21,5");
-	await questions.getByLabel("Temperature").fill("20");
-	return questions;
-}
 
 test("creates a vat, then adds, edits and deletes a reading and adds an addition", async ({
 	page,

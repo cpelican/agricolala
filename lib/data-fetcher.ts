@@ -3,6 +3,7 @@ import { cache } from "react";
 import { prisma } from "./prisma";
 import {
 	getCurrentStagesByParcel,
+	getFirstFlowering,
 	getObservationsForPeriod,
 } from "./phenology-observations";
 import { getStageExpiryCutoff } from "./phenology";
@@ -196,6 +197,15 @@ export const getTreatmentsForYear = cache(
 export const getObservationsForYear = cache(
 	async (userId: string, yearStart: Date, yearEnd: Date) => {
 		return await getObservationsForPeriod(prisma, userId, yearStart, yearEnd);
+	},
+);
+
+// When and where the user's vines flowered first this year, up to `now`: Cantinanana estimates
+// the harvest from it.
+export const getFirstFloweringOfYear = cache(
+	async (userId: string, now: Date) => {
+		const yearStart = new Date(now.getFullYear(), 0, 1);
+		return await getFirstFlowering(prisma, userId, yearStart, now);
 	},
 );
 

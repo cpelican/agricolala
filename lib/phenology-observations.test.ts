@@ -7,6 +7,7 @@ import {
 	createObservationsForParcels,
 	createStandaloneObservation,
 	getCurrentStagesByParcel,
+	getFirstFlowering,
 	getObservationsForPeriod,
 } from "./phenology-observations";
 import {
@@ -254,5 +255,55 @@ describe("[Integration] phenology observations", () => {
 			PhenologicalStage.DORMANT,
 			PhenologicalStage.FLOWERING,
 		]);
+	});
+
+	describe("the first flowering", () => {
+		const yearStart = new Date(2026, 0, 1);
+		const getFirst = (userId: string) =>
+			getFirstFlowering(testPrisma, userId, yearStart, NOW);
+		const observe = (
+			parcelId: string,
+			days: number,
+			stage: PhenologicalStage = PhenologicalStage.FLOWERING,
+		) =>
+			testPrisma.phenologyObservation.create({
+				data: { parcelId, stage, observedAt: daysAgo(days) },
+			});
+
+		test("is on the parcel that flowered first", async () => {
+			const { testUser, testParcel } = testData;
+			const secondParcel = await createParcel(testUser.id);
+			await observe(testParcel.id, 3);
+			await observe(secondParcel.id, 10);
+			await observe(secondParcel.id, 1);
+			// Another stage, last year, and later than the date asked for.
+			await observe(testParcel.id, 20, PhenologicalStage.BUD_BREAK);
+			await observe(testParcel.id, 360);
+			await observe(testParcel.id, -2);
+
+			expect(await getFirst(testUser.id)).toEqual({
+				observedAt: daysAgo(10),
+				parcel: { name: "Second Vineyard" },
+			});
+		});
+
+		test("ignores other crops and other growers' parcels", async () => {
+			const { testUser } = testData;
+			const otherUser = await createOtherUser();
+			const otherParcel = await createParcel(otherUser.id);
+			await observe(otherParcel.id, 10);
+			const orchard = await createParcel(testUser.id);
+			await testPrisma.parcel.update({
+				where: { id: orchard.id },
+				data: { type: "PEACHES" },
+			});
+			await observe(orchard.id, 12);
+			expect(await getFirst(testUser.id)).toBeNull();
+
+			await testPrisma.parcelMember.create({
+				data: { parcelId: otherParcel.id, userId: testUser.id },
+			});
+			expect((await getFirst(testUser.id))?.observedAt).toEqual(daysAgo(10));
+		});
 	});
 });
