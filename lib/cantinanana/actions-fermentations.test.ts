@@ -388,13 +388,35 @@ describe("[Integration] fermentation actions", () => {
 
 		test("records the start now, and keeps it on a second tap", async () => {
 			const before = Date.now();
-			await recordStart(vatId);
+			const first = await recordStart(vatId);
 			const { startObservedAt } = await getOwnVat(vatId);
 			expect(startObservedAt?.getTime()).toBeGreaterThanOrEqual(before);
 			expect(startObservedAt?.getTime()).toBeLessThanOrEqual(Date.now());
+			expect(first).toEqual({ startObservedAt, created: true });
 
-			await recordStart(vatId);
+			const second = await recordStart(vatId);
+			expect(second).toEqual({ startObservedAt, created: false });
 			expect((await getOwnVat(vatId)).startObservedAt).toEqual(startObservedAt);
+		});
+
+		test("undo clears only the moment its own tap recorded", async () => {
+			const { startObservedAt } = await recordStart(vatId);
+			expect(startObservedAt).not.toBeNull();
+
+			const stale = new Date((startObservedAt?.getTime() ?? 0) - 1000);
+			await expect(removeStart(vatId, stale)).rejects.toThrow(
+				Errors.RESOURCE_NOT_FOUND,
+			);
+			expect((await getOwnVat(vatId)).startObservedAt).toEqual(startObservedAt);
+
+			await removeStart(vatId, startObservedAt);
+			expect((await getOwnVat(vatId)).startObservedAt).toBeNull();
+		});
+
+		test("a missing vat cannot record a start", async () => {
+			await expect(recordStart("does-not-exist")).rejects.toThrow(
+				Errors.RESOURCE_NOT_FOUND,
+			);
 		});
 
 		test("corrects and removes the start without moving day 0", async () => {

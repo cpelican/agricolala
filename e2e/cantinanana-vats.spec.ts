@@ -229,8 +229,9 @@ test("records the start from the card, undoes it, and corrects it on the vat's p
 	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
 
 	const card = getCard(page, "Vat 4");
-	const start = card.getByRole("button", { name: "It has started: Vat 4" });
-	const undo = card.getByRole("button", { name: "Undo: Vat 4" });
+	const startName = /^It has started\s*: Vat 4$/;
+	const start = card.getByRole("button", { name: startName });
+	const undo = card.getByRole("button", { name: /^Undo\s*: Vat 4$/ });
 	await expect(card).toContainText("Waiting to start");
 	await expect(card).toContainText("In the vat for");
 
@@ -293,6 +294,6 @@ test("records the start from the card, undoes it, and corrects it on the vat's p
 		.click();
 	await expect(status).toContainText("Waiting to start");
 	await expect(
-		page.getByRole("button", { name: "It has started: Vat 4" }),
+		page.getByRole("button", { name: /^It has started\s*: Vat 4$/ }),
 	).toBeVisible();
 });

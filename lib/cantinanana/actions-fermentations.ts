@@ -111,14 +111,36 @@ export async function createFermentation(input: CreateFermentationInput) {
 	});
 }
 
+/** What one tap recorded, and whether this tap was the one that wrote it. */
+export interface RecordStartResult {
+	startObservedAt: Date;
+	created: boolean;
+}
+
 /** Records that the fermentation has started, now. A start already recorded is kept. */
-export async function recordStart(fermentationId: string) {
-	await runAsUser("recording start", async (userId) => {
-		const lot = await getOwnLot(prisma, fermentationId, userId);
-		await prisma.fermentation.updateMany({
-			where: { id: lot.id, userId, startObservedAt: null },
-			data: { startObservedAt: new Date() },
+export async function recordStart(
+	fermentationId: string,
+): Promise<RecordStartResult> {
+	return await runAsUser("recording start", async (userId) => {
+		const id = idSchema.parse(fermentationId);
+		const startObservedAt = new Date();
+		const { count } = await prisma.fermentation.updateMany({
+			where: { id, userId, startObservedAt: null },
+			data: { startObservedAt },
 		});
+		if (count === 1) {
+			return { startObservedAt, created: true };
+		}
+		// Another tap, tab or device got there first: keep its moment, and tell the caller
+		// there is nothing this tap can undo.
+		const lot = await prisma.fermentation.findFirst({
+			where: { id, userId },
+			select: { startObservedAt: true },
+		});
+		if (!lot?.startObservedAt) {
+			throw new Error(Errors.RESOURCE_NOT_FOUND);
+		}
+		return { startObservedAt: lot.startObservedAt, created: false };
 	});
 }
 
@@ -133,10 +155,18 @@ export async function updateStart(fermentationId: string, input: StartInput) {
 	});
 }
 
-export async function removeStart(fermentationId: string) {
+/** `expected` makes Undo clear only the moment its own tap recorded. */
+export async function removeStart(
+	fermentationId: string,
+	expected?: Date | null,
+) {
 	await runAsUser("removing start", async (userId) => {
 		const { count } = await prisma.fermentation.updateMany({
-			where: { id: idSchema.parse(fermentationId), userId },
+			where: {
+				id: idSchema.parse(fermentationId),
+				userId,
+				...(expected ? { startObservedAt: expected } : {}),
+			},
 			data: { startObservedAt: null },
 		});
 		assertFound(count);

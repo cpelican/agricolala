@@ -7,6 +7,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
 	recordStart,
 	removeStart,
+	type RecordStartResult,
 } from "@/lib/cantinanana/actions-fermentations";
 
 /** How long "Undo" stays. Later, the vat's page still corrects or removes the start. */
@@ -19,6 +20,11 @@ export interface StartChange {
 	startObservedAt: Date | null;
 	isSaving: boolean;
 }
+
+type StartAction = (
+	vatId: string,
+	expected: Date | null,
+) => Promise<RecordStartResult | null>;
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -44,7 +50,7 @@ export function useStarts() {
 	const save = async (
 		vatId: string,
 		startObservedAt: Date | null,
-		action: (vatId: string) => Promise<void>,
+		action: StartAction,
 	) => {
 		const previous = changes.get(vatId);
 		if (previous?.isSaving) {
@@ -53,7 +59,17 @@ export function useStarts() {
 		setChange(vatId, { startObservedAt, isSaving: true });
 		let settled: StartChange | undefined = { startObservedAt, isSaving: false };
 		try {
-			await Promise.all([action(vatId), wait(DOUBLE_TAP_MS)]);
+			const [result] = await Promise.all([
+				action(vatId, previous?.startObservedAt ?? null),
+				wait(DOUBLE_TAP_MS),
+			]);
+			if (result !== null) {
+				// Only a tap that wrote the start can take it back. A start recorded by
+				// another tap, tab or device shows the server's moment with no Undo.
+				settled = result.created
+					? { startObservedAt: result.startObservedAt, isSaving: false }
+					: undefined;
+			}
 		} catch {
 			settled = previous && { ...previous };
 			toast({
@@ -81,7 +97,11 @@ export function useStarts() {
 			return change ? { ...vat, startObservedAt: change.startObservedAt } : vat;
 		},
 		start: (vatId: string) => void save(vatId, new Date(), recordStart),
-		undo: (vatId: string) => void save(vatId, null, removeStart),
+		undo: (vatId: string) =>
+			void save(vatId, null, async (id, expected) => {
+				await removeStart(id, expected ?? undefined);
+				return null;
+			}),
 	};
 }
 export type Starts = ReturnType<typeof useStarts>;
