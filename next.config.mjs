@@ -3,6 +3,8 @@ const nextConfig = {
 	// For trying on a real mobile
 	allowedDevOrigins: process.env.VERCEL_ENV !== "production" ? ['192.168.126.59'] : undefined,
 	devIndicators: process.env.PLAYWRIGHT ? false : undefined,
+	// Otherwise `next dev` adds a block to AGENTS.md when an agent runs it.
+	agentRules: process.env.PLAYWRIGHT ? false : undefined,
 	experimental: {
 		taint: true,
 		// app/global-not-found.tsx: the app has two root layouts (app/[lang], app/auth).

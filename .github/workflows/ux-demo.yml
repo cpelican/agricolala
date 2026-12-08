@@ -1,0 +1,77 @@
+name: UX demo
+
+# Records e2e/demos/<topic>.demo.ts when ux-demo/<topic> is pushed.
+# The branch is temporary: .agents/skills/ux-demo/scripts/record.sh makes and deletes it.
+on:
+  push:
+    branches: ["ux-demo/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    # Same runner as the e2e job in test.yml
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: agraria
+          POSTGRES_PASSWORD: agraria
+          POSTGRES_DB: agraria
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5434:5432
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browsers
+        # Without --with-deps: the runner has the libraries, and the rest is fonts the app
+        # does not use, from an Ubuntu mirror that can take many minutes.
+        timeout-minutes: 3
+        run: npx playwright install chromium
+
+      # Before Playwright, whose config loads the client. It migrates the database itself.
+      - name: Generate Prisma Client
+        run: npx -y prisma generate
+
+      - name: Record the demo
+        run: npx playwright test --project=demo "e2e/demos/${GITHUB_REF_NAME#ux-demo/}.demo.ts"
+
+      - name: Upload the media
+        uses: actions/upload-artifact@v4
+        with:
+          name: ux-demo
+          path: test-results/ux-demo/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload Playwright artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7

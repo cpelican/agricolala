@@ -64,5 +64,14 @@ export default defineConfig({
 			use: { ...devices["Pixel 5"] },
 			dependencies: ["setup"],
 		},
+		{
+			// Recordings for pull requests, see .agents/skills/ux-demo. Not tests.
+			name: "demo",
+			testMatch: /.*\.demo\.ts$/,
+			timeout: 180_000,
+			// Slow enough to follow each tap, also in helpers shared with the specs.
+			use: { ...devices["Pixel 5"], launchOptions: { slowMo: 700 } },
+			dependencies: ["setup"],
+		},
 	],
 });

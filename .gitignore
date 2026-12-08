@@ -21,6 +21,9 @@ yarn-error.log*
 e2e/.auth/
 test-results/
 playwright-report/
+# demos are recorded from a temporary branch, see .agents/skills/ux-demo
+/e2e/demos/*
+!/e2e/demos/example.demo.ts
 
 # env files
 *.env*
