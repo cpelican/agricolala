@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AdditionsSection } from "@/components/cantinanana/additions-section";
 import { ReadingsSection } from "@/components/cantinanana/readings-section";
 import { VatSummary } from "@/components/cantinanana/vat-summary";
-import { VatTags } from "@/components/cantinanana/vat-tags";
+import { VatType } from "@/components/cantinanana/vat-type";
 import { Header } from "@/components/layout/header";
 import { LocaleLink } from "@/components/locale/locale-link";
 import { apps } from "@/lib/app-shell";
@@ -42,7 +42,7 @@ export default async function FermentationPage({
 			<Header title={vat.name} eyebrow={formatDay(vat.startedAt, now, texts)} />
 			{/* Room at the bottom for the floating "Add reading" button. */}
 			<div className="flex flex-col gap-4 px-4 pb-24">
-				<VatTags vat={vat} texts={texts} />
+				<VatType vat={vat} locale={locale} texts={texts} />
 				{lastReading && (
 					<p className="m-0 flex flex-col gap-0.5">
 						<span className="text-[13px] leading-[18px] text-neutral-600">

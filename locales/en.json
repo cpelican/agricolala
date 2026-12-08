@@ -39,7 +39,7 @@
 		"vats": {
 			"title": "Vats",
 			"emptyTitle": "No vats yet",
-			"emptyDescription": "Create a vat for each must that ferments, and follow its sugar and temperature day by day.",
+			"emptyDescription": "One vat for each must that ferments. To create one, you need the picking date and a first reading of sugar and temperature.",
 			"vintage": "Vintage {year}",
 			"day": "Day {day}",
 			"startedToday": "Started in the last 24 hours",
@@ -114,7 +114,7 @@
 			"hydrometerHint": "Type what your hydrometer shows, without temperature correction."
 		},
 		"newVat": {
-			"title": "New fermentation",
+			"title": "New vat",
 			"step": "Step {step} of 2",
 			"detailsTitle": "Add details",
 			"detailsDescription": "Answer what you know and skip the rest.",
@@ -159,7 +159,13 @@
 			"grapeHealth": "Grapes",
 			"sorting": "Sorting",
 			"temperatureControl": "Temperature control",
-			"details": "Details",
+			"temperatureControls": {
+				"NONE": "None",
+				"COOLING": "Can be cooled",
+				"HEATING": "Can be heated",
+				"BOTH": "Can be cooled and heated"
+			},
+			"atTheStart": "At the start",
 			"lastReading": "Last reading"
 		},
 		"readings": {
@@ -177,7 +183,7 @@
 		},
 		"additions": {
 			"title": "Additions",
-			"add": "Add addition",
+			"add": "Record an addition",
 			"newTitle": "New addition",
 			"editTitle": "Edit addition",
 			"edit": "Edit {kind} of {date}",

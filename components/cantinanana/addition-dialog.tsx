@@ -17,7 +17,6 @@ import {
 import { toNumberInput } from "@/lib/cantinanana/format";
 import { getIssuePaths } from "@/lib/cantinanana/issue-paths";
 import { parseDecimal } from "@/lib/cantinanana/parse-number";
-import { AdditionIcon } from "./addition-icon";
 import { EditDialogFooter } from "./edit-dialog-footer";
 import { FormDialog } from "./form-dialog";
 import { ChoiceField, NumberField, TextField } from "./form-fields";
@@ -128,7 +127,6 @@ export function AdditionDialog({
 				choices={kinds.map((value) => ({
 					value,
 					label: texts.additionKinds[value],
-					icon: <AdditionIcon kind={value} />,
 				}))}
 				value={kind}
 				onChange={(picked) => {

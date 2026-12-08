@@ -39,7 +39,7 @@
 		"vats": {
 			"title": "Cuves",
 			"emptyTitle": "Pas encore de cuve",
-			"emptyDescription": "Créez une cuve pour chaque moût qui fermente, et suivez son sucre et sa température jour après jour.",
+			"emptyDescription": "Une cuve pour chaque moût qui fermente. Pour la créer, il faut la date de récolte et un premier relevé du sucre et de la température.",
 			"vintage": "Millésime {year}",
 			"day": "Jour {day}",
 			"startedToday": "Commencée il y a moins de 24 heures",
@@ -114,7 +114,7 @@
 			"hydrometerHint": "Notez ce qu’affiche le densimètre, sans correction de température."
 		},
 		"newVat": {
-			"title": "Nouvelle fermentation",
+			"title": "Nouvelle cuve",
 			"step": "Étape {step} sur 2",
 			"detailsTitle": "Ajouter des détails",
 			"detailsDescription": "Répondez à ce que vous savez, passez le reste.",
@@ -159,7 +159,13 @@
 			"grapeHealth": "Raisin",
 			"sorting": "Tri",
 			"temperatureControl": "Contrôle de la température",
-			"details": "Détails",
+			"temperatureControls": {
+				"NONE": "Aucun",
+				"COOLING": "Refroidissement possible",
+				"HEATING": "Chauffage possible",
+				"BOTH": "Refroidissement et chauffage possibles"
+			},
+			"atTheStart": "Au départ",
 			"lastReading": "Dernier relevé"
 		},
 		"readings": {

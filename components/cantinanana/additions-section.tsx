@@ -9,7 +9,6 @@ import { useTranslations } from "@/contexts/translations-context";
 import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { formatNumber } from "@/lib/cantinanana/format";
 import { AdditionDialog, type VatAddition } from "./addition-dialog";
-import { AdditionIcon } from "./addition-icon";
 import { useLocalDateFormat } from "./local-date";
 import { EditButton } from "./readings-section";
 
@@ -29,12 +28,12 @@ export function AdditionsSection({
 		[
 			dose !== null &&
 				doseUnit !== null &&
-				`${formatNumber(dose, locale)} ${texts.doseUnits[doseUnit]}`,
+				`${formatNumber(dose, locale)}\u00a0${texts.doseUnits[doseUnit]}`,
 			productName,
 			organic && texts.additions.organic,
 		]
 			.filter(Boolean)
-			.join(" · ");
+			.join(", ");
 
 	return (
 		<Card className="flex flex-col gap-2 p-4">
@@ -62,17 +61,11 @@ export function AdditionsSection({
 						return (
 							<li
 								key={addition.id}
-								className="flex items-center gap-3 border-b py-2 last:border-b-0"
+								className="flex items-center gap-2 border-b py-0.5 text-sm leading-5 last:border-b-0"
 							>
-								<span className="flex size-10 flex-none items-center justify-center rounded-md bg-primary-50 text-primary-700">
-									<AdditionIcon kind={addition.kind} />
-								</span>
-								<span className="flex min-w-0 flex-1 flex-col text-sm leading-5">
-									<span className="font-semibold">{kind}</span>
-									{description && (
-										<span className="break-words">{description}</span>
-									)}
-									<span className="text-[13px] text-neutral-600">{date}</span>
+								<span className="w-26 flex-none text-neutral-700">{date}</span>
+								<span className="min-w-0 flex-1 py-1.5 break-words">
+									<span className="font-semibold">{kind}</span> {description}
 								</span>
 								<EditButton
 									label={texts.additions.edit

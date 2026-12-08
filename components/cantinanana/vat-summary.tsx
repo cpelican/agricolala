@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Card } from "@/components/ui/card";
 import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { formatNumber } from "@/lib/cantinanana/format";
 import type { TranslationType } from "@/lib/i18n/dictionaries";
@@ -40,13 +39,15 @@ export function VatSummary({
 		[
 			labels.temperatureControl,
 			vat.temperatureControl &&
-				texts.temperatureControl[vat.temperatureControl],
+				labels.temperatureControls[vat.temperatureControl],
 		],
 	];
 
 	return (
-		<Card className="flex flex-col gap-3 p-4">
-			<h2 className="m-0 text-lg leading-6 font-semibold">{labels.details}</h2>
+		<section className="flex flex-col gap-3 px-4 pt-2">
+			<h2 className="m-0 text-lg leading-6 font-semibold">
+				{labels.atTheStart}
+			</h2>
 			<dl className="m-0 grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
 				{entries
 					.filter(([, value]) => value)
@@ -59,6 +60,6 @@ export function VatSummary({
 						</div>
 					))}
 			</dl>
-		</Card>
+		</section>
 	);
 }

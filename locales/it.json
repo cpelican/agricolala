@@ -39,7 +39,7 @@
 		"vats": {
 			"title": "Vasche",
 			"emptyTitle": "Ancora nessuna vasca",
-			"emptyDescription": "Crea una vasca per ogni mosto che fermenta e seguine zuccheri e temperatura giorno per giorno.",
+			"emptyDescription": "Una vasca per ogni mosto che fermenta. Per crearla servono la data di raccolta e una prima lettura di zuccheri e temperatura.",
 			"vintage": "Annata {year}",
 			"day": "Giorno {day}",
 			"startedToday": "Iniziata nelle ultime 24 ore",
@@ -114,7 +114,7 @@
 			"hydrometerHint": "Scrivi ciò che segna il mostimetro, senza correggere per la temperatura."
 		},
 		"newVat": {
-			"title": "Nuova fermentazione",
+			"title": "Nuova vasca",
 			"step": "Passo {step} di 2",
 			"detailsTitle": "Aggiungi dettagli",
 			"detailsDescription": "Rispondi a ciò che sai, salta il resto.",
@@ -159,7 +159,13 @@
 			"grapeHealth": "Uve",
 			"sorting": "Cernita",
 			"temperatureControl": "Controllo della temperatura",
-			"details": "Dettagli",
+			"temperatureControls": {
+				"NONE": "Nessuno",
+				"COOLING": "Si può raffreddare",
+				"HEATING": "Si può scaldare",
+				"BOTH": "Si può raffreddare e scaldare"
+			},
+			"atTheStart": "All’inizio",
 			"lastReading": "Ultima lettura"
 		},
 		"readings": {

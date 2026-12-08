@@ -12,8 +12,8 @@ function yesterday() {
 
 async function answerRequiredQuestions(page: Page, name: string) {
 	await page.goto("/en/cantinanana");
-	await page.getByRole("button", { name: "New fermentation" }).click();
-	const questions = page.getByRole("dialog", { name: "New fermentation" });
+	await page.getByRole("button", { name: "New vat" }).click();
+	const questions = page.getByRole("dialog", { name: "New vat" });
 	await questions.getByLabel("Name of the vat").fill(name);
 	await questions.getByRole("radio", { name: "Red" }).click();
 	await questions.getByLabel("Grapes picked on").fill(yesterday());
@@ -86,7 +86,7 @@ test("creates a vat, then adds, edits and deletes a reading and adds an addition
 	await expect(readings).toHaveCount(1);
 	await expect(readings.first()).toContainText("21.5");
 
-	await page.getByRole("button", { name: "Add addition" }).click();
+	await page.getByRole("button", { name: "Record an addition" }).click();
 	const newAddition = page.getByRole("dialog", { name: "New addition" });
 	await newAddition.getByRole("radio", { name: "Yeast hulls" }).click();
 	await newAddition.getByLabel("Dose").fill("30");

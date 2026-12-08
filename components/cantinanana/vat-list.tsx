@@ -5,7 +5,7 @@ import type { FermentationListItem } from "@/lib/cantinanana/data-fetcher";
 import { formatAgo, formatDay, formatReading } from "@/lib/cantinanana/format";
 import type { TranslationType } from "@/lib/i18n/dictionaries";
 import type { Locale } from "@/lib/i18n/locale";
-import { VatTags } from "./vat-tags";
+import { VatType } from "./vat-type";
 
 interface VatListProps {
 	vats: FermentationListItem[];
@@ -31,7 +31,7 @@ function VatCard({
 				<span className="text-lg leading-6 font-semibold break-words">
 					{vat.name}
 				</span>
-				<VatTags vat={vat} texts={texts} />
+				<VatType vat={vat} locale={locale} texts={texts} />
 				<span className="flex flex-col gap-0.5 pt-1">
 					<span className="text-[13px] leading-[18px] text-neutral-600">
 						{formatDay(vat.startedAt, now, texts)}

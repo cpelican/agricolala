@@ -119,14 +119,12 @@ export function ReadingDialog({
 			/>
 			<div className="grid grid-cols-2 gap-3">
 				<NumberField
-					isOptional
 					label={texts.measures.ph}
 					value={values.ph}
 					onChange={setValue("ph")}
 					error={errors.has("ph") && texts.errors.ph}
 				/>
 				<NumberField
-					isOptional
 					label={texts.measures.sugar}
 					suffix="g/L"
 					value={values.sugar}
