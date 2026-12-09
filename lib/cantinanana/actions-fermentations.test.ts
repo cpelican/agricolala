@@ -285,7 +285,9 @@ describe("[Integration] fermentation actions", () => {
 			const before = await getOwnVat(vatId);
 			signInAs(otherGrower);
 
-			expect(await getFermentations(otherGrower.id)).toEqual([]);
+			expect(
+				await getFermentations(otherGrower.id, new Date().getFullYear()),
+			).toEqual([]);
 			expect(await getFermentation(vatId, otherGrower.id)).toBeNull();
 			for (const change of getChanges()) {
 				await expect(change()).rejects.toThrow(Errors.RESOURCE_NOT_FOUND);

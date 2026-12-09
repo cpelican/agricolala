@@ -24,19 +24,23 @@ export default async function CantinananaHome({
 	const texts = tServer(locale).cantinanana;
 	const now = new Date();
 	const [vats, defaultUnit, flowering] = await Promise.all([
-		getFermentations(session.user.id),
+		getFermentations(session.user.id, now.getFullYear()),
 		getDefaultMustWeightUnit(session.user.id),
 		getFirstFloweringOfYear(session.user.id, now),
 	]);
 	// Once a vat of this year exists, the harvest has begun.
-	const hasHarvested = vats.some(
-		({ vintage }) => vintage === now.getFullYear(),
-	);
-	const reminder = hasHarvested ? null : getPiedDeCuveReminder(flowering, now);
+	const reminder =
+		vats.length > 0 ? null : getPiedDeCuveReminder(flowering, now);
 
 	return (
 		<>
-			<Header title={texts.vats.title} />
+			<Header
+				eyebrow={texts.vats.eyebrow.replace(
+					"{year}",
+					String(now.getFullYear()),
+				)}
+				title={texts.vats.title}
+			/>
 			{flowering && reminder && (
 				<PiedDeCuveReminder
 					harvestOn={reminder.harvestOn}

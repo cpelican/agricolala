@@ -39,10 +39,10 @@
 			"vats": "Cuves"
 		},
 		"vats": {
+			"eyebrow": "Saison {year}",
 			"title": "Cuves",
 			"emptyTitle": "Pas encore de cuve",
 			"emptyDescription": "Une cuve pour chaque moût qui fermente. Pour la créer, il faut la date de récolte et un premier relevé du sucre et de la température.",
-			"vintage": "Millésime {year}",
 			"day": "Jour {day}",
 			"inVatFor": "En cuve depuis {time}",
 			"lastRead": "relevé {ago}",

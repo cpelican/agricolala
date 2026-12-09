@@ -39,10 +39,10 @@
 			"vats": "Vats"
 		},
 		"vats": {
+			"eyebrow": "Season {year}",
 			"title": "Vats",
 			"emptyTitle": "No vats yet",
 			"emptyDescription": "One vat for each must that ferments. To create one, you need the picking date and a first reading of sugar and temperature.",
-			"vintage": "Vintage {year}",
 			"day": "Day {day}",
 			"inVatFor": "In the vat for {time}",
 			"lastRead": "read {ago}",
