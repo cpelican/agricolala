@@ -9,13 +9,15 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 
+const NO_ERRORS: ReadonlySet<string> = new Set();
+
 /** A form that fills a phone's screen, with its buttons always in reach. Mount it while open. */
 export function FormDialog({
 	title,
 	description,
 	onClose,
 	onSubmit,
-	errors,
+	errors = NO_ERRORS,
 	isSaving = false,
 	footer,
 	children,
@@ -25,7 +27,7 @@ export function FormDialog({
 	onClose: () => void;
 	onSubmit: () => void;
 	/** The refused fields: the first one scrolls into view. */
-	errors: ReadonlySet<string>;
+	errors?: ReadonlySet<string>;
 	/** Keeps the form open until the save has worked or failed. */
 	isSaving?: boolean;
 	footer: ReactNode;

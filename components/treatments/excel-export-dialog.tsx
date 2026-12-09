@@ -1,34 +1,15 @@
 "use client";
 
-import { Download, FileSpreadsheet } from "lucide-react";
+import { Download } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-	DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
-import { Label } from "@/components/ui/label";
+import { FOOTER_BUTTON, FormDialog } from "@/components/ui/form-dialog";
+import { ChoiceField } from "@/components/ui/form-fields";
 import { downloadTreatmentsExcel } from "@/lib/actions-export";
 import { useToast } from "@/hooks/use-toast";
 import { useTranslations } from "@/contexts/translations-context";
 
-interface ExcelExportDialogProps {
-	trigger?: React.ReactNode;
-}
-
-export function ExcelExportDialog({ trigger }: ExcelExportDialogProps) {
+export function ExcelExportDialog() {
 	const { t } = useTranslations();
 	const [isOpen, setIsOpen] = useState(false);
 	const [isDownloading, setIsDownloading] = useState(false);
@@ -67,8 +48,11 @@ export function ExcelExportDialog({ trigger }: ExcelExportDialogProps) {
 				window.URL.revokeObjectURL(url);
 
 				toast({
-					title: "Download Complete",
-					description: `Your ${selectedYear} treatments have been exported to Excel.`,
+					title: t("treatments.exportDialog.done"),
+					description: t("treatments.exportDialog.doneDescription").replace(
+						"{year}",
+						String(selectedYear),
+					),
 				});
 
 				setIsOpen(false);
@@ -76,8 +60,8 @@ export function ExcelExportDialog({ trigger }: ExcelExportDialogProps) {
 		} catch (error) {
 			console.error("Error downloading Excel:", error);
 			toast({
-				title: "Download Failed",
-				description: "Failed to generate Excel file. Please try again.",
+				title: t("treatments.exportDialog.failed"),
+				description: t("treatments.exportDialog.failedDescription"),
 				variant: "destructive",
 			});
 		} finally {
@@ -86,72 +70,57 @@ export function ExcelExportDialog({ trigger }: ExcelExportDialogProps) {
 	};
 
 	return (
-		<Dialog open={isOpen} onOpenChange={setIsOpen}>
-			<DialogTrigger asChild>
-				{trigger || (
-					<Button type="button" variant="outline" className="h-11 px-3.5">
-						<Download aria-hidden="true" />
-						{t("treatments.export")}
-					</Button>
-				)}
-			</DialogTrigger>
-			<DialogContent className="sm:max-w-[425px]">
-				<DialogHeader>
-					<DialogTitle>Export Treatments to Excel</DialogTitle>
-					<DialogDescription>
-						Select the year for which you want to export your treatment data.
-					</DialogDescription>
-				</DialogHeader>
-				<div className="grid gap-4 py-4">
-					<div className="grid grid-cols-4 items-center gap-4">
-						<Label htmlFor="year" className="text-right">
-							Year
-						</Label>
-						<Select
-							value={selectedYear.toString()}
-							onValueChange={(value) => setSelectedYear(parseInt(value))}
-						>
-							<SelectTrigger className="col-span-3">
-								<SelectValue placeholder="Select year" />
-							</SelectTrigger>
-							<SelectContent>
-								{yearOptions.map((year) => (
-									<SelectItem key={year} value={year.toString()}>
-										{year}
-									</SelectItem>
-								))}
-							</SelectContent>
-						</Select>
-					</div>
-				</div>
-				<DialogFooter>
-					<Button
-						type="button"
-						variant="outline"
-						onClick={() => setIsOpen(false)}
-						disabled={isDownloading}
-					>
-						Cancel
-					</Button>
-					<Button
-						type="button"
-						onClick={handleDownload}
-						disabled={isDownloading}
-					>
-						{isDownloading ? (
-							<>
-								<Download className="h-4 w-4 mr-2 animate-spin" />
-								Generating...
-							</>
-						) : (
-							<>
-								<FileSpreadsheet className="h-4 w-4 mr-2" />
-								Export
-							</>
-						)}
-					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+		<>
+			<Button
+				type="button"
+				variant="outline"
+				className="h-11 px-3.5"
+				onClick={() => setIsOpen(true)}
+			>
+				<Download aria-hidden="true" />
+				{t("treatments.export")}
+			</Button>
+			{isOpen && (
+				<FormDialog
+					title={t("treatments.exportDialog.title")}
+					description={t("treatments.exportDialog.description")}
+					onClose={() => setIsOpen(false)}
+					onSubmit={() => void handleDownload()}
+					isSaving={isDownloading}
+					footer={
+						<>
+							<Button
+								type="button"
+								variant="outline"
+								className="h-12 px-4 text-base"
+								disabled={isDownloading}
+								onClick={() => setIsOpen(false)}
+							>
+								{t("treatments.cancel")}
+							</Button>
+							<Button
+								type="submit"
+								disabled={isDownloading}
+								className={FOOTER_BUTTON}
+							>
+								{isDownloading
+									? t("treatments.exportDialog.exporting")
+									: t("treatments.exportDialog.export")}
+							</Button>
+						</>
+					}
+				>
+					<ChoiceField
+						label={t("treatments.exportDialog.year")}
+						choices={yearOptions.map((year) => ({
+							value: String(year),
+							label: String(year),
+						}))}
+						value={String(selectedYear)}
+						onChange={(year) => year && setSelectedYear(Number(year))}
+					/>
+				</FormDialog>
+			)}
+		</>
 	);
 }

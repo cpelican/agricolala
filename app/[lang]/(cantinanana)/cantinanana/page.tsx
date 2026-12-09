@@ -1,8 +1,8 @@
 import { NewVatButton } from "@/components/cantinanana/new-vat-button";
 import { PiedDeCuveReminder } from "@/components/cantinanana/pied-de-cuve-reminder";
 import { VatList } from "@/components/cantinanana/vat-list";
-import { VatsEmptyState } from "@/components/cantinanana/vats-empty-state";
 import { Header } from "@/components/layout/header";
+import { EmptyState } from "@/components/ui/empty-state";
 import {
 	getDefaultMustWeightUnit,
 	getFermentations,
@@ -33,7 +33,6 @@ export default async function CantinananaHome({
 		({ vintage }) => vintage === now.getFullYear(),
 	);
 	const reminder = hasHarvested ? null : getPiedDeCuveReminder(flowering, now);
-	const newVatButton = <NewVatButton defaultUnit={defaultUnit} />;
 
 	return (
 		<>
@@ -45,16 +44,16 @@ export default async function CantinananaHome({
 				/>
 			)}
 			{vats.length === 0 ? (
-				<VatsEmptyState
+				<EmptyState
 					title={texts.vats.emptyTitle}
 					description={texts.vats.emptyDescription}
 				>
-					{newVatButton}
-				</VatsEmptyState>
+					<NewVatButton defaultUnit={defaultUnit} isFloating={false} />
+				</EmptyState>
 			) : (
 				<>
-					<div className="px-4 pb-6">{newVatButton}</div>
 					<VatList vats={vats} now={now} />
+					<NewVatButton defaultUnit={defaultUnit} isFloating />
 				</>
 			)}
 		</>

@@ -10,7 +10,11 @@ import {
 	TemperatureControlField,
 	VolumeField,
 } from "./detail-fields";
-import { ChoiceField, NumberField, TextField } from "./form-fields";
+import {
+	ChoiceField,
+	NumberField,
+	TextField,
+} from "@/components/ui/form-fields";
 import type { NewVatStepProps } from "./new-vat-dialog";
 import { getProtectedOn, protections } from "./new-vat-form";
 import { So2DoseFields } from "./so2-dose-fields";

@@ -14,7 +14,7 @@ import {
 	type So2Form,
 } from "@/lib/cantinanana/fermentation-schemas";
 import { getIssuePaths } from "@/lib/cantinanana/issue-paths";
-import { parseDecimal, parseLitres } from "@/lib/cantinanana/parse-number";
+import { parseDecimal, parseLitres } from "@/lib/parse-number";
 
 export const protections = ["NONE", "INERT_GAS", "SO2"] as const;
 type Protection = (typeof protections)[number];

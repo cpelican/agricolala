@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { SECTION_TEXT } from "@/components/ui/typography";
 
-export function VatsEmptyState({
+/** An empty list: what it is for, and the button that adds the first item. */
+export function EmptyState({
 	title,
 	description,
 	children,

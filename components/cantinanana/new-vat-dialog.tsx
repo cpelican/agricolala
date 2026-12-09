@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/contexts/translations-context";
 import { createFermentation } from "@/lib/cantinanana/actions-fermentations";
-import { FOOTER_BUTTON, FormDialog } from "./form-dialog";
+import { FOOTER_BUTTON, FormDialog } from "@/components/ui/form-dialog";
 import { NewVatDetails } from "./new-vat-details";
 import {
 	getInitialForm,

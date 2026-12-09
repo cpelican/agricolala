@@ -4,8 +4,8 @@ import { useTranslations } from "@/contexts/translations-context";
 import { toSo2Dose } from "@/lib/cantinanana/addition-data";
 import { type So2Form, so2Forms } from "@/lib/cantinanana/fermentation-schemas";
 import { formatNumber } from "@/lib/cantinanana/format";
-import { parseDecimal } from "@/lib/cantinanana/parse-number";
-import { ChoiceField, NumberField } from "./form-fields";
+import { parseDecimal } from "@/lib/parse-number";
+import { ChoiceField, NumberField } from "@/components/ui/form-fields";
 
 /** A dose of SO₂ or of metabisulfite, with the SO₂ it stands for. */
 export function So2DoseFields({

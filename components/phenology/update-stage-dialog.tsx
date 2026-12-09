@@ -4,14 +4,7 @@ import type { PhenologicalStage } from "@prisma/client";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
+import { FOOTER_BUTTON, FormDialog } from "@/components/ui/form-dialog";
 import { useTranslations } from "@/contexts/translations-context";
 import { StagePicker } from "./stage-picker";
 import { useRecordStage } from "./use-record-stage";
@@ -43,36 +36,41 @@ export function UpdateStageDialog({
 		}
 	};
 
+	if (!open) {
+		return null;
+	}
+
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-[425px]">
-				<DialogHeader>
-					<DialogTitle>{t("phenology.updateStage")}</DialogTitle>
-					<DialogDescription>
-						{t("phenology.updateStageDescription").replace(
-							"{parcel}",
-							parcelName,
-						)}
-					</DialogDescription>
-				</DialogHeader>
-				<StagePicker t={t} value={stage} onChange={setStage} />
-				<DialogFooter>
+		<FormDialog
+			title={t("phenology.updateStage")}
+			description={t("phenology.updateStageDescription").replace(
+				"{parcel}",
+				parcelName,
+			)}
+			onClose={() => onOpenChange(false)}
+			onSubmit={() => void handleSave()}
+			isSaving={isSubmitting}
+			footer={
+				<>
 					<Button
 						type="button"
 						variant="outline"
+						className="h-12 px-4 text-base"
 						onClick={() => onOpenChange(false)}
 					>
 						{t("phenology.cancel")}
 					</Button>
 					<Button
-						type="button"
-						onClick={() => void handleSave()}
+						type="submit"
 						disabled={!stage || isSubmitting}
+						className={FOOTER_BUTTON}
 					>
 						{t("phenology.save")}
 					</Button>
-				</DialogFooter>
-			</DialogContent>
-		</Dialog>
+				</>
+			}
+		>
+			<StagePicker t={t} value={stage} onChange={setStage} />
+		</FormDialog>
 	);
 }

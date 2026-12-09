@@ -13,7 +13,7 @@ import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { readingSchema } from "@/lib/cantinanana/fermentation-schemas";
 import { getErrorText, getIssuePaths } from "@/lib/cantinanana/issue-paths";
 import { EntryDialog } from "./entry-dialog";
-import { NumberField, TextField } from "./form-fields";
+import { NumberField, TextField } from "@/components/ui/form-fields";
 import { MustWeightField, TemperatureField } from "./measure-fields";
 import { MustWeightUnitField } from "./must-weight-unit-field";
 import {

@@ -81,7 +81,7 @@ export function VatList({
 	const checked = vats.map((vat) => checkVat(vat, now, starts));
 
 	return (
-		<div className="flex flex-col gap-6 px-4 pb-6">
+		<div className="flex flex-col gap-6 px-4 pb-24">
 			{vintages.map((vintage) => {
 				const ofVintage = checked.filter(({ vat }) => vat.vintage === vintage);
 				return (

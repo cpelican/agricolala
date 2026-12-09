@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/contexts/translations-context";
 import { cn } from "@/lib/utils";
 
-// Fields sized for a phone in the cellar, often with wet hands.
+// Fields sized for a phone in the vineyard or the cellar, often with wet hands.
 
 const FIELD_LABEL = "text-sm leading-5 font-semibold";
 const FIELD_HINT = "m-0 text-xs leading-4 text-neutral-600";
@@ -21,7 +21,7 @@ function FieldLabel({
 	label: string;
 	isOptional: boolean;
 }) {
-	const { measures } = useTranslations().translations.cantinanana;
+	const { common } = useTranslations().translations;
 
 	return (
 		<Label htmlFor={id} className={FIELD_LABEL}>
@@ -29,7 +29,7 @@ function FieldLabel({
 			{isOptional && (
 				<span className="font-normal text-neutral-600">
 					{" "}
-					({measures.optional})
+					({common.optional})
 				</span>
 			)}
 		</Label>
@@ -120,12 +120,13 @@ export function NumberField({
 	isOptional = false,
 	canBeNegative = false,
 }: FieldProps & {
-	suffix?: string;
+	/** The unit, or a control to pick it. */
+	suffix?: ReactNode;
 	canBeNegative?: boolean;
 }) {
 	const id = useId();
 	const notesId = `${id}-notes`;
-	const { measures } = useTranslations().translations.cantinanana;
+	const { common } = useTranslations().translations;
 
 	return (
 		<div className="flex min-w-0 flex-col gap-2">
@@ -139,7 +140,7 @@ export function NumberField({
 				{canBeNegative && (
 					<button
 						type="button"
-						aria-label={measures.changeSign}
+						aria-label={common.changeSign}
 						onClick={() =>
 							onChange(/^[-−]/.test(value) ? value.slice(1) : `-${value}`)
 						}
@@ -159,7 +160,7 @@ export function NumberField({
 					aria-describedby={notesId}
 					className="h-full w-full min-w-0 flex-1 rounded-lg bg-transparent px-3 text-[28px] font-semibold tabular-nums outline-hidden"
 				/>
-				{suffix && (
+				{suffix != null && (
 					<span className="flex-none pr-3 text-sm text-neutral-600">
 						{suffix}
 					</span>

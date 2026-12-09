@@ -12,7 +12,9 @@
 		"close": "Close",
 		"confirm": "Confirm",
 		"yes": "Yes",
-		"no": "No"
+		"no": "No",
+		"optional": "optional",
+		"changeSign": "Change the sign (+/−)"
 	},
 	"navigation": {
 		"home": "Home",
@@ -111,8 +113,6 @@
 			"temperature": "Temperature",
 			"ph": "pH",
 			"sugar": "Sugar test",
-			"optional": "optional",
-			"changeSign": "Change the sign (+/−)",
 			"hydrometerHint": "Type what your hydrometer shows, without temperature correction."
 		},
 		"newVat": {
@@ -443,13 +443,13 @@
 	},
 	"parcels": {
 		"title": "Parcels",
-		"addParcel": "Add Parcel",
-		"addNewParcel": "Add New Parcel",
+		"addParcel": "Add parcel",
+		"addNewParcel": "New parcel",
 		"addNewParcelDescription": "Add a new parcel to your vineyard management system",
-		"parcelName": "Parcel Name",
+		"parcelName": "Parcel name",
 		"parcelNamePlaceholder": "e.g., North Field",
 		"parcelType": "Parcel Type",
-		"cultureType": "Culture Type",
+		"cultureType": "Crop",
 		"coordinates": "Coordinates",
 		"width": "Width (meters)",
 		"height": "Height (meters)",
@@ -493,7 +493,7 @@
 		"locationUnsupported": "This browser does not support location.",
 		"cancel": "Cancel",
 		"adding": "Adding...",
-		"addParcelButton": "Add Parcel",
+		"addParcelButton": "Add parcel",
 		"upcomingTreatments": "Upcoming Treatments",
 		"pastTreatments": "Past Treatments",
 		"noPastTreatments": "No past treatments",
@@ -501,41 +501,42 @@
 		"errors": {
 			"createFailed": "Failed to create parcel",
 			"minPoints": "Draw at least 3 corners before finishing",
-			"invalidShape": "The shape is invalid. Adjust the corners and try again."
+			"invalidShape": "The shape is invalid. Adjust the corners and try again.",
+			"nameRequired": "Give the parcel a name."
 		},
 		"summaryOne": "1 parcel, {area} ha",
 		"summaryOther": "{count} parcels, {area} ha"
 	},
 	"treatments": {
 		"title": "Treatments",
-		"addTreatment": "Add Treatment",
+		"addTreatment": "New treatment",
 		"addTreatmentDescription": "Add a new treatment for this parcel. Fill in the details below.",
 		"addTreatmentFormDescription": "Record a treatment: choose parcel, disease, product, and dose.",
-		"applicationDate": "Application Date",
+		"applicationDate": "Applied on",
 		"pickDate": "Pick a date",
 		"parcels": "Parcels",
-		"addParcel": "Add Parcel",
+		"addParcel": "Another parcel",
 		"selectParcel": "Select parcel",
 		"diseases": "Diseases",
-		"addDisease": "Add Disease",
+		"addDisease": "Another disease",
 		"selectDisease": "Select disease",
 		"diseasesFromProductsHint": "Filled from selected products; you can adjust.",
 		"products": "Products",
 		"productDosesByUnit": "Enter each product amount in its unit (g, ml).",
-		"addProduct": "Add Product",
+		"addProduct": "Another product",
 		"selectProduct": "Select product",
 		"doseUnitPlaceholder": "g/ml",
 		"selectDoseUnit": "Select unit",
-		"waterDose": "Water Dose (L)",
+		"waterDose": "Water",
 		"cancel": "Cancel",
 		"creating": "Creating...",
-		"createTreatment": "Create Treatment",
+		"createTreatment": "Save treatment",
 		"status": {
 			"todo": "To Do",
 			"done": "Done"
 		},
 		"appliedDate": "Applied Date",
-		"noTreatments": "No treatments found",
+		"noTreatments": "No treatments yet",
 		"deleteTreatment": "Delete Treatment",
 		"deleteTreatmentConfirm": "Are you sure you want to delete this treatment?",
 		"treatmentDeleted": "Treatment deleted successfully",
@@ -545,7 +546,7 @@
 		"selectProducts": "Select products",
 		"enterWaterDose": "Enter water dose",
 		"selectAppliedDate": "Select applied date",
-		"noTreatmentsDescription": "Treatments will appear here once you add parcels and schedule treatments",
+		"noTreatmentsDescription": "Record each spray: the parcels, the products and their doses. The app adds up the copper and sulfur used over the season.",
 		"upcoming": "Upcoming",
 		"completed": "Completed",
 		"errors": {
@@ -554,7 +555,8 @@
 			"diseaseRequired": "At least one disease is required",
 			"productRequired": "At least one product with valid dose is required",
 			"waterDoseRequired": "Water dose must be greater than 0",
-			"createFailed": "Failed to create treatment"
+			"createFailed": "Failed to create treatment",
+			"applicationDateInFuture": "The date can't be in the future."
 		},
 		"warnings": {
 			"doseAdvice": "It is advised not to go beyond the dosage of {dose} g"
@@ -573,7 +575,22 @@
 			"delete": "Delete {product} on {parcel}",
 			"by": "By {author}"
 		},
-		"lastTreatment": "Last treatment: {date}"
+		"lastTreatment": "Last treatment: {date}",
+		"dose": "Dose",
+		"remove": "Remove",
+		"noParcelsDescription": "A treatment is recorded on a parcel. Start by drawing your parcels on the map.",
+		"addFirstParcel": "Add a parcel",
+		"exportDialog": {
+			"title": "Export to Excel",
+			"description": "Choose the year of the treatments to export.",
+			"year": "Year",
+			"export": "Export",
+			"exporting": "Exporting…",
+			"done": "Download complete",
+			"doneDescription": "Your {year} treatments are in the Excel file.",
+			"failed": "Download failed",
+			"failedDescription": "The Excel file couldn't be created. Try again."
+		}
 	},
 	"profile": {
 		"it": "Italian",

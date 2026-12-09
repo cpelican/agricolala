@@ -2,7 +2,7 @@
 
 import { MustWeightUnit } from "@prisma/client";
 import { useTranslations } from "@/contexts/translations-context";
-import { NumberField } from "./form-fields";
+import { NumberField } from "@/components/ui/form-fields";
 
 interface MeasureFieldProps {
 	value: string;

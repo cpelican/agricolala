@@ -42,7 +42,7 @@ export function StagePicker({
 							className={cn(
 								"flex flex-col items-center gap-0.5 rounded-lg border p-1 text-[11px] leading-tight transition-colors",
 								isSelected
-									? "border-primary bg-primary/10 font-medium"
+									? "border-primary bg-primary-50 font-medium text-primary-700 ring-1 ring-primary"
 									: isSuggested
 										? "border-dashed border-primary hover:bg-muted"
 										: "border-border/60 hover:bg-muted",

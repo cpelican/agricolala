@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useTranslations } from "@/contexts/translations-context";
-import { FOOTER_BUTTON } from "./form-dialog";
+import { FOOTER_BUTTON } from "@/components/ui/form-dialog";
 
 /** Save and cancel, plus delete (with a confirmation) for something already saved. */
 export function EditDialogFooter({

@@ -2,7 +2,6 @@ import { Suspense } from "react";
 import { TreatmentStatus } from "@prisma/client";
 import { LastTreatment } from "@/components/treatments/last-treatment";
 import { TreatmentsContentAsync } from "@/components/treatments/treatments-content-async";
-import { AddTreatmentButtonAsync } from "@/components/treatments/add-treatment-button-async";
 import { TreatmentsSkeleton } from "@/components/treatments/treatments-skeleton";
 import { requireAuth } from "@/lib/auth-utils";
 import { getTreatments } from "@/lib/data-fetcher";
@@ -58,9 +57,6 @@ export default async function TreatmentsPage({
 					treatmentsPromise={getTreatments(session.user.id)}
 					currentUserId={session.user.id}
 				/>
-			</Suspense>
-			<Suspense fallback={null}>
-				<AddTreatmentButtonAsync userId={session.user.id} />
 			</Suspense>
 		</>
 	);

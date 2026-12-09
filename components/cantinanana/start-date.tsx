@@ -11,7 +11,7 @@ import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { startSchema } from "@/lib/cantinanana/fermentation-schemas";
 import { getErrorText, getIssuePaths } from "@/lib/cantinanana/issue-paths";
 import { EntryDialog } from "./entry-dialog";
-import { TextField } from "./form-fields";
+import { TextField } from "@/components/ui/form-fields";
 import { useLocalDateFormat } from "./local-date";
 import { EditButton } from "./readings-section";
 import { useMomentField } from "./use-moment-field";

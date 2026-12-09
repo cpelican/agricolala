@@ -6,7 +6,7 @@ import { toSo2Dose } from "@/lib/cantinanana/addition-data";
 import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { getSo2Budget } from "@/lib/cantinanana/fermentation-so2";
 import { fillText, formatNumber } from "@/lib/cantinanana/format";
-import { parseDecimal } from "@/lib/cantinanana/parse-number";
+import { parseDecimal } from "@/lib/parse-number";
 import type { AdditionForm } from "./addition-form";
 import { ADVICE_TEXT, Warning } from "./advice-notes";
 
