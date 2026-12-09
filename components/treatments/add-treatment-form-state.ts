@@ -1,4 +1,5 @@
 import { ProductDoseUnit } from "@prisma/client";
+import { endOfDay } from "date-fns";
 
 import type {
 	AddTreatmentDialogFormData,
@@ -41,6 +42,8 @@ export function validateTreatmentForm(
 
 	if (!formData.appliedDate) {
 		nextErrors.appliedDate.push(t("treatments.errors.applicationDateRequired"));
+	} else if (formData.appliedDate > endOfDay(new Date())) {
+		nextErrors.appliedDate.push(t("treatments.errors.applicationDateInFuture"));
 	}
 	if (formData.parcelIds.filter(Boolean).length === 0) {
 		nextErrors.parcelIds.push(t("treatments.errors.parcelRequired"));

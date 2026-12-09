@@ -12,7 +12,9 @@
 		"close": "Chiudi",
 		"confirm": "Conferma",
 		"yes": "Sì",
-		"no": "No"
+		"no": "No",
+		"optional": "facoltativo",
+		"changeSign": "Cambia il segno (+/−)"
 	},
 	"navigation": {
 		"home": "Home",
@@ -37,10 +39,10 @@
 			"vats": "Vasche"
 		},
 		"vats": {
+			"eyebrow": "Stagione {year}",
 			"title": "Vasche",
 			"emptyTitle": "Ancora nessuna vasca",
 			"emptyDescription": "Una vasca per ogni mosto che fermenta. Per crearla servono la data di raccolta e una prima lettura di zuccheri e temperatura.",
-			"vintage": "Annata {year}",
 			"day": "Giorno {day}",
 			"inVatFor": "In vasca da {time}",
 			"lastRead": "letta {ago}",
@@ -111,8 +113,6 @@
 			"temperature": "Temperatura",
 			"ph": "pH",
 			"sugar": "Test zuccheri",
-			"optional": "facoltativo",
-			"changeSign": "Cambia il segno (+/−)",
 			"hydrometerHint": "Scrivi ciò che segna il mostimetro, senza correggere per la temperatura."
 		},
 		"newVat": {
@@ -443,13 +443,13 @@
 	},
 	"parcels": {
 		"title": "Campi",
-		"addParcel": "Aggiungi Campo",
-		"addNewParcel": "Aggiungi Nuovo Campo",
+		"addParcel": "Aggiungi campo",
+		"addNewParcel": "Nuovo campo",
 		"addNewParcelDescription": "Aggiungi un nuovo campo al tuo sistema di gestione vigneti",
-		"parcelName": "Nome Campo",
+		"parcelName": "Nome del campo",
 		"parcelNamePlaceholder": "es. Campo Nord",
 		"parcelType": "Tipo Campo",
-		"cultureType": "Tipo di Coltura",
+		"cultureType": "Coltura",
 		"coordinates": "Coordinate",
 		"width": "Larghezza (metri)",
 		"height": "Altezza (metri)",
@@ -493,7 +493,7 @@
 		"locationUnsupported": "Questo browser non supporta la geolocalizzazione.",
 		"cancel": "Annulla",
 		"adding": "Aggiunta...",
-		"addParcelButton": "Aggiungi Campo",
+		"addParcelButton": "Aggiungi campo",
 		"upcomingTreatments": "Trattamenti In Arrivo",
 		"pastTreatments": "Trattamenti Passati",
 		"noPastTreatments": "Nessun trattamento passato",
@@ -501,41 +501,43 @@
 		"errors": {
 			"createFailed": "Impossibile creare il campo",
 			"minPoints": "Disegna almeno 3 angoli prima di chiudere",
-			"invalidShape": "La forma non è valida. Modifica gli angoli e riprova."
+			"invalidShape": "La forma non è valida. Modifica gli angoli e riprova.",
+			"nameRequired": "Dai un nome al campo.",
+			"altitudeInvalid": "Scrivi l’altitudine in metri, tra {min} e {max}."
 		},
 		"summaryOne": "1 campo, {area} ha",
 		"summaryOther": "{count} campi, {area} ha"
 	},
 	"treatments": {
 		"title": "Trattamenti",
-		"addTreatment": "Aggiungi Trattamento",
+		"addTreatment": "Nuovo trattamento",
 		"addTreatmentDescription": "Aggiungi un nuovo trattamento per questo campo. Compila i dettagli qui sotto.",
 		"addTreatmentFormDescription": "Registra un trattamento: scegli campo, malattia, prodotto e dose.",
-		"applicationDate": "Data Applicazione",
+		"applicationDate": "Applicato il",
 		"pickDate": "Scegli una data",
 		"parcels": "Campi",
-		"addParcel": "Aggiungi Campo",
+		"addParcel": "Un altro campo",
 		"selectParcel": "Seleziona campo",
 		"diseases": "Malattie",
-		"addDisease": "Aggiungi Malattia",
+		"addDisease": "Un'altra malattia",
 		"selectDisease": "Seleziona malattia",
 		"diseasesFromProductsHint": "Compilate dai prodotti selezionati; puoi modificarle.",
 		"products": "Prodotti",
 		"productDosesByUnit": "Inserisci ogni dose nella sua unità (g, ml).",
-		"addProduct": "Aggiungi Prodotto",
+		"addProduct": "Un altro prodotto",
 		"selectProduct": "Seleziona prodotto",
 		"doseUnitPlaceholder": "g/ml",
 		"selectDoseUnit": "Seleziona unità",
-		"waterDose": "Dose Acqua (L)",
+		"waterDose": "Acqua",
 		"cancel": "Annulla",
 		"creating": "Creazione...",
-		"createTreatment": "Crea Trattamento",
+		"createTreatment": "Salva il trattamento",
 		"status": {
 			"todo": "Da Fare",
 			"done": "Fatto"
 		},
 		"appliedDate": "Data Applicazione",
-		"noTreatments": "Nessun trattamento trovato",
+		"noTreatments": "Ancora nessun trattamento",
 		"deleteTreatment": "Elimina Trattamento",
 		"deleteTreatmentConfirm": "Vuoi davvero eliminare questo trattamento?",
 		"treatmentDeleted": "Trattamento eliminato con successo",
@@ -545,7 +547,7 @@
 		"selectProducts": "Seleziona prodotti",
 		"enterWaterDose": "Inserisci dose acqua",
 		"selectAppliedDate": "Seleziona data applicazione",
-		"noTreatmentsDescription": "I trattamenti appariranno qui una volta aggiunti i campi e creati i trattamenti",
+		"noTreatmentsDescription": "Registra ogni trattamento: i campi, i prodotti e le loro dosi. L'app somma il rame e lo zolfo usati nella stagione.",
 		"upcoming": "In Arrivo",
 		"completed": "Completati",
 		"errors": {
@@ -554,7 +556,8 @@
 			"diseaseRequired": "Almeno una malattia è obbligatoria",
 			"productRequired": "Almeno un prodotto con dose valida è obbligatorio",
 			"waterDoseRequired": "La dose d'acqua deve essere maggiore di 0",
-			"createFailed": "Impossibile creare il trattamento"
+			"createFailed": "Impossibile creare il trattamento",
+			"applicationDateInFuture": "La data non può essere nel futuro."
 		},
 		"warnings": {
 			"doseAdvice": "Si consiglia di non superare la dose di {dose} gr"
@@ -573,7 +576,23 @@
 			"delete": "Elimina {product} su {parcel}",
 			"by": "Registrato da {author}"
 		},
-		"lastTreatment": "Ultimo trattamento: {date}"
+		"lastTreatment": "Ultimo trattamento: {date}",
+		"dose": "Dose",
+		"unit": "Unità",
+		"remove": "Rimuovi",
+		"noParcelsDescription": "Un trattamento si registra su un campo. Inizia disegnando i tuoi campi sulla mappa.",
+		"addFirstParcel": "Aggiungi un campo",
+		"exportDialog": {
+			"title": "Esporta in Excel",
+			"description": "Scegli l'anno dei trattamenti da esportare.",
+			"year": "Anno",
+			"export": "Esporta",
+			"exporting": "Esportazione…",
+			"done": "Download completato",
+			"doneDescription": "I tuoi trattamenti del {year} sono nel file Excel.",
+			"failed": "Download non riuscito",
+			"failedDescription": "Non è stato possibile creare il file Excel. Riprova."
+		}
 	},
 	"profile": {
 		"it": "Italiano",
@@ -959,6 +978,7 @@
 		"unknown": "Fase sconosciuta",
 		"updateStage": "Aggiorna fase",
 		"updateStageDescription": "Come sono oggi le viti di {parcel}?",
+		"stageRequired": "Scegli una fase per salvare.",
 		"save": "Salva",
 		"cancel": "Annulla",
 		"saved": "Fase aggiornata",

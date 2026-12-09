@@ -5,19 +5,8 @@ import {
 	type Disease,
 	type PhenologicalStage,
 } from "@prisma/client";
-import { CalendarIcon, Plus, X } from "lucide-react";
-import React from "react";
-import { format } from "date-fns";
+import type React from "react";
 
-import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-	Popover,
-	PopoverContent,
-	PopoverTrigger,
-} from "@/components/ui/popover";
 import {
 	Select,
 	SelectContent,
@@ -25,17 +14,23 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { DialogFooter } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
 import type {
 	ParcelWithTreatments,
 	getCachedProducts,
 } from "@/lib/data-fetcher";
 import { formatParcelAreaDisplay } from "@/lib/parcel-geometry";
 import { isProductAllowedAtStage } from "@/lib/treatment-suggestions";
+import {
+	AppliedDateField,
+	DecimalField,
+	DoseUnitPicker,
+	PickList,
+	RemoveButton,
+} from "./treatment-form-fields";
 
 export interface AddTreatmentDialogFormData {
-	appliedDate: Date;
+	/** Null while the date field is empty or not a full date. */
+	appliedDate: Date | null;
 	diseases: { diseaseId: string }[];
 	productApplications: {
 		productId: string;
@@ -66,9 +61,6 @@ interface AddTreatmentDialogFormProps {
 	advisedDosePerProduct: Record<string, number>;
 	formData: AddTreatmentDialogFormData;
 	errors: AddTreatmentDialogFormErrors;
-	isSubmitting: boolean;
-	onCancel: () => void;
-	onSubmit: () => void;
 	onAddParcel: () => void;
 	onRemoveParcel: (index: number) => void;
 	onUpdateParcel: (index: number, parcelId: string) => void;
@@ -83,7 +75,7 @@ interface AddTreatmentDialogFormProps {
 	onRemoveDisease: (index: number) => void;
 	onUpdateDisease: (index: number, diseaseId: string) => void;
 	onWaterDoseChange: (value: number) => void;
-	onAppliedDateChange: (value: Date) => void;
+	onAppliedDateChange: (value: Date | null) => void;
 	// "How do your vines look?" block, shown right after the date.
 	stageField: React.ReactNode;
 }
@@ -99,13 +91,10 @@ export function isProductDoseUnit(value: unknown): value is ProductDoseUnit {
 	);
 }
 
-// Stop Enter in number inputs from submitting the form (mobile "next"/"done" keys).
-function preventEnterSubmit(event: React.KeyboardEvent<HTMLInputElement>) {
-	if (event.key === "Enter") {
-		event.preventDefault();
-	}
-}
+const SELECT_TRIGGER =
+	"h-13 min-w-0 flex-1 text-base aria-invalid:border-destructive";
 
+/** The fields of a new treatment. Mount it while the form is open. */
 export function AddTreatmentDialogForm({
 	t,
 	parcels,
@@ -115,9 +104,6 @@ export function AddTreatmentDialogForm({
 	advisedDosePerProduct,
 	formData,
 	errors,
-	isSubmitting,
-	onCancel,
-	onSubmit,
 	onAddParcel,
 	onRemoveParcel,
 	onUpdateParcel,
@@ -131,90 +117,40 @@ export function AddTreatmentDialogForm({
 	onAppliedDateChange,
 	stageField,
 }: AddTreatmentDialogFormProps) {
-	const [isDatePickerOpen, setIsDatePickerOpen] = React.useState(false);
-	const today = new Date();
 	const isRestrictedNow = (productId: string) => {
 		const product = products.find((p) => p.id === productId);
 		return !!product && !isProductAllowedAtStage(product, stageAtTreatment);
 	};
 
 	return (
-		<form
-			className="flex flex-col flex-1 min-h-0"
-			onSubmit={(event) => {
-				event.preventDefault();
-				onSubmit();
-			}}
-		>
-			<div className="flex-1 overflow-y-auto -mx-6 px-6 space-y-4">
-				<div>
-					<Label>{t("treatments.applicationDate")}</Label>
-					<Popover open={isDatePickerOpen} onOpenChange={setIsDatePickerOpen}>
-						<PopoverTrigger asChild>
-							<Button
-								type="button"
-								variant="outline"
-								className={cn(
-									"w-full pl-3 text-left font-normal",
-									!formData.appliedDate && "text-muted-foreground",
-								)}
-							>
-								{formData.appliedDate ? (
-									format(formData.appliedDate, "PPP")
-								) : (
-									<span>{t("treatments.pickDate")}</span>
-								)}
-								<CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-							</Button>
-						</PopoverTrigger>
-						<PopoverContent className="w-auto p-0" align="start">
-							<Calendar
-								mode="single"
-								selected={formData.appliedDate}
-								onSelect={(date) => {
-									if (date) {
-										onAppliedDateChange(date);
-									}
-									setIsDatePickerOpen(false);
-								}}
-								defaultMonth={formData.appliedDate}
-								endMonth={today}
-								disabled={{ after: today }}
-								autoFocus
-							/>
-						</PopoverContent>
-					</Popover>
+		<>
+			<AppliedDateField
+				t={t}
+				value={formData.appliedDate}
+				onChange={onAppliedDateChange}
+				errors={errors.appliedDate}
+			/>
 
-					{errors.appliedDate.map((er) => (
-						<p key={er} className="text-sm text-destructive">
-							{er}
-						</p>
-					))}
-				</div>
+			{stageField}
 
-				{stageField}
-
-				{!!parcels?.length && (
-					<div className="space-y-4">
-						<div className="flex items-center justify-between">
-							<Label>{t("treatments.parcels")}</Label>
-							<Button
-								type="button"
-								variant="outline"
-								size="sm"
-								onClick={onAddParcel}
-							>
-								<Plus className="h-4 w-4 mr-2" />
-								{t("treatments.addParcel")}
-							</Button>
-						</div>
-						{formData.parcelIds.map((pId, index) => (
-							<div key={index} className="flex gap-2 items-start mb-1">
+			{!!parcels?.length && (
+				<PickList
+					label={t("treatments.parcels")}
+					addLabel={t("treatments.addParcel")}
+					onAdd={onAddParcel}
+					errors={errors.parcelIds}
+				>
+					{(firstRow) =>
+						formData.parcelIds.map((pId, index) => (
+							<div key={index} className="flex items-center gap-1">
 								<Select
 									value={pId}
 									onValueChange={(value) => onUpdateParcel(index, value)}
 								>
-									<SelectTrigger className="flex-1">
+									<SelectTrigger
+										className={SELECT_TRIGGER}
+										{...(index === 0 ? firstRow : {})}
+									>
 										<SelectValue placeholder={t("treatments.selectParcel")} />
 									</SelectTrigger>
 									<SelectContent>
@@ -226,54 +162,37 @@ export function AddTreatmentDialogForm({
 									</SelectContent>
 								</Select>
 								{formData.parcelIds.length > 1 && (
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
+									<RemoveButton
+										label={t("treatments.remove")}
 										onClick={() => onRemoveParcel(index)}
-										className="mt-2"
-									>
-										<X className="h-4 w-4" />
-									</Button>
+									/>
 								)}
 							</div>
-						))}
-						{errors.parcelIds.map((er) => (
-							<p key={er} className="text-sm text-destructive">
-								{er}
-							</p>
-						))}
-					</div>
-				)}
+						))
+					}
+				</PickList>
+			)}
 
-				<div className="space-y-4">
-					<div className="flex items-center justify-between">
-						<div>
-							<Label>{t("treatments.products")}</Label>
-							<p className="text-sm text-muted-foreground">
-								{t("treatments.productDosesByUnit")}
-							</p>
-						</div>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={onAddProduct}
-						>
-							<Plus className="h-4 w-4 mr-2" />
-							{t("treatments.addProduct")}
-						</Button>
-					</div>
-					{formData.productApplications.map((product, index) => (
-						<React.Fragment key={index}>
-							<div className="flex gap-2 items-start mb-1">
+			<PickList
+				label={t("treatments.products")}
+				addLabel={t("treatments.addProduct")}
+				onAdd={onAddProduct}
+				errors={errors.productApplications}
+			>
+				{(firstRow) =>
+					formData.productApplications.map((product, index) => (
+						<div key={index} className="flex flex-col gap-2">
+							<div className="flex items-center gap-1">
 								<Select
 									value={product.productId}
 									onValueChange={(value) =>
 										onUpdateProduct(index, "productId", value)
 									}
 								>
-									<SelectTrigger className="flex-1">
+									<SelectTrigger
+										className={SELECT_TRIGGER}
+										{...(index === 0 ? firstRow : {})}
+									>
 										<SelectValue placeholder={t("treatments.selectProduct")} />
 									</SelectTrigger>
 									<SelectContent>
@@ -284,52 +203,31 @@ export function AddTreatmentDialogForm({
 										))}
 									</SelectContent>
 								</Select>
-								<Input
-									type="number"
-									inputMode="decimal"
-									enterKeyHint="next"
-									placeholder={t("treatments.doseUnitPlaceholder")}
-									step="0.1"
-									min="0.1"
-									value={product.dose || ""}
-									onChange={(e) =>
-										onUpdateProduct(index, "dose", Number(e.target.value))
-									}
-									onKeyDown={preventEnterSubmit}
-									className="w-24"
-								/>
-								<Select
-									value={product.doseUnit}
-									onValueChange={(value) =>
-										onUpdateProduct(index, "doseUnit", value)
-									}
-								>
-									<SelectTrigger className="w-20">
-										<SelectValue placeholder={t("treatments.selectDoseUnit")} />
-									</SelectTrigger>
-									<SelectContent>
-										{doseUnits.map((unit) => (
-											<SelectItem key={unit} value={unit}>
-												{t(`substances.units.${unit}`)}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
 								{index > 0 && (
-									<Button
-										type="button"
-										variant="ghost"
-										size="icon"
+									<RemoveButton
+										label={t("treatments.remove")}
 										onClick={() => onRemoveProduct(index)}
-										className="mt-2"
-									>
-										<X className="h-4 w-4" />
-									</Button>
+									/>
 								)}
 							</div>
+							<DecimalField
+								label={t("treatments.dose")}
+								enterKeyHint="next"
+								value={product.dose}
+								onChange={(dose) => onUpdateProduct(index, "dose", dose)}
+								suffix={
+									<DoseUnitPicker
+										t={t}
+										value={product.doseUnit}
+										onChange={(unit) =>
+											onUpdateProduct(index, "doseUnit", unit)
+										}
+									/>
+								}
+							/>
 							{advisedDosePerProduct[product.productId] &&
 							advisedDosePerProduct[product.productId] < product.dose ? (
-								<p className="text-sm text-warning">
+								<p className="m-0 text-sm text-warning">
 									{t("treatments.warnings.doseAdvice").replace(
 										"{dose}",
 										String(
@@ -339,44 +237,33 @@ export function AddTreatmentDialogForm({
 								</p>
 							) : null}
 							{isRestrictedNow(product.productId) ? (
-								<p className="text-sm text-warning">
+								<p className="m-0 text-sm text-warning">
 									{t("phenology.restrictedAtFlowering")}
 								</p>
 							) : null}
-						</React.Fragment>
-					))}
-					{errors.productApplications.map((er) => (
-						<p key={er} className="text-sm text-destructive">
-							{er}
-						</p>
-					))}
-				</div>
-
-				<div className="space-y-4">
-					<div className="flex items-center justify-between">
-						<div>
-							<Label>{t("treatments.diseases")}</Label>
-							<p className="text-sm text-muted-foreground">
-								{t("treatments.diseasesFromProductsHint")}
-							</p>
 						</div>
-						<Button
-							type="button"
-							variant="outline"
-							size="sm"
-							onClick={onAddDisease}
-						>
-							<Plus className="h-4 w-4 mr-2" />
-							{t("treatments.addDisease")}
-						</Button>
-					</div>
-					{formData.diseases.map((disease, index) => (
-						<div key={index} className="flex gap-2 items-start mb-1">
+					))
+				}
+			</PickList>
+
+			<PickList
+				label={t("treatments.diseases")}
+				hint={t("treatments.diseasesFromProductsHint")}
+				addLabel={t("treatments.addDisease")}
+				onAdd={onAddDisease}
+				errors={errors.diseases}
+			>
+				{(firstRow) =>
+					formData.diseases.map((disease, index) => (
+						<div key={index} className="flex items-center gap-1">
 							<Select
 								value={disease.diseaseId}
 								onValueChange={(value) => onUpdateDisease(index, value)}
 							>
-								<SelectTrigger className="flex-1">
+								<SelectTrigger
+									className={SELECT_TRIGGER}
+									{...(index === 0 ? firstRow : {})}
+								>
 									<SelectValue placeholder={t("treatments.selectDisease")} />
 								</SelectTrigger>
 								<SelectContent>
@@ -396,55 +283,24 @@ export function AddTreatmentDialogForm({
 								</SelectContent>
 							</Select>
 							{index > 0 && (
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
+								<RemoveButton
+									label={t("treatments.remove")}
 									onClick={() => onRemoveDisease(index)}
-									className="mt-2"
-								>
-									<X className="h-4 w-4" />
-								</Button>
+								/>
 							)}
 						</div>
-					))}
-					{errors.diseases.map((er) => (
-						<p key={er} className="text-sm text-destructive">
-							{er}
-						</p>
-					))}
-				</div>
+					))
+				}
+			</PickList>
 
-				<div>
-					<Label htmlFor="waterDose">{t("treatments.waterDose")}</Label>
-					<Input
-						id="waterDose"
-						name="waterDose"
-						type="number"
-						inputMode="decimal"
-						enterKeyHint="done"
-						step="0.1"
-						min="0"
-						value={formData.waterDose}
-						onChange={(e) => onWaterDoseChange(Number(e.target.value))}
-						onKeyDown={preventEnterSubmit}
-					/>
-					{errors.waterDose.map((er) => (
-						<p key={er} className="text-sm text-destructive">
-							{er}
-						</p>
-					))}
-				</div>
-			</div>
-
-			<DialogFooter>
-				<Button type="button" variant="outline" onClick={onCancel}>
-					{t("treatments.cancel")}
-				</Button>
-				<Button type="button" onClick={onSubmit} disabled={isSubmitting}>
-					{t("treatments.createTreatment")}
-				</Button>
-			</DialogFooter>
-		</form>
+			<DecimalField
+				label={t("treatments.waterDose")}
+				enterKeyHint="done"
+				value={formData.waterDose}
+				onChange={onWaterDoseChange}
+				suffix="L"
+				error={errors.waterDose[0]}
+			/>
+		</>
 	);
 }

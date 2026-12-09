@@ -70,7 +70,6 @@
 		"prisma": "latest",
 		"react": "^19.1.2",
 		"react-chartjs-2": "latest",
-		"react-day-picker": "9.7.0",
 		"react-dom": "^19.1.2",
 		"resend": "^6.34.1",
 		"server-only": "^0.0.1",

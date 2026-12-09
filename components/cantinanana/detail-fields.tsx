@@ -2,7 +2,7 @@
 
 import { GrapeHealth, TemperatureControl } from "@prisma/client";
 import { useTranslations } from "@/contexts/translations-context";
-import { ChoiceField, NumberField } from "./form-fields";
+import { ChoiceField, NumberField } from "@/components/ui/form-fields";
 
 // The details of a vat that an advice uses, asked when it is created and on its page.
 

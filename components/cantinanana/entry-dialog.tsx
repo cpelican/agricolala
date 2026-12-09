@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { EditDialogFooter } from "./edit-dialog-footer";
-import { FormDialog } from "./form-dialog";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { useSave } from "./use-save";
 
 /** The form of a reading or an addition: a new one, or a saved one if `remove` is given. */

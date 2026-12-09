@@ -12,7 +12,9 @@
 		"close": "Fermer",
 		"confirm": "Confirmer",
 		"yes": "Oui",
-		"no": "Non"
+		"no": "Non",
+		"optional": "facultatif",
+		"changeSign": "Changer le signe (+/−)"
 	},
 	"navigation": {
 		"home": "Accueil",
@@ -37,10 +39,10 @@
 			"vats": "Cuves"
 		},
 		"vats": {
+			"eyebrow": "Saison {year}",
 			"title": "Cuves",
 			"emptyTitle": "Pas encore de cuve",
 			"emptyDescription": "Une cuve pour chaque moût qui fermente. Pour la créer, il faut la date de récolte et un premier relevé du sucre et de la température.",
-			"vintage": "Millésime {year}",
 			"day": "Jour {day}",
 			"inVatFor": "En cuve depuis {time}",
 			"lastRead": "relevé {ago}",
@@ -111,8 +113,6 @@
 			"temperature": "Température",
 			"ph": "pH",
 			"sugar": "Test de sucre",
-			"optional": "facultatif",
-			"changeSign": "Changer le signe (+/−)",
 			"hydrometerHint": "Notez ce qu’affiche le densimètre, sans correction de température."
 		},
 		"newVat": {
@@ -444,12 +444,12 @@
 	"parcels": {
 		"title": "Parcelles",
 		"addParcel": "Ajouter une parcelle",
-		"addNewParcel": "Ajouter une nouvelle parcelle",
+		"addNewParcel": "Nouvelle parcelle",
 		"addNewParcelDescription": "Ajoutez une nouvelle parcelle à votre système de gestion du vignoble",
 		"parcelName": "Nom de la parcelle",
 		"parcelNamePlaceholder": "ex. : Champ Nord",
 		"parcelType": "Type de parcelle",
-		"cultureType": "Type de culture",
+		"cultureType": "Culture",
 		"coordinates": "Coordonnées",
 		"width": "Largeur (mètres)",
 		"height": "Hauteur (mètres)",
@@ -501,41 +501,43 @@
 		"errors": {
 			"createFailed": "Impossible de créer la parcelle",
 			"minPoints": "Dessinez au moins 3 coins avant de terminer",
-			"invalidShape": "La forme n’est pas valide. Ajustez les coins et réessayez."
+			"invalidShape": "La forme n’est pas valide. Ajustez les coins et réessayez.",
+			"nameRequired": "Donnez un nom à la parcelle.",
+			"altitudeInvalid": "Saisissez l’altitude en mètres, entre {min} et {max}."
 		},
 		"summaryOne": "1 parcelle, {area} ha",
 		"summaryOther": "{count} parcelles, {area} ha"
 	},
 	"treatments": {
 		"title": "Traitements",
-		"addTreatment": "Ajouter un traitement",
+		"addTreatment": "Nouveau traitement",
 		"addTreatmentDescription": "Ajoutez un nouveau traitement pour cette parcelle. Remplissez les informations ci-dessous.",
 		"addTreatmentFormDescription": "Enregistrez un traitement : choisissez la parcelle, la maladie, le produit et la dose.",
-		"applicationDate": "Date d’application",
+		"applicationDate": "Appliqué le",
 		"pickDate": "Choisir une date",
 		"parcels": "Parcelles",
-		"addParcel": "Ajouter une parcelle",
+		"addParcel": "Une autre parcelle",
 		"selectParcel": "Choisir une parcelle",
 		"diseases": "Maladies",
-		"addDisease": "Ajouter une maladie",
+		"addDisease": "Une autre maladie",
 		"selectDisease": "Choisir une maladie",
 		"diseasesFromProductsHint": "Rempli à partir des produits choisis ; vous pouvez ajuster.",
 		"products": "Produits",
 		"productDosesByUnit": "Saisissez la quantité de chaque produit dans son unité (g, ml).",
-		"addProduct": "Ajouter un produit",
+		"addProduct": "Un autre produit",
 		"selectProduct": "Choisir un produit",
 		"doseUnitPlaceholder": "g/ml",
 		"selectDoseUnit": "Choisir l’unité",
-		"waterDose": "Volume d’eau (L)",
+		"waterDose": "Eau",
 		"cancel": "Annuler",
 		"creating": "Création...",
-		"createTreatment": "Créer le traitement",
+		"createTreatment": "Enregistrer le traitement",
 		"status": {
 			"todo": "À faire",
 			"done": "Fait"
 		},
 		"appliedDate": "Date d’application",
-		"noTreatments": "Aucun traitement trouvé",
+		"noTreatments": "Aucun traitement pour l'instant",
 		"deleteTreatment": "Supprimer le traitement",
 		"deleteTreatmentConfirm": "Voulez-vous vraiment supprimer ce traitement ?",
 		"treatmentDeleted": "Traitement supprimé",
@@ -545,7 +547,7 @@
 		"selectProducts": "Choisir les produits",
 		"enterWaterDose": "Saisissez le volume d’eau",
 		"selectAppliedDate": "Choisissez la date d’application",
-		"noTreatmentsDescription": "Les traitements apparaîtront ici une fois que vous aurez ajouté des parcelles et planifié des traitements",
+		"noTreatmentsDescription": "Notez chaque traitement : les parcelles, les produits et leurs doses. L'app additionne le cuivre et le soufre utilisés sur la saison.",
 		"upcoming": "À venir",
 		"completed": "Terminés",
 		"errors": {
@@ -554,7 +556,8 @@
 			"diseaseRequired": "Au moins une maladie est obligatoire",
 			"productRequired": "Au moins un produit avec une dose valide est obligatoire",
 			"waterDoseRequired": "Le volume d’eau doit être supérieur à 0",
-			"createFailed": "Impossible de créer le traitement"
+			"createFailed": "Impossible de créer le traitement",
+			"applicationDateInFuture": "La date ne peut pas être dans le futur."
 		},
 		"warnings": {
 			"doseAdvice": "Il est conseillé de ne pas dépasser la dose de {dose} g"
@@ -573,7 +576,23 @@
 			"delete": "Supprimer {product} sur {parcel}",
 			"by": "Par {author}"
 		},
-		"lastTreatment": "Dernier traitement : {date}"
+		"lastTreatment": "Dernier traitement : {date}",
+		"dose": "Dose",
+		"unit": "Unité",
+		"remove": "Retirer",
+		"noParcelsDescription": "Un traitement s'enregistre sur une parcelle. Commencez par dessiner vos parcelles sur la carte.",
+		"addFirstParcel": "Ajouter une parcelle",
+		"exportDialog": {
+			"title": "Exporter vers Excel",
+			"description": "Choisissez l'année des traitements à exporter.",
+			"year": "Année",
+			"export": "Exporter",
+			"exporting": "Export…",
+			"done": "Téléchargement terminé",
+			"doneDescription": "Vos traitements de {year} sont dans le fichier Excel.",
+			"failed": "Échec du téléchargement",
+			"failedDescription": "Le fichier Excel n'a pas pu être créé. Réessayez."
+		}
 	},
 	"profile": {
 		"it": "Italien",
@@ -959,6 +978,7 @@
 		"unknown": "Stade inconnu",
 		"updateStage": "Mettre à jour le stade",
 		"updateStageDescription": "À quoi ressemblent les vignes de {parcel} aujourd’hui ?",
+		"stageRequired": "Choisissez un stade pour enregistrer.",
 		"save": "Enregistrer",
 		"cancel": "Annuler",
 		"saved": "Stade mis à jour",

@@ -1,7 +1,7 @@
 import type { MustWeightUnit } from "@prisma/client";
 import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { toMustWeightInput, toNumberInput } from "@/lib/cantinanana/format";
-import { parseDecimal } from "@/lib/cantinanana/parse-number";
+import { parseDecimal } from "@/lib/parse-number";
 import type { Locale } from "@/lib/i18n/locale";
 
 export type VatReading = FermentationDetail["readings"][number];

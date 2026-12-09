@@ -2,7 +2,7 @@
 
 import { MustWeightUnit } from "@prisma/client";
 import { useTranslations } from "@/contexts/translations-context";
-import { ChoiceField } from "./form-fields";
+import { ChoiceField } from "@/components/ui/form-fields";
 
 export function MustWeightUnitField({
 	value,

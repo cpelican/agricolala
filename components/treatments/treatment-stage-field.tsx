@@ -6,7 +6,6 @@ import { Flower2 } from "lucide-react";
 
 import { StagePicker } from "@/components/phenology/stage-picker";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import type { CurrentParcelStage } from "@/lib/phenology-observations";
 import { compareStages, getSuggestedStage } from "@/lib/phenology";
 
@@ -102,8 +101,10 @@ export function TreatmentStageField({
 		<div className="space-y-2">
 			<div className="flex items-center justify-between">
 				<div>
-					<Label>{t("phenology.title")}</Label>
-					<p className="text-sm text-muted-foreground">
+					<p className="m-0 text-sm leading-5 font-semibold">
+						{t("phenology.title")}
+					</p>
+					<p className="m-0 text-xs leading-4 text-neutral-600">
 						{t("phenology.optional")}
 					</p>
 				</div>
@@ -111,8 +112,8 @@ export function TreatmentStageField({
 					<Button
 						type="button"
 						variant="ghost"
-						size="sm"
 						onClick={() => onChange(null)}
+						className="h-12 text-base text-primary-700 hover:bg-primary-50 hover:text-primary-700"
 					>
 						{t("phenology.skip")}
 					</Button>

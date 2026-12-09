@@ -1,7 +1,6 @@
 "use client";
 
 import { ExperimentalLabel } from "@/components/ui/experimental-label";
-import { EYEBROW } from "@/components/ui/typography";
 import { useTranslations } from "@/contexts/translations-context";
 import type { FermentationListItem } from "@/lib/cantinanana/data-fetcher";
 import {
@@ -47,9 +46,9 @@ function VatGroup({
 	return (
 		vats.length > 0 && (
 			<section aria-label={title} className="flex flex-col gap-3">
-				<h3 className="m-0 text-lg leading-6 font-semibold">
+				<h2 className="m-0 text-lg leading-6 font-semibold">
 					{title} ({vats.length})
-				</h3>
+				</h2>
 				<ul className="m-0 grid list-none gap-3 p-0 lg:grid-cols-2">
 					{vats.map(({ vat, statuses }) => (
 						<li key={vat.id}>
@@ -67,7 +66,7 @@ function VatGroup({
 	);
 }
 
-/** The vats under their vintage, which comes sorted from the query: first those to check. */
+/** The vats of the season, which come sorted from the query: first those to check. */
 export function VatList({
 	vats,
 	now,
@@ -77,37 +76,24 @@ export function VatList({
 }) {
 	const { vats: labels, curve } = useTranslations().translations.cantinanana;
 	const starts = useStarts();
-	const vintages = [...new Set(vats.map((vat) => vat.vintage))];
 	const checked = vats.map((vat) => checkVat(vat, now, starts));
 
 	return (
-		<div className="flex flex-col gap-6 px-4 pb-6">
-			{vintages.map((vintage) => {
-				const ofVintage = checked.filter(({ vat }) => vat.vintage === vintage);
-				return (
-					<section key={vintage} className="flex flex-col gap-4">
-						<h2 className={`m-0 ${EYEBROW}`}>
-							{labels.vintage.replace("{year}", String(vintage))}
-						</h2>
-						<VatGroup
-							title={labels.toCheck}
-							vats={ofVintage
-								.filter(({ sortedBy }) => needsChecking(sortedBy))
-								.sort((a, b) => compareUrgency(a.sortedBy, b.sortedBy))}
-							now={now}
-							starts={starts}
-						/>
-						<VatGroup
-							title={labels.normal}
-							vats={ofVintage.filter(
-								({ sortedBy }) => !needsChecking(sortedBy),
-							)}
-							now={now}
-							starts={starts}
-						/>
-					</section>
-				);
-			})}
+		<div className="flex flex-col gap-6 px-4 pb-24">
+			<VatGroup
+				title={labels.toCheck}
+				vats={checked
+					.filter(({ sortedBy }) => needsChecking(sortedBy))
+					.sort((a, b) => compareUrgency(a.sortedBy, b.sortedBy))}
+				now={now}
+				starts={starts}
+			/>
+			<VatGroup
+				title={labels.normal}
+				vats={checked.filter(({ sortedBy }) => !needsChecking(sortedBy))}
+				now={now}
+				starts={starts}
+			/>
 			<p className="m-0 flex flex-col items-start gap-1.5 text-xs text-muted-foreground italic">
 				<ExperimentalLabel />
 				{curve.disclaimer}

@@ -1,4 +1,8 @@
-import { type TreatmentType } from "@/lib/data-fetcher";
+import {
+	getParcels,
+	getStageByParcel,
+	type TreatmentType,
+} from "@/lib/data-fetcher";
 import { TreatmentsContent } from "./treatments-content";
 
 interface TreatmentsContentAsyncProps {
@@ -10,8 +14,17 @@ export async function TreatmentsContentAsync({
 	treatmentsPromise,
 	currentUserId,
 }: TreatmentsContentAsyncProps) {
-	const treatments = await treatmentsPromise;
+	const [treatments, parcels, stages] = await Promise.all([
+		treatmentsPromise,
+		getParcels(currentUserId),
+		getStageByParcel(currentUserId),
+	]);
 	return (
-		<TreatmentsContent treatments={treatments} currentUserId={currentUserId} />
+		<TreatmentsContent
+			treatments={treatments}
+			parcels={parcels}
+			stages={stages}
+			currentUserId={currentUserId}
+		/>
 	);
 }

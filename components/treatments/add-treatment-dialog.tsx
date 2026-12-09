@@ -3,15 +3,10 @@
 import { ProductDoseUnit, type Disease, type Substance } from "@prisma/client";
 import { format } from "date-fns";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { FOOTER_BUTTON, FormDialog } from "@/components/ui/form-dialog";
 import { useTranslations } from "@/contexts/translations-context";
 import { useToast } from "@/hooks/use-toast";
 import { createTreatment } from "@/lib/actions";
@@ -210,7 +205,7 @@ export function AddTreatmentDialog({
 	const stageState = useTreatmentStage(
 		stages,
 		selectedParcelIds,
-		formData.appliedDate,
+		formData.appliedDate ?? new Date(),
 		formData.phenologicalStage,
 	);
 
@@ -224,7 +219,8 @@ export function AddTreatmentDialog({
 		if (isSubmittingRef.current) {
 			return;
 		}
-		if (!validateForm()) {
+		const { appliedDate } = formData;
+		if (!validateForm() || !appliedDate) {
 			return;
 		}
 
@@ -233,10 +229,7 @@ export function AddTreatmentDialog({
 
 		const submitData = new FormData();
 		// Local calendar date: toISOString() would shift it back a day in UTC+ zones.
-		submitData.append(
-			"appliedDate",
-			format(formData.appliedDate, "yyyy-MM-dd"),
-		);
+		submitData.append("appliedDate", format(appliedDate, "yyyy-MM-dd"));
 		selectedParcelIds.forEach((id) => submitData.append("parcelIds", id));
 		submitData.append(
 			"diseases",
@@ -277,56 +270,87 @@ export function AddTreatmentDialog({
 		}
 	};
 
-	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-[425px] max-h-[90vh] flex flex-col">
-				<DialogHeader>
-					<DialogTitle>{t("treatments.addTreatment")}</DialogTitle>
-					<DialogDescription>
-						{parcelId
-							? t("treatments.addTreatmentDescription")
-							: t("treatments.addTreatmentFormDescription")}
-					</DialogDescription>
-				</DialogHeader>
+	// A new set only when the errors change: the form scrolls to the first one each time.
+	const errorFields = useMemo(
+		() =>
+			new Set(
+				Object.entries(errors)
+					.filter(([, messages]) => messages.length > 0)
+					.map(([field]) => field),
+			),
+		[errors],
+	);
 
-				<AddTreatmentDialogForm
-					t={t}
-					parcels={parcels}
-					diseases={diseases}
-					products={products}
-					stageAtTreatment={stageState.stageAtTreatment}
-					advisedDosePerProduct={advisedDosePerProduct}
-					formData={formData}
-					errors={errors}
-					isSubmitting={isSubmitting}
-					onCancel={() => onOpenChange(false)}
-					onSubmit={() => void handleSubmit()}
-					onAddParcel={addParcel}
-					onRemoveParcel={removeParcel}
-					onUpdateParcel={updateParcel}
-					onAddProduct={addProduct}
-					onRemoveProduct={removeProduct}
-					onUpdateProduct={updateProduct}
-					onAddDisease={addDisease}
-					onRemoveDisease={removeDisease}
-					onUpdateDisease={updateDisease}
-					onWaterDoseChange={(value) =>
-						setFormData((prev) => ({ ...prev, waterDose: value }))
-					}
-					onAppliedDateChange={(value) =>
-						setFormData((prev) => ({ ...prev, appliedDate: value }))
-					}
-					stageField={
-						<TreatmentStageField
-							t={t}
-							{...stageState}
-							onChange={(stage) =>
-								setFormData((prev) => ({ ...prev, phenologicalStage: stage }))
-							}
-						/>
-					}
-				/>
-			</DialogContent>
-		</Dialog>
+	if (!open) {
+		return null;
+	}
+
+	return (
+		<FormDialog
+			title={t("treatments.addTreatment")}
+			description={
+				parcelId
+					? t("treatments.addTreatmentDescription")
+					: t("treatments.addTreatmentFormDescription")
+			}
+			onClose={() => onOpenChange(false)}
+			onSubmit={() => void handleSubmit()}
+			errors={errorFields}
+			isSaving={isSubmitting}
+			footer={
+				<>
+					<Button
+						type="button"
+						variant="outline"
+						className="h-12 px-4 text-base"
+						onClick={() => onOpenChange(false)}
+					>
+						{t("treatments.cancel")}
+					</Button>
+					<Button
+						type="submit"
+						disabled={isSubmitting}
+						className={FOOTER_BUTTON}
+					>
+						{t("treatments.createTreatment")}
+					</Button>
+				</>
+			}
+		>
+			<AddTreatmentDialogForm
+				t={t}
+				parcels={parcels}
+				diseases={diseases}
+				products={products}
+				stageAtTreatment={stageState.stageAtTreatment}
+				advisedDosePerProduct={advisedDosePerProduct}
+				formData={formData}
+				errors={errors}
+				onAddParcel={addParcel}
+				onRemoveParcel={removeParcel}
+				onUpdateParcel={updateParcel}
+				onAddProduct={addProduct}
+				onRemoveProduct={removeProduct}
+				onUpdateProduct={updateProduct}
+				onAddDisease={addDisease}
+				onRemoveDisease={removeDisease}
+				onUpdateDisease={updateDisease}
+				onWaterDoseChange={(value) =>
+					setFormData((prev) => ({ ...prev, waterDose: value }))
+				}
+				onAppliedDateChange={(value) =>
+					setFormData((prev) => ({ ...prev, appliedDate: value }))
+				}
+				stageField={
+					<TreatmentStageField
+						t={t}
+						{...stageState}
+						onChange={(stage) =>
+							setFormData((prev) => ({ ...prev, phenologicalStage: stage }))
+						}
+					/>
+				}
+			/>
+		</FormDialog>
 	);
 }

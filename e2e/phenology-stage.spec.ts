@@ -19,11 +19,15 @@ test("stage picked in the treatment modal is suggested, not saved, next time", a
 		stageLabel: "Small berries",
 	});
 
-	await page.getByRole("button", { name: "Add Treatment" }).click();
-	const dialog = page.getByRole("dialog", { name: "Add Treatment" });
+	await page.getByRole("button", { name: "New treatment" }).click();
+	const dialog = page.getByRole("dialog", { name: "New treatment" });
 	await expect(dialog).toBeVisible();
+	// The unit of each dose is a radio too: look at the stages only.
+	const stages = dialog.getByRole("radiogroup", {
+		name: "How do your vines look?",
+	});
 	// No parcel selected yet: nothing to suggest.
-	await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+	await expect(stages.getByRole("radio", { checked: true })).toHaveCount(0);
 
 	await dialog.getByText("Select parcel").click();
 	await page
@@ -33,7 +37,7 @@ test("stage picked in the treatment modal is suggested, not saved, next time", a
 		dialog.getByText("Suggested: Small berries", { exact: false }),
 	).toBeVisible();
 	// The suggestion is only highlighted: it is saved only if the grower taps it.
-	await expect(dialog.getByRole("radio", { checked: true })).toHaveCount(0);
+	await expect(stages.getByRole("radio", { checked: true })).toHaveCount(0);
 	await dialog.getByRole("radio", { name: "Small berries" }).click();
 	await expect(
 		dialog.getByRole("radio", { name: "Small berries" }),
@@ -188,8 +192,8 @@ test("flowering shows the bee reminder and flags copper in the modal", async ({
 	page,
 }) => {
 	await page.goto("/en/treatments");
-	await page.getByRole("button", { name: "Add Treatment" }).click();
-	const dialog = page.getByRole("dialog", { name: "Add Treatment" });
+	await page.getByRole("button", { name: "New treatment" }).click();
+	const dialog = page.getByRole("dialog", { name: "New treatment" });
 	await expect(dialog).toBeVisible();
 	const reminder = dialog.getByTestId("flowering-reminder");
 	await expect(reminder).toHaveCount(0);

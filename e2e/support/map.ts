@@ -2,7 +2,7 @@
 export const parcelLocationMapLabel = "Parcel location map";
 
 /** Map control that starts a new parcel (`parcels.addParcel` in `locales/en.json`). */
-export const drawParcelButtonLabel = "Add Parcel";
+export const drawParcelButtonLabel = "Add parcel";
 
 /** Copy from `parcels.locationDenied` / `locationUnavailable` (and siblings). */
 export const locationFailurePattern =

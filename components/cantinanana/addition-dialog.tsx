@@ -32,7 +32,11 @@ import {
 	getPrefilledForm,
 } from "./advised-addition";
 import { EntryDialog } from "./entry-dialog";
-import { ChoiceField, NumberField, TextField } from "./form-fields";
+import {
+	ChoiceField,
+	NumberField,
+	TextField,
+} from "@/components/ui/form-fields";
 import { OrganicYeastField } from "./new-vat-details";
 import { So2DoseFields } from "./so2-dose-fields";
 import { So2DoseNote } from "./so2-dose-note";

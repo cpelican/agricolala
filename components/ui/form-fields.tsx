@@ -1,13 +1,13 @@
 "use client";
 
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
-import { type ReactNode, useId } from "react";
+import { type KeyboardEvent, type ReactNode, useId } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useTranslations } from "@/contexts/translations-context";
 import { cn } from "@/lib/utils";
 
-// Fields sized for a phone in the cellar, often with wet hands.
+// Fields sized for a phone in the vineyard or the cellar, often with wet hands.
 
 const FIELD_LABEL = "text-sm leading-5 font-semibold";
 const FIELD_HINT = "m-0 text-xs leading-4 text-neutral-600";
@@ -21,7 +21,7 @@ function FieldLabel({
 	label: string;
 	isOptional: boolean;
 }) {
-	const { measures } = useTranslations().translations.cantinanana;
+	const { common } = useTranslations().translations;
 
 	return (
 		<Label htmlFor={id} className={FIELD_LABEL}>
@@ -29,7 +29,7 @@ function FieldLabel({
 			{isOptional && (
 				<span className="font-normal text-neutral-600">
 					{" "}
-					({measures.optional})
+					({common.optional})
 				</span>
 			)}
 		</Label>
@@ -47,7 +47,8 @@ function FieldNotes({
 }) {
 	if (error) {
 		return (
-			<p id={id} role="alert" className="m-0 text-sm text-destructive">
+			// No role="alert": the form moves focus to the field, which reads this out.
+			<p id={id} className="m-0 text-sm text-destructive">
 				{error}
 			</p>
 		);
@@ -57,6 +58,37 @@ function FieldNotes({
 			{hint}
 		</p>
 	) : null;
+}
+
+/**
+ * Enter on the phone's keyboard: "next" moves to the next field, "done" closes the keyboard.
+ * Either way it does not save the form, which a grower would do by mistake mid-form.
+ */
+function handleEnter(
+	event: KeyboardEvent<HTMLInputElement>,
+	enterKeyHint: "next" | "done",
+) {
+	if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+		return;
+	}
+	event.preventDefault();
+	const input = event.currentTarget;
+	if (enterKeyHint === "done") {
+		input.blur();
+		return;
+	}
+	const fields = [...(input.form?.elements ?? [])].filter(
+		(element): element is HTMLInputElement =>
+			element instanceof HTMLInputElement &&
+			element.type !== "hidden" &&
+			!element.disabled,
+	);
+	const next = fields[fields.indexOf(input) + 1];
+	if (next) {
+		next.focus();
+	} else {
+		input.blur();
+	}
 }
 
 interface FieldProps {
@@ -119,13 +151,17 @@ export function NumberField({
 	suffix,
 	isOptional = false,
 	canBeNegative = false,
+	enterKeyHint,
 }: FieldProps & {
-	suffix?: string;
+	/** The unit, or a control to pick it. */
+	suffix?: ReactNode;
 	canBeNegative?: boolean;
+	/** Set it to keep Enter from saving the form. Without it, Enter saves. */
+	enterKeyHint?: "next" | "done";
 }) {
 	const id = useId();
 	const notesId = `${id}-notes`;
-	const { measures } = useTranslations().translations.cantinanana;
+	const { common } = useTranslations().translations;
 
 	return (
 		<div className="flex min-w-0 flex-col gap-2">
@@ -139,7 +175,7 @@ export function NumberField({
 				{canBeNegative && (
 					<button
 						type="button"
-						aria-label={measures.changeSign}
+						aria-label={common.changeSign}
 						onClick={() =>
 							onChange(/^[-−]/.test(value) ? value.slice(1) : `-${value}`)
 						}
@@ -152,6 +188,10 @@ export function NumberField({
 					id={id}
 					type="text"
 					inputMode="decimal"
+					enterKeyHint={enterKeyHint}
+					onKeyDown={
+						enterKeyHint && ((event) => handleEnter(event, enterKeyHint))
+					}
 					autoComplete="off"
 					value={value}
 					onChange={(event) => onChange(event.target.value)}
@@ -159,7 +199,7 @@ export function NumberField({
 					aria-describedby={notesId}
 					className="h-full w-full min-w-0 flex-1 rounded-lg bg-transparent px-3 text-[28px] font-semibold tabular-nums outline-hidden"
 				/>
-				{suffix && (
+				{suffix != null && (
 					<span className="flex-none pr-3 text-sm text-neutral-600">
 						{suffix}
 					</span>
@@ -209,6 +249,7 @@ export function ChoiceField<Value extends string>({
 			<RadioGroupPrimitive.Root
 				aria-labelledby={id}
 				aria-describedby={notesId}
+				aria-invalid={!!error}
 				value={value ?? ""}
 				onValueChange={(picked) => {
 					const choice = choices.find((c) => c.value === picked);

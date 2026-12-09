@@ -42,15 +42,15 @@ export async function addParcelFromMapDialog(
 	await expect(finishButton).toBeEnabled({ timeout: 10_000 });
 	await finishButton.click();
 
-	const dialog = page.getByRole("dialog", { name: "Add New Parcel" });
+	const dialog = page.getByRole("dialog", { name: "New parcel" });
 	await expect(dialog).toBeVisible();
 	await expect(dialog.getByText("Calculated area")).toBeVisible();
-	await dialog.getByLabel("Parcel Name").fill(parcel.name);
+	await dialog.getByLabel("Parcel name").fill(parcel.name);
 	if (parcel.altitude) {
 		await dialog.getByLabel("Altitude").fill(parcel.altitude);
 	}
 
-	await dialog.getByRole("button", { name: "Add Parcel" }).click();
+	await dialog.getByRole("button", { name: "Add parcel" }).click();
 	await expect(dialog).toBeHidden();
 
 	return parcel.name;

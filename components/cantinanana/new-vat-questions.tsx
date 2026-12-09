@@ -9,7 +9,7 @@ import { useTranslations } from "@/contexts/translations-context";
 import { toDayInput } from "@/lib/cantinanana/date-inputs";
 import { getStandard } from "@/lib/cantinanana/fermentation-schemas";
 import { getErrorText } from "@/lib/cantinanana/issue-paths";
-import { ChoiceField, TextField } from "./form-fields";
+import { ChoiceField, TextField } from "@/components/ui/form-fields";
 import { MustWeightField, TemperatureField } from "./measure-fields";
 import { MustWeightUnitField } from "./must-weight-unit-field";
 import type { NewVatStepProps } from "./new-vat-dialog";

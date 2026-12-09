@@ -75,7 +75,8 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 	return (
 		<div className="p-4 space-y-4">
 			<Card>
-				<CardContent className="p-0 relative">
+				{/* isolate: the map's controls stack above the map only, never above a dialog. */}
+				<CardContent className="p-0 relative isolate">
 					<ParcelMapWrapper
 						parcels={parcels}
 						drawing={
@@ -91,7 +92,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 									<Button
 										type="button"
 										variant="outline"
-										className="absolute top-3 right-3 z-[1000] h-10 bg-background text-foreground shadow-md"
+										className="absolute top-3 right-3 z-10 h-10 bg-background text-foreground shadow-md"
 										onClick={handleStartDrawing}
 									>
 										{t("parcels.addParcel")}
@@ -105,7 +106,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 						</TooltipProvider>
 					)}
 					{isDrawing && (
-						<div className="absolute bottom-3 left-3 right-3 z-[1000] flex flex-col gap-2 rounded-lg border bg-background p-2 shadow-md">
+						<div className="absolute bottom-3 left-3 right-3 z-10 flex flex-col gap-2 rounded-lg border bg-background p-2 shadow-md">
 							<p className="text-center text-sm text-muted-foreground">
 								{t("parcels.drawInstructions")}
 							</p>

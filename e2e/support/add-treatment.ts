@@ -4,7 +4,7 @@ import { additionalTreatmentProductGrams, seededParcel } from "./e2e-data";
 interface TreatmentProductEntry {
 	productName: string;
 	dose: number;
-	/** Unit label the dialog should pick from the product ("g" or "ml"). */
+	/** Unit the form should pick from the product ("g" or "ml"). */
 	expectedUnit: "g" | "ml";
 	/** Stage label to pick in "How do your vines look?" (left untouched if unset). */
 	stageLabel?: string;
@@ -20,9 +20,9 @@ export async function addTreatmentFromDialog(
 	page: Page,
 	{ productName, dose, expectedUnit, stageLabel } = defaultProductEntry,
 ) {
-	await page.getByRole("button", { name: "Add Treatment" }).click();
+	await page.getByRole("button", { name: "New treatment" }).click();
 
-	const dialog = page.getByRole("dialog", { name: "Add Treatment" });
+	const dialog = page.getByRole("dialog", { name: "New treatment" });
 	await expect(dialog).toBeVisible();
 	await dialog.getByText("Select parcel").click();
 	await page
@@ -34,19 +34,19 @@ export async function addTreatmentFromDialog(
 	await page.getByRole("option", { name: "Peronospora" }).click();
 	await dialog.getByText("Select product").click();
 	await page.getByRole("option", { name: productName }).click();
-	// The unit select follows the chosen product's dose unit.
+	// The unit follows the chosen product's dose unit.
 	await expect(
 		dialog
-			.getByRole("combobox")
-			.filter({ hasText: new RegExp(`^${expectedUnit}$`) }),
-	).toBeVisible();
-	await dialog.getByPlaceholder("g/ml").fill(String(dose));
+			.getByRole("radiogroup", { name: "Unit" })
+			.getByRole("radio", { name: expectedUnit, exact: true }),
+	).toBeChecked();
+	await dialog.getByLabel("Dose").fill(String(dose));
 	if (stageLabel) {
 		await dialog.getByRole("radio", { name: stageLabel }).click();
 		await expect(dialog.getByRole("radio", { name: stageLabel })).toBeChecked();
 	}
 
-	await dialog.getByRole("button", { name: "Create Treatment" }).click();
+	await dialog.getByRole("button", { name: "Save treatment" }).click();
 	await expect(dialog).toBeHidden();
 	await expect(
 		page.getByText("Treatment added successfully", { exact: true }),

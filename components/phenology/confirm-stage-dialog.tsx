@@ -11,6 +11,7 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { FOOTER_BUTTON } from "@/components/ui/form-dialog";
 import { useTranslations } from "@/contexts/translations-context";
 import { StageIcon } from "./stage-icon";
 import { useRecordStage } from "./use-record-stage";
@@ -54,7 +55,7 @@ export function ConfirmStageDialog({
 			<DialogContent className="sm:max-w-[425px]">
 				{stage ? (
 					<>
-						<DialogHeader>
+						<DialogHeader className="text-left">
 							<DialogTitle>
 								{t("phenology.confirmTitle").replace("{stage}", label(stage))}
 							</DialogTitle>
@@ -75,14 +76,20 @@ export function ConfirmStageDialog({
 								</p>
 							) : null}
 						</div>
-						<DialogFooter>
-							<Button type="button" variant="outline" onClick={onClose}>
+						<DialogFooter className="flex-row justify-end gap-2">
+							<Button
+								type="button"
+								variant="outline"
+								className="h-12 px-4 text-base"
+								onClick={onClose}
+							>
 								{t("phenology.cancel")}
 							</Button>
 							<Button
 								type="button"
 								onClick={() => void handleConfirm()}
 								disabled={isSubmitting}
+								className={FOOTER_BUTTON}
 							>
 								{t("phenology.confirm")}
 							</Button>

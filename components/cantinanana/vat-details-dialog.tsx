@@ -7,14 +7,14 @@ import type { FermentationDetail } from "@/lib/cantinanana/data-fetcher";
 import { vatDetailsSchema } from "@/lib/cantinanana/fermentation-schemas";
 import { toNumberInput } from "@/lib/cantinanana/format";
 import { getIssuePaths } from "@/lib/cantinanana/issue-paths";
-import { parseLitres } from "@/lib/cantinanana/parse-number";
+import { parseLitres } from "@/lib/parse-number";
 import {
 	GrapeHealthField,
 	TemperatureControlField,
 	VolumeField,
 } from "./detail-fields";
 import { EditDialogFooter } from "./edit-dialog-footer";
-import { FormDialog } from "./form-dialog";
+import { FormDialog } from "@/components/ui/form-dialog";
 import { EditButton } from "./readings-section";
 import { useSave } from "./use-save";
 
