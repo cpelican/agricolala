@@ -217,7 +217,7 @@ export async function createParcel(formData: FormData) {
 			boundary,
 			altitude:
 				altitudeRaw != null && String(altitudeRaw).length > 0
-					? parseFloat(String(altitudeRaw))
+					? Number(altitudeRaw)
 					: undefined,
 		});
 

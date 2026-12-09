@@ -3,6 +3,7 @@
 // The parts of the treatment form, in the style of the shared form fields.
 
 import { ProductDoseUnit } from "@prisma/client";
+import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { format, isValid, parse } from "date-fns";
 import { Plus, X } from "lucide-react";
 import React, { useId, useState } from "react";
@@ -16,15 +17,16 @@ const SECTION_LABEL = "m-0 text-sm leading-5 font-semibold";
 const SECTION_HINT = "m-0 text-xs leading-4 text-neutral-600";
 const DAY_FORMAT = "yyyy-MM-dd";
 
-export function FieldErrors({ errors }: { errors: string[] }) {
-	return errors.map((error) => (
-		<p key={error} role="alert" className="m-0 text-sm text-destructive">
-			{error}
-		</p>
-	));
+/** Marks the first dropdown of a refused list, so the form can move focus to it. */
+interface ErrorProps {
+	"aria-invalid": boolean;
+	"aria-describedby"?: string;
 }
 
-/** A list of dropdowns: one row per pick, and a button for one more. */
+/**
+ * A list of dropdowns: one row per pick, and a button for one more. `children` gets the
+ * props for the first row's dropdown, which link it to the list's errors.
+ */
 export function PickList({
 	label,
 	hint,
@@ -38,9 +40,11 @@ export function PickList({
 	addLabel: string;
 	onAdd: () => void;
 	errors: string[];
-	children: React.ReactNode;
+	children: (firstRow: ErrorProps) => React.ReactNode;
 }) {
 	const id = useId();
+	const errorsId = `${id}-errors`;
+	const hasErrors = errors.length > 0;
 
 	return (
 		<div role="group" aria-labelledby={id} className="flex flex-col gap-2">
@@ -50,17 +54,30 @@ export function PickList({
 				</p>
 				{hint ? <p className={SECTION_HINT}>{hint}</p> : null}
 			</div>
-			{children}
+			{children({
+				"aria-invalid": hasErrors,
+				"aria-describedby": hasErrors ? errorsId : undefined,
+			})}
 			<Button
 				type="button"
 				variant="ghost"
 				onClick={onAdd}
-				className="h-10 self-start px-2 text-base text-primary-700 hover:bg-primary-50 hover:text-primary-700"
+				className="h-12 self-start px-2 text-base text-primary-700 hover:bg-primary-50 hover:text-primary-700"
 			>
 				<Plus aria-hidden="true" />
 				{addLabel}
 			</Button>
-			<FieldErrors errors={errors} />
+			{hasErrors && (
+				// Read out with the first dropdown, which the form focuses. Without a row, the
+				// form scrolls here.
+				<div id={errorsId} data-form-error className="flex flex-col gap-1">
+					{errors.map((error) => (
+						<p key={error} className="m-0 text-sm text-destructive">
+							{error}
+						</p>
+					))}
+				</div>
+			)}
 		</div>
 	);
 }
@@ -125,28 +142,40 @@ export function DoseUnitPicker({
 	value: ProductDoseUnit;
 	onChange: (unit: ProductDoseUnit) => void;
 }) {
+	// One unit among a few: a radio group, read out as "Unit" with each choice.
 	return (
-		<span className="flex gap-1">
+		<RadioGroupPrimitive.Root
+			aria-label={t("treatments.unit")}
+			orientation="horizontal"
+			value={value}
+			onValueChange={(picked) => {
+				const unit = Object.values(ProductDoseUnit).find((u) => u === picked);
+				if (unit) {
+					onChange(unit);
+				}
+			}}
+			className="flex gap-1"
+		>
 			{Object.values(ProductDoseUnit).map((unit) => (
-				<button
+				<RadioGroupPrimitive.Item
 					key={unit}
-					type="button"
-					aria-pressed={unit === value}
-					onClick={() => onChange(unit)}
+					value={unit}
 					className={cn(
-						"h-9 min-w-11 rounded-md border border-input px-2 text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
-						unit === value &&
-							"border-primary bg-primary-50 text-primary-700 ring-1 ring-primary",
+						"h-12 min-w-12 rounded-md border border-input px-2 text-sm font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-hidden",
+						"data-[state=checked]:border-primary data-[state=checked]:bg-primary-50 data-[state=checked]:text-primary-700 data-[state=checked]:ring-1 data-[state=checked]:ring-primary",
 					)}
 				>
 					{t(`substances.units.${unit}`)}
-				</button>
+				</RadioGroupPrimitive.Item>
 			))}
-		</span>
+		</RadioGroupPrimitive.Root>
 	);
 }
 
-/** The date as typed: a half-typed date stays on screen instead of jumping back. */
+/**
+ * The date as typed: a half-typed date stays on screen instead of jumping back, and
+ * counts as no date, so the form refuses it instead of saving the last full one.
+ */
 export function AppliedDateField({
 	t,
 	value,
@@ -154,11 +183,11 @@ export function AppliedDateField({
 	errors,
 }: {
 	t: (key: string) => string;
-	value: Date;
-	onChange: (value: Date) => void;
+	value: Date | null;
+	onChange: (value: Date | null) => void;
 	errors: string[];
 }) {
-	const [text, setText] = useState(format(value, DAY_FORMAT));
+	const [text, setText] = useState(value ? format(value, DAY_FORMAT) : "");
 
 	return (
 		<TextField
@@ -169,9 +198,7 @@ export function AppliedDateField({
 			onChange={(next) => {
 				setText(next);
 				const day = parse(next, DAY_FORMAT, new Date());
-				if (isValid(day)) {
-					onChange(day);
-				}
+				onChange(isValid(day) ? day : null);
 			}}
 			error={errors[0]}
 		/>

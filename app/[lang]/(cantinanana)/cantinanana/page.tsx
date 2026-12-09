@@ -5,7 +5,7 @@ import { Header } from "@/components/layout/header";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
 	getDefaultMustWeightUnit,
-	getFermentations,
+	getSeasonFermentations,
 } from "@/lib/cantinanana/data-fetcher";
 import { getPiedDeCuveReminder } from "@/lib/cantinanana/pied-de-cuve-reminder";
 import { requireCantinananaAccess } from "@/lib/cantinanana/require-access";
@@ -23,21 +23,21 @@ export default async function CantinananaHome({
 	const session = await requireCantinananaAccess(locale);
 	const texts = tServer(locale).cantinanana;
 	const now = new Date();
-	const [vats, defaultUnit, flowering] = await Promise.all([
-		getFermentations(session.user.id, now.getFullYear()),
+	const [{ vintage, vats }, defaultUnit, flowering] = await Promise.all([
+		getSeasonFermentations(session.user.id),
 		getDefaultMustWeightUnit(session.user.id),
 		getFirstFloweringOfYear(session.user.id, now),
 	]);
 	// Once a vat of this year exists, the harvest has begun.
-	const reminder =
-		vats.length > 0 ? null : getPiedDeCuveReminder(flowering, now);
+	const hasHarvested = vintage === now.getFullYear();
+	const reminder = hasHarvested ? null : getPiedDeCuveReminder(flowering, now);
 
 	return (
 		<>
 			<Header
 				eyebrow={texts.vats.eyebrow.replace(
 					"{year}",
-					String(now.getFullYear()),
+					String(vintage ?? now.getFullYear()),
 				)}
 				title={texts.vats.title}
 			/>

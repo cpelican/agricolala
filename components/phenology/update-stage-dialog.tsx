@@ -1,7 +1,7 @@
 "use client";
 
 import type { PhenologicalStage } from "@prisma/client";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { FOOTER_BUTTON, FormDialog } from "@/components/ui/form-dialog";
@@ -29,6 +29,7 @@ export function UpdateStageDialog({
 	const { t } = useTranslations();
 	const { recordStage, isSubmitting } = useRecordStage(parcelId);
 	const [stage, setStage] = useState(initialStage);
+	const reasonId = useId();
 
 	const handleSave = async () => {
 		if (stage && (await recordStage(stage))) {
@@ -52,6 +53,15 @@ export function UpdateStageDialog({
 			isSaving={isSubmitting}
 			footer={
 				<>
+					{/* Save stays disabled until a stage is picked: say so beside it. */}
+					{!stage && (
+						<p
+							id={reasonId}
+							className="m-0 mr-auto min-w-0 text-sm text-neutral-600"
+						>
+							{t("phenology.stageRequired")}
+						</p>
+					)}
 					<Button
 						type="button"
 						variant="outline"
@@ -63,6 +73,7 @@ export function UpdateStageDialog({
 					<Button
 						type="submit"
 						disabled={!stage || isSubmitting}
+						aria-describedby={stage ? undefined : reasonId}
 						className={FOOTER_BUTTON}
 					>
 						{t("phenology.save")}

@@ -113,7 +113,7 @@ export function TreatmentStageField({
 						type="button"
 						variant="ghost"
 						onClick={() => onChange(null)}
-						className="h-10 text-base text-primary-700 hover:bg-primary-50 hover:text-primary-700"
+						className="h-12 text-base text-primary-700 hover:bg-primary-50 hover:text-primary-700"
 					>
 						{t("phenology.skip")}
 					</Button>

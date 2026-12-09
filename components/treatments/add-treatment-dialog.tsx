@@ -205,7 +205,7 @@ export function AddTreatmentDialog({
 	const stageState = useTreatmentStage(
 		stages,
 		selectedParcelIds,
-		formData.appliedDate,
+		formData.appliedDate ?? new Date(),
 		formData.phenologicalStage,
 	);
 
@@ -219,7 +219,8 @@ export function AddTreatmentDialog({
 		if (isSubmittingRef.current) {
 			return;
 		}
-		if (!validateForm()) {
+		const { appliedDate } = formData;
+		if (!validateForm() || !appliedDate) {
 			return;
 		}
 
@@ -228,10 +229,7 @@ export function AddTreatmentDialog({
 
 		const submitData = new FormData();
 		// Local calendar date: toISOString() would shift it back a day in UTC+ zones.
-		submitData.append(
-			"appliedDate",
-			format(formData.appliedDate, "yyyy-MM-dd"),
-		);
+		submitData.append("appliedDate", format(appliedDate, "yyyy-MM-dd"));
 		selectedParcelIds.forEach((id) => submitData.append("parcelIds", id));
 		submitData.append(
 			"diseases",

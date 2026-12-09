@@ -502,7 +502,8 @@
 			"createFailed": "Impossible de créer la parcelle",
 			"minPoints": "Dessinez au moins 3 coins avant de terminer",
 			"invalidShape": "La forme n’est pas valide. Ajustez les coins et réessayez.",
-			"nameRequired": "Donnez un nom à la parcelle."
+			"nameRequired": "Donnez un nom à la parcelle.",
+			"altitudeInvalid": "Saisissez l’altitude en mètres, entre {min} et {max}."
 		},
 		"summaryOne": "1 parcelle, {area} ha",
 		"summaryOther": "{count} parcelles, {area} ha"
@@ -577,6 +578,7 @@
 		},
 		"lastTreatment": "Dernier traitement : {date}",
 		"dose": "Dose",
+		"unit": "Unité",
 		"remove": "Retirer",
 		"noParcelsDescription": "Un traitement s'enregistre sur une parcelle. Commencez par dessiner vos parcelles sur la carte.",
 		"addFirstParcel": "Ajouter une parcelle",
@@ -976,6 +978,7 @@
 		"unknown": "Stade inconnu",
 		"updateStage": "Mettre à jour le stade",
 		"updateStageDescription": "À quoi ressemblent les vignes de {parcel} aujourd’hui ?",
+		"stageRequired": "Choisissez un stade pour enregistrer.",
 		"save": "Enregistrer",
 		"cancel": "Annuler",
 		"saved": "Stade mis à jour",

@@ -38,6 +38,25 @@ export type FermentationListItem = Awaited<
 	ReturnType<typeof getFermentations>
 >[number];
 
+/**
+ * The vats of the user's latest vintage. A season runs from one harvest to the next, not
+ * to New Year: last autumn's vats stay listed, still fermenting or aging, until a vat of
+ * the new harvest is added. `vintage` is null before the first vat.
+ */
+export async function getSeasonFermentations(userId: string) {
+	const latest = await prisma.fermentation.findFirst({
+		where: { userId },
+		orderBy: { vintage: "desc" },
+		select: { vintage: true },
+	});
+	return latest
+		? {
+				vintage: latest.vintage,
+				vats: await getFermentations(userId, latest.vintage),
+			}
+		: { vintage: null, vats: [] };
+}
+
 /** One of the user's vats with its readings and additions, newest first, or null. */
 export function getFermentation(id: string, userId: string) {
 	return prisma.fermentation.findFirst({

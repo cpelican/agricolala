@@ -502,7 +502,8 @@
 			"createFailed": "Failed to create parcel",
 			"minPoints": "Draw at least 3 corners before finishing",
 			"invalidShape": "The shape is invalid. Adjust the corners and try again.",
-			"nameRequired": "Give the parcel a name."
+			"nameRequired": "Give the parcel a name.",
+			"altitudeInvalid": "Type the altitude in metres, between {min} and {max}."
 		},
 		"summaryOne": "1 parcel, {area} ha",
 		"summaryOther": "{count} parcels, {area} ha"
@@ -577,6 +578,7 @@
 		},
 		"lastTreatment": "Last treatment: {date}",
 		"dose": "Dose",
+		"unit": "Unit",
 		"remove": "Remove",
 		"noParcelsDescription": "A treatment is recorded on a parcel. Start by drawing your parcels on the map.",
 		"addFirstParcel": "Add a parcel",
@@ -976,6 +978,7 @@
 		"unknown": "Stage unknown",
 		"updateStage": "Update stage",
 		"updateStageDescription": "What do the vines of {parcel} look like today?",
+		"stageRequired": "Pick a stage to save.",
 		"save": "Save",
 		"cancel": "Cancel",
 		"saved": "Stage updated",

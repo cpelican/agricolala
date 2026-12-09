@@ -36,8 +36,10 @@ export async function addTreatmentFromDialog(
 	await page.getByRole("option", { name: productName }).click();
 	// The unit follows the chosen product's dose unit.
 	await expect(
-		dialog.getByRole("button", { name: expectedUnit, exact: true }),
-	).toHaveAttribute("aria-pressed", "true");
+		dialog
+			.getByRole("radiogroup", { name: "Unit" })
+			.getByRole("radio", { name: expectedUnit, exact: true }),
+	).toBeChecked();
 	await dialog.getByLabel("Dose").fill(String(dose));
 	if (stageLabel) {
 		await dialog.getByRole("radio", { name: stageLabel }).click();

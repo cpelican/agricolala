@@ -502,7 +502,8 @@
 			"createFailed": "Impossibile creare il campo",
 			"minPoints": "Disegna almeno 3 angoli prima di chiudere",
 			"invalidShape": "La forma non è valida. Modifica gli angoli e riprova.",
-			"nameRequired": "Dai un nome al campo."
+			"nameRequired": "Dai un nome al campo.",
+			"altitudeInvalid": "Scrivi l’altitudine in metri, tra {min} e {max}."
 		},
 		"summaryOne": "1 campo, {area} ha",
 		"summaryOther": "{count} campi, {area} ha"
@@ -577,6 +578,7 @@
 		},
 		"lastTreatment": "Ultimo trattamento: {date}",
 		"dose": "Dose",
+		"unit": "Unità",
 		"remove": "Rimuovi",
 		"noParcelsDescription": "Un trattamento si registra su un campo. Inizia disegnando i tuoi campi sulla mappa.",
 		"addFirstParcel": "Aggiungi un campo",
@@ -976,6 +978,7 @@
 		"unknown": "Fase sconosciuta",
 		"updateStage": "Aggiorna fase",
 		"updateStageDescription": "Come sono oggi le viti di {parcel}?",
+		"stageRequired": "Scegli una fase per salvare.",
 		"save": "Salva",
 		"cancel": "Annulla",
 		"saved": "Fase aggiornata",

@@ -2,7 +2,7 @@
 
 import { CultureType } from "@prisma/client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useTranslations } from "@/contexts/translations-context";
 import { Button } from "@/components/ui/button";
 import { FOOTER_BUTTON, FormDialog } from "@/components/ui/form-dialog";
@@ -12,13 +12,25 @@ import {
 	TextField,
 } from "@/components/ui/form-fields";
 import { createParcel } from "@/lib/actions";
+import { parseLitres } from "@/lib/parse-number";
 import {
 	type ParcelBoundary,
 	computeParcelCentroid,
 	formatParcelAreaHa,
 } from "@/lib/parcel-geometry";
 
-const NAME_MISSING: ReadonlySet<string> = new Set(["name"]);
+const NO_FIELDS: ReadonlySet<string> = new Set();
+const MIN_ALTITUDE = -500;
+const MAX_ALTITUDE = 9000;
+
+/** Metres, where "1.200" and "1 200" mean twelve hundred; NaN for anything that is not one. */
+function parseAltitude(text: string): number | undefined {
+	const metres = parseLitres(text);
+	return metres === undefined ||
+		(metres >= MIN_ALTITUDE && metres <= MAX_ALTITUDE)
+		? metres
+		: Number.NaN;
+}
 
 interface AddParcelDialogProps {
 	open: boolean;
@@ -67,15 +79,31 @@ function AddParcelForm({
 	const { t } = useTranslations();
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-	const [isNameMissing, setIsNameMissing] = useState(false);
+	const [refused, setRefused] = useState(NO_FIELDS);
 	const [name, setName] = useState("");
 	const [type, setType] = useState<CultureType>(CultureType.VINEYARD);
 	const [altitude, setAltitude] = useState("");
 	const router = useRouter();
+	const reasonId = useId();
+
+	const accept = (field: string) =>
+		setRefused((fields) =>
+			fields.has(field)
+				? new Set([...fields].filter((other) => other !== field))
+				: fields,
+		);
 
 	const handleSubmit = async () => {
+		const metres = parseAltitude(altitude);
+		const nextRefused = new Set<string>();
 		if (!name.trim()) {
-			setIsNameMissing(true);
+			nextRefused.add("name");
+		}
+		if (Number.isNaN(metres)) {
+			nextRefused.add("altitude");
+		}
+		if (nextRefused.size > 0) {
+			setRefused(nextRefused);
 			return;
 		}
 		if (!boundary || boundary.length < 3) {
@@ -91,7 +119,9 @@ function AddParcelForm({
 			formData.append("name", name);
 			formData.append("type", type);
 			formData.append("boundary", JSON.stringify(boundary));
-			formData.append("altitude", altitude.trim().replace(",", "."));
+			if (metres !== undefined) {
+				formData.append("altitude", String(metres));
+			}
 
 			await createParcel(formData);
 
@@ -115,10 +145,19 @@ function AddParcelForm({
 			description={t("parcels.addNewParcelDescription")}
 			onClose={() => onOpenChange(false)}
 			onSubmit={() => void handleSubmit()}
-			errors={isNameMissing ? NAME_MISSING : undefined}
+			errors={refused}
 			isSaving={loading}
 			footer={
 				<>
+					{/* Add stays disabled until the parcel is drawn: say so beside it. */}
+					{!boundary && (
+						<p
+							id={reasonId}
+							className="m-0 mr-auto min-w-0 text-sm text-neutral-600"
+						>
+							{t("parcels.errors.minPoints")}
+						</p>
+					)}
 					<Button
 						type="button"
 						variant="outline"
@@ -131,6 +170,7 @@ function AddParcelForm({
 					<Button
 						type="submit"
 						disabled={loading || !boundary}
+						aria-describedby={boundary ? undefined : reasonId}
 						className={FOOTER_BUTTON}
 					>
 						{loading ? t("parcels.adding") : t("parcels.addParcelButton")}
@@ -157,9 +197,9 @@ function AddParcelForm({
 				value={name}
 				onChange={(next) => {
 					setName(next);
-					setIsNameMissing(false);
+					accept("name");
 				}}
-				error={isNameMissing && t("parcels.errors.nameRequired")}
+				error={refused.has("name") && t("parcels.errors.nameRequired")}
 			/>
 
 			<ChoiceField
@@ -177,8 +217,18 @@ function AddParcelForm({
 				label={t("parcels.altitude")}
 				isOptional
 				value={altitude}
-				onChange={setAltitude}
+				onChange={(next) => {
+					setAltitude(next);
+					accept("altitude");
+				}}
 				suffix="m"
+				canBeNegative
+				error={
+					refused.has("altitude") &&
+					t("parcels.errors.altitudeInvalid")
+						.replace("{min}", String(MIN_ALTITUDE))
+						.replace("{max}", String(MAX_ALTITUDE))
+				}
 			/>
 		</FormDialog>
 	);
