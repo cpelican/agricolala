@@ -309,7 +309,7 @@ describe("[Integration] fermentation actions", () => {
 				mustWeight: -1.2,
 				temperatureC: 24,
 			});
-			await updateReading(id, { measuredAt, mustWeight: -1.4, sugarGL: 2 });
+			await updateReading(id, { measuredAt, mustWeight: -1.4, ph: 3.4 });
 
 			const [latest] = (await getOwnVat(vatId)).readings;
 			expect(latest).toEqual({
@@ -318,8 +318,7 @@ describe("[Integration] fermentation actions", () => {
 				mustWeight: -1.4,
 				// Emptied in the dialog, so erased.
 				temperatureC: null,
-				ph: null,
-				sugarGL: 2,
+				ph: 3.4,
 			});
 
 			await deleteReading(id);

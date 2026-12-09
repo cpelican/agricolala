@@ -15,7 +15,6 @@ export const getReadingForm = (
 	mustWeight: toMustWeightInput(reading?.mustWeight, unit, locale),
 	temperature: toNumberInput(reading?.temperatureC, locale),
 	ph: toNumberInput(reading?.ph, locale),
-	sugar: toNumberInput(reading?.sugarGL, locale),
 });
 
 export type ReadingForm = ReturnType<typeof getReadingForm>;
@@ -26,5 +25,4 @@ export const toReadingAnswers = (form: ReadingForm, measuredAt: Date) => ({
 	mustWeight: parseDecimal(form.mustWeight),
 	temperatureC: parseDecimal(form.temperature),
 	ph: parseDecimal(form.ph),
-	sugarGL: parseDecimal(form.sugar),
 });

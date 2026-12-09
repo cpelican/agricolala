@@ -129,21 +129,12 @@ function MeasureFields({
 				onChange={(temperature) => onChange({ temperature })}
 				hasError={errors.has("temperatureC")}
 			/>
-			<div className="grid grid-cols-2 gap-3">
-				<NumberField
-					label={texts.measures.ph}
-					value={form.ph}
-					onChange={(ph) => onChange({ ph })}
-					error={getErrorText(errors, { ph: texts.errors.ph })}
-				/>
-				<NumberField
-					label={texts.measures.sugar}
-					suffix="g/L"
-					value={form.sugar}
-					onChange={(sugar) => onChange({ sugar })}
-					error={getErrorText(errors, { sugarGL: texts.errors.sugar })}
-				/>
-			</div>
+			<NumberField
+				label={texts.measures.ph}
+				value={form.ph}
+				onChange={(ph) => onChange({ ph })}
+				error={getErrorText(errors, { ph: texts.errors.ph })}
+			/>
 			{errors.has("measures") && (
 				<p role="alert" className="m-0 text-sm text-destructive">
 					{texts.errors.measures}

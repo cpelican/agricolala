@@ -48,15 +48,12 @@ export const toMustWeightInput = (
 
 /** "12.4 °Babo · 24 °C": the measures a reading has. */
 export function formatReading(
-	reading: Pick<
-		FermentationReading,
-		"mustWeight" | "temperatureC" | "ph" | "sugarGL"
-	>,
+	reading: Pick<FermentationReading, "mustWeight" | "temperatureC" | "ph">,
 	unit: MustWeightUnit,
 	locale: Locale,
 	texts: CellarTexts,
 ) {
-	const { mustWeight, temperatureC, ph, sugarGL } = reading;
+	const { mustWeight, temperatureC, ph } = reading;
 	return [
 		mustWeight !== null &&
 			(unit === MustWeightUnit.DENSITY
@@ -64,7 +61,6 @@ export function formatReading(
 				: `${formatMustWeight(mustWeight, unit, locale)} ${texts.units[unit]}`),
 		temperatureC !== null && `${formatNumber(temperatureC, locale)} °C`,
 		ph !== null && `${texts.measures.ph} ${formatNumber(ph, locale)}`,
-		sugarGL !== null && `${formatNumber(sugarGL, locale)} g/L`,
 	]
 		.filter((part) => part !== false)
 		.join(" · ");

@@ -110,7 +110,6 @@
 			"mustWeight": "Zuccheri",
 			"temperature": "Temperatura",
 			"ph": "pH",
-			"sugar": "Test zuccheri",
 			"optional": "facoltativo",
 			"changeSign": "Cambia il segno (+/−)",
 			"hydrometerHint": "Scrivi ciò che segna il mostimetro, senza correggere per la temperatura."
@@ -279,7 +278,6 @@
 			"mustWeight": "Scrivi un valore adatto all’unità",
 			"temperature": "Tra −5 e 50 °C",
 			"ph": "Tra 2 e 5",
-			"sugar": "Tra 0 e 400 g/L",
 			"volume": "Scrivi un numero di litri",
 			"doseGPerHl": "Tra 0 e 1000 g/hL",
 			"dosePercent": "Tra 0 e 100 %",

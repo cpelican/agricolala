@@ -54,14 +54,11 @@ export const readingSchema = (unit: MustWeightUnit, earliest: Date) =>
 			mustWeight: mustWeightIn(unit).optional(),
 			temperatureC: temperatureC.optional(),
 			ph: ph.optional(),
-			sugarGL: z.number().min(0).max(400).optional(),
 		})
 		.strict()
 		.refine(
-			({ mustWeight, temperatureC, ph, sugarGL }) =>
-				[mustWeight, temperatureC, ph, sugarGL].some(
-					(measure) => measure !== undefined,
-				),
+			({ mustWeight, temperatureC, ph }) =>
+				[mustWeight, temperatureC, ph].some((measure) => measure !== undefined),
 			{ path: ["measures"] },
 		);
 export type ReadingInput = z.input<ReturnType<typeof readingSchema>>;

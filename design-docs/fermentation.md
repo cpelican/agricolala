@@ -326,7 +326,7 @@ Same picture from other sources: dry, hot vintages give more sugar, less acidity
 - **Non-goal:** following malolactic fermentation, ageing and bottling. The SO₂ advice only says that a wine meant to do malolactic fermentation should finish it first.
 - **Non-goal:** connected sensors (density probes exist, e.g. those in Réussir Vigne; manual entry first).
 - **Non-goal:** must clarification and turbidity (débourbage, NTU). Too-clear musts can ferment slowly, but the targets found were not solid enough (product owner: out of scope for now).
-- **Non-goal:** lab analyses. The app asks only for what winemakers measure themselves: must weight, temperature, pH (optional) and a sugar test at the end (optional).
+- **Non-goal:** lab analyses. The app asks only for what winemakers measure themselves: must weight, temperature and pH (optional). The sugar test at the end is done off the app: the reading dialog no longer asks for it (product owner, 9 Dec 2026).
 - **Non-goal:** choosing which parcels go into which vat (the season summary, later, counts all parcels, as the issue says; see D4).
 
 ### Questions asked when creating a fermentation
@@ -458,7 +458,7 @@ model FermentationReading {
   mustWeight     Float?       // as read, in the lot's mustWeightUnit; below 0 (density: below 1) near the end
   temperatureC   Float?
   ph             Float?
-  sugarGL        Float?       // sugar test (end of fermentation, Demeter 50 g/L rule)
+  sugarGL        Float?       // sugar test; no longer entered, kept for the values already saved
   createdAt      DateTime     @default(now())
   fermentation   Fermentation @relation(fields: [fermentationId], references: [id], onDelete: Cascade)
 
@@ -573,7 +573,7 @@ Every advice belongs to one level. The app shows the lowest level that fits the 
 | 2 — Organic (loses Demeter) | "Stopped" with more than 50 g/L of sugar left, or as soon as the lot is "Not started" | Selected organic yeast, fresh lees from a dry wine (≤ 5 %), SO₂ up to the organic limit |
 
 - On a biodynamic lot, level 2 is hidden behind a "Show non-biodynamic options" action, offered only when its conditions are met. On an organic lot it shows directly. The confirmation says the vat would lose Demeter **if the grower follows one of them**, asks to tick "I understand", and records the opt-in date. Only the grower can hide them again, from the vat's settings; other vats are not affected. Recording an addition from level 2 makes the lot organic (D8).
-- The 50 g/L test uses the sugar test (`sugarGL`) when there is one. Without it, the app asks for one instead of guessing from the hydrometer.
+- To decide before the advice ladder: the 50 g/L test was meant to use the sugar test (`sugarGL`), which the reading dialog no longer asks for (product owner, 9 Dec 2026). The hydrometer alone is unreliable near the end.
 - Every advice links to its source and says "consider", never "add".
 - **SO₂ before fermentation** is a very optional suggestion: never a hint, never a warning. It only appears folded under the argon advice ("If you also want SO₂ at crush: keep it small and adapted to pH; 4 g/hL for healthy grapes, 5–6 g/hL for damaged ones"), because OIV and Demeter both ask for the minimum and no source covers spontaneous fermentation specifically.
 - Escalation triggers are proposals: tune them on the first vintage, like the curve thresholds.
@@ -608,7 +608,7 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 - Lot page:
   - Header with status chip and the current hint.
   - Curve: must weight on the left axis, in the lot's unit, temperature on the right, additions as markers, the "normal fermentation" band shaded behind the readings. Chart.js via `components/ui/chart-wrapper.tsx`, with must weight in the upper part of the chart and temperature below it, so the two shaded ranges never overlap.
-  - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH, optional sugar test (g/L). Big numeric inputs for wet hands.
+  - "Add reading" dialog: date/time (defaults to now), must weight in the lot's unit (negative allowed; density typed as 1.090 or 1090), temperature, optional pH. Big numeric inputs for wet hands.
   - "New addition" dialog: kind, product, dose (g/hL; % of volume for a pied de cuve).
   - Readings and additions can be edited (same dialogs, filled in) and deleted.
   - Later: season summary card, with the "experimental" label used for coverage.

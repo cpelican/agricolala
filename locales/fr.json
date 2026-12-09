@@ -110,7 +110,6 @@
 			"mustWeight": "Sucre du moût",
 			"temperature": "Température",
 			"ph": "pH",
-			"sugar": "Test de sucre",
 			"optional": "facultatif",
 			"changeSign": "Changer le signe (+/−)",
 			"hydrometerHint": "Notez ce qu’affiche le densimètre, sans correction de température."
@@ -279,7 +278,6 @@
 			"mustWeight": "Saisissez une valeur qui correspond à l’unité",
 			"temperature": "Entre −5 et 50 °C",
 			"ph": "Entre 2 et 5",
-			"sugar": "Entre 0 et 400 g/L",
 			"volume": "Saisissez un nombre de litres",
 			"doseGPerHl": "Entre 0 et 1000 g/hL",
 			"dosePercent": "Entre 0 et 100 %",

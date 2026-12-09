@@ -8,7 +8,6 @@ const readingSelect = {
 	mustWeight: true,
 	temperatureC: true,
 	ph: true,
-	sugarGL: true,
 } satisfies Prisma.FermentationReadingSelect;
 
 // Newest first; two readings at the same time keep the order they were typed in.

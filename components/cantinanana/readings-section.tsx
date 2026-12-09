@@ -63,7 +63,6 @@ function ReadingsTable({
 	const { translations, locale } = useTranslations();
 	const { readings: texts, units, measures } = translations.cantinanana;
 	const { formatDateTime } = useLocalDateFormat();
-	const hasSugarTests = readings.some((reading) => reading.sugarGL !== null);
 	const formatCell = (value: number | null) =>
 		value === null ? "–" : formatNumber(value, locale);
 
@@ -83,11 +82,6 @@ function ReadingsTable({
 					<th scope="col" className={NUMBER_CELL}>
 						{measures.ph}
 					</th>
-					{hasSugarTests && (
-						<th scope="col" className={NUMBER_CELL}>
-							g/L
-						</th>
-					)}
 					<td />
 				</tr>
 			</thead>
@@ -115,9 +109,6 @@ function ReadingsTable({
 								{formatCell(reading.temperatureC)}
 							</td>
 							<td className={NUMBER_CELL}>{formatCell(reading.ph)}</td>
-							{hasSugarTests && (
-								<td className={NUMBER_CELL}>{formatCell(reading.sugarGL)}</td>
-							)}
 							<td className="w-11 py-0.5">
 								<EditButton
 									label={texts.edit.replace("{date}", date)}

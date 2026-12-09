@@ -110,7 +110,6 @@
 			"mustWeight": "Must weight",
 			"temperature": "Temperature",
 			"ph": "pH",
-			"sugar": "Sugar test",
 			"optional": "optional",
 			"changeSign": "Change the sign (+/−)",
 			"hydrometerHint": "Type what your hydrometer shows, without temperature correction."
@@ -279,7 +278,6 @@
 			"mustWeight": "Type a value that fits the unit",
 			"temperature": "Between −5 and 50 °C",
 			"ph": "Between 2 and 5",
-			"sugar": "Between 0 and 400 g/L",
 			"volume": "Type a number of litres",
 			"doseGPerHl": "Between 0 and 1000 g/hL",
 			"dosePercent": "Between 0 and 100 %",

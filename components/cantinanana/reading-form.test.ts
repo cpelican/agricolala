@@ -11,16 +11,14 @@ test("saves an unchanged reading as it was, without the measures it lacks", () =
 		mustWeight: -1.2,
 		temperatureC: 20.5,
 		ph: null,
-		sugarGL: null,
 	};
 	const form = getReadingForm(reading, MustWeightUnit.BABO, "fr");
-	expect(form).toMatchObject({ temperature: "20,5", ph: "", sugar: "" });
+	expect(form).toMatchObject({ temperature: "20,5", ph: "" });
 	expect(toReadingAnswers(form, measuredAt)).toEqual({
 		measuredAt,
 		mustWeight: -1.2,
 		temperatureC: 20.5,
 		ph: undefined,
-		sugarGL: undefined,
 	});
 });
 
@@ -29,6 +27,5 @@ test("starts empty for a new reading", () => {
 		mustWeight: "",
 		temperature: "",
 		ph: "",
-		sugar: "",
 	});
 });

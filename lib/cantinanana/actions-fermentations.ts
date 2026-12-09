@@ -166,7 +166,7 @@ export async function updateReading(readingId: string, input: ReadingInput) {
 		if (!current) {
 			throw new Error(Errors.RESOURCE_NOT_FOUND);
 		}
-		const { measuredAt, mustWeight, temperatureC, ph, sugarGL } = readingSchema(
+		const { measuredAt, mustWeight, temperatureC, ph } = readingSchema(
 			current.fermentation.mustWeightUnit,
 			getEarliestReading(current.fermentation.startedAt),
 		).parse(input);
@@ -179,7 +179,6 @@ export async function updateReading(readingId: string, input: ReadingInput) {
 				mustWeight: mustWeight ?? null,
 				temperatureC: temperatureC ?? null,
 				ph: ph ?? null,
-				sugarGL: sugarGL ?? null,
 			},
 		});
 		assertFound(count);
