@@ -32,6 +32,40 @@ function parseAltitude(text: string): number | undefined {
 		: Number.NaN;
 }
 
+/** The fields the grower must fix before the parcel can be saved. */
+function getRefusedFields(name: string, metres: number | undefined) {
+	const refused = new Set<string>();
+	if (!name.trim()) {
+		refused.add("name");
+	}
+	if (Number.isNaN(metres)) {
+		refused.add("altitude");
+	}
+	return refused;
+}
+
+function withoutField(fields: ReadonlySet<string>, field: string) {
+	return fields.has(field)
+		? new Set([...fields].filter((other) => other !== field))
+		: fields;
+}
+
+function toParcelFormData(parcel: {
+	name: string;
+	type: CultureType;
+	boundary: ParcelBoundary;
+	metres: number | undefined;
+}) {
+	const formData = new FormData();
+	formData.append("name", parcel.name);
+	formData.append("type", parcel.type);
+	formData.append("boundary", JSON.stringify(parcel.boundary));
+	if (parcel.metres !== undefined) {
+		formData.append("altitude", String(parcel.metres));
+	}
+	return formData;
+}
+
 interface AddParcelDialogProps {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -84,24 +118,13 @@ function AddParcelForm({
 	const [type, setType] = useState<CultureType>(CultureType.VINEYARD);
 	const [altitude, setAltitude] = useState("");
 	const router = useRouter();
-	const reasonId = useId();
 
 	const accept = (field: string) =>
-		setRefused((fields) =>
-			fields.has(field)
-				? new Set([...fields].filter((other) => other !== field))
-				: fields,
-		);
+		setRefused((fields) => withoutField(fields, field));
 
 	const handleSubmit = async () => {
 		const metres = parseAltitude(altitude);
-		const nextRefused = new Set<string>();
-		if (!name.trim()) {
-			nextRefused.add("name");
-		}
-		if (Number.isNaN(metres)) {
-			nextRefused.add("altitude");
-		}
+		const nextRefused = getRefusedFields(name, metres);
 		if (nextRefused.size > 0) {
 			setRefused(nextRefused);
 			return;
@@ -115,15 +138,7 @@ function AddParcelForm({
 		setError(null);
 
 		try {
-			const formData = new FormData();
-			formData.append("name", name);
-			formData.append("type", type);
-			formData.append("boundary", JSON.stringify(boundary));
-			if (metres !== undefined) {
-				formData.append("altitude", String(metres));
-			}
-
-			await createParcel(formData);
+			await createParcel(toParcelFormData({ name, type, boundary, metres }));
 
 			onOpenChange(false);
 			router.refresh();
@@ -148,34 +163,11 @@ function AddParcelForm({
 			errors={refused}
 			isSaving={loading}
 			footer={
-				<>
-					{/* Add stays disabled until the parcel is drawn: say so beside it. */}
-					{!boundary && (
-						<p
-							id={reasonId}
-							className="m-0 mr-auto min-w-0 text-sm text-neutral-600"
-						>
-							{t("parcels.errors.minPoints")}
-						</p>
-					)}
-					<Button
-						type="button"
-						variant="outline"
-						className="h-12 px-4 text-base"
-						disabled={loading}
-						onClick={() => onOpenChange(false)}
-					>
-						{t("parcels.cancel")}
-					</Button>
-					<Button
-						type="submit"
-						disabled={loading || !boundary}
-						aria-describedby={boundary ? undefined : reasonId}
-						className={FOOTER_BUTTON}
-					>
-						{loading ? t("parcels.adding") : t("parcels.addParcelButton")}
-					</Button>
-				</>
+				<AddParcelFooter
+					isDrawn={!!boundary}
+					isSaving={loading}
+					onCancel={() => onOpenChange(false)}
+				/>
 			}
 		>
 			{error && (
@@ -231,5 +223,49 @@ function AddParcelForm({
 				}
 			/>
 		</FormDialog>
+	);
+}
+
+function AddParcelFooter({
+	isDrawn,
+	isSaving,
+	onCancel,
+}: {
+	isDrawn: boolean;
+	isSaving: boolean;
+	onCancel: () => void;
+}) {
+	const { t } = useTranslations();
+	const reasonId = useId();
+
+	return (
+		<>
+			{/* Add stays disabled until the parcel is drawn: say so beside it. */}
+			{!isDrawn && (
+				<p
+					id={reasonId}
+					className="m-0 mr-auto min-w-0 text-sm text-neutral-600"
+				>
+					{t("parcels.errors.minPoints")}
+				</p>
+			)}
+			<Button
+				type="button"
+				variant="outline"
+				className="h-12 px-4 text-base"
+				disabled={isSaving}
+				onClick={onCancel}
+			>
+				{t("parcels.cancel")}
+			</Button>
+			<Button
+				type="submit"
+				disabled={isSaving || !isDrawn}
+				aria-describedby={isDrawn ? undefined : reasonId}
+				className={FOOTER_BUTTON}
+			>
+				{isSaving ? t("parcels.adding") : t("parcels.addParcelButton")}
+			</Button>
+		</>
 	);
 }
