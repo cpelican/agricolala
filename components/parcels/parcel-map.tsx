@@ -1,7 +1,14 @@
 "use client";
 
 import L from "leaflet";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+	useEffect,
+	useId,
+	useLayoutEffect,
+	useMemo,
+	useRef,
+	useState,
+} from "react";
 import "leaflet/dist/leaflet.css";
 import {
 	createParcelMap,
@@ -47,6 +54,7 @@ export function ParcelMap({
 	highlightParcelId,
 }: ParcelMapProps) {
 	const { t } = useTranslations();
+	const keyboardHintId = useId();
 	const mapRef = useRef<HTMLDivElement>(null);
 	const mapInstanceRef = useRef<L.Map | null>(null);
 	const parcelLayersRef = useRef<L.LayerGroup | null>(null);
@@ -96,6 +104,23 @@ export function ParcelMap({
 			if (drawingRef.current) {
 				drawingRef.current.onVertexAdd(e.latlng.lat, e.latlng.lng);
 			}
+		});
+
+		// Without a pointer: move the map with the arrows, then Enter or Space adds a corner at
+		// its centre, where the crosshair is.
+		map.on("keydown", (e: L.LeafletKeyboardEvent) => {
+			const { key, target, repeat } = e.originalEvent;
+			if (
+				!drawingRef.current ||
+				repeat ||
+				target !== map.getContainer() ||
+				(key !== "Enter" && key !== " ")
+			) {
+				return;
+			}
+			e.originalEvent.preventDefault();
+			const center = map.getCenter();
+			drawingRef.current.onVertexAdd(center.lat, center.lng);
 		});
 
 		// Initial setView/flyTo also fire moveend — programmatic flag avoids false positives.
@@ -296,9 +321,25 @@ export function ParcelMap({
 				ref={mapRef}
 				role="application"
 				aria-label={t("parcels.locationMap")}
+				aria-describedby={drawing ? keyboardHintId : undefined}
 				tabIndex={0}
-				className="relative z-0 h-full w-full rounded-lg"
+				className="peer relative z-0 h-full w-full rounded-lg"
 			/>
+			{drawing && (
+				<>
+					<p id={keyboardHintId} className="sr-only">
+						{t("parcels.drawKeyboardHint")}
+					</p>
+					{/* Only while the map has keyboard focus: where Enter adds a corner. */}
+					<div
+						aria-hidden="true"
+						className="pointer-events-none absolute top-1/2 left-1/2 z-[5] hidden size-6 -translate-x-1/2 -translate-y-1/2 peer-focus-visible:block"
+					>
+						<div className="absolute top-1/2 left-0 h-0.5 w-full -translate-y-1/2 bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.5)]" />
+						<div className="absolute top-0 left-1/2 h-full w-0.5 -translate-x-1/2 bg-white shadow-[0_0_0_1px_rgb(0_0_0/0.5)]" />
+					</div>
+				</>
+			)}
 			{isLoading && (
 				<div
 					role="status"

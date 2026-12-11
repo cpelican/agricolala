@@ -1,6 +1,7 @@
 "use client";
 
 import type { PhenologicalStage } from "@prisma/client";
+import type { KeyboardEvent } from "react";
 
 import { PHENOLOGICAL_STAGES } from "@/lib/phenology";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,32 @@ interface StagePickerProps {
 	onChange: (stage: PhenologicalStage | null) => void;
 }
 
+const STEP_BY_KEY: Record<string, number> = {
+	ArrowRight: 1,
+	ArrowDown: 1,
+	ArrowLeft: -1,
+	ArrowUp: -1,
+};
+
+/**
+ * Radio keys: the arrows move to the previous or next stage and pick it, Home and End to the
+ * first and last. The group is one Tab stop.
+ */
+function getStageForKey(key: string, current: number) {
+	const last = PHENOLOGICAL_STAGES.length - 1;
+	if (key === "Home") {
+		return PHENOLOGICAL_STAGES[0];
+	}
+	if (key === "End") {
+		return PHENOLOGICAL_STAGES[last];
+	}
+	const step = STEP_BY_KEY[key];
+	if (step === undefined) {
+		return null;
+	}
+	return PHENOLOGICAL_STAGES[(current + step + last + 1) % (last + 1)];
+}
+
 // Two rows (5 + 4) of small pictograms; tapping the selected stage again clears it.
 export function StagePicker({
 	t,
@@ -21,6 +48,27 @@ export function StagePicker({
 	suggested,
 	onChange,
 }: StagePickerProps) {
+	// The Tab stop: the chosen stage, else the suggested one, else the first.
+	const tabStop = value ?? suggested ?? PHENOLOGICAL_STAGES[0];
+
+	const handleKeyDown = (
+		event: KeyboardEvent<HTMLButtonElement>,
+		focused: PhenologicalStage,
+	) => {
+		const next = getStageForKey(
+			event.key,
+			PHENOLOGICAL_STAGES.indexOf(focused),
+		);
+		if (!next) {
+			return;
+		}
+		event.preventDefault();
+		onChange(next);
+		event.currentTarget.parentElement
+			?.querySelector<HTMLElement>(`[data-stage="${next}"]`)
+			?.focus();
+	};
+
 	return (
 		<div className="space-y-1">
 			<div
@@ -37,6 +85,9 @@ export function StagePicker({
 							type="button"
 							role="radio"
 							aria-checked={isSelected}
+							data-stage={stage}
+							tabIndex={stage === tabStop ? 0 : -1}
+							onKeyDown={(event) => handleKeyDown(event, stage)}
 							title={t(`phenology.stages.${stage}.description`)}
 							onClick={() => onChange(isSelected ? null : stage)}
 							className={cn(

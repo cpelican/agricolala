@@ -12,34 +12,13 @@ import {
 	MIN_MAP_ZOOM,
 } from "@/lib/map-tiles";
 import { defaultUserLocation, isValidLatLng } from "@/lib/user-location";
-
-const vertexIcon = L.divIcon({
-	className: "parcel-draw-vertex",
-	html: `<div class="w-3 h-3 bg-emerald-600 rounded-full border-2 border-white shadow"></div>`,
-	iconSize: [12, 12],
-	iconAnchor: [6, 6],
-});
-
-const highlightedIcon = L.divIcon({
-	className: "highlighted-parcel-marker",
-	html: `<div class="w-6 h-6 bg-red-500 rounded-full border-4 border-white shadow-lg animate-pulse"></div>`,
-	iconSize: [24, 24],
-	iconAnchor: [12, 12],
-});
-
-const parcelMarkerIcon = L.divIcon({
-	className: "parcel-centroid-marker",
-	html: `<div class="w-3 h-3 bg-blue-500 rounded-full border-2 border-white shadow"></div>`,
-	iconSize: [12, 12],
-	iconAnchor: [6, 6],
-});
-
-const userLocationIcon = L.divIcon({
-	className: "user-location-marker",
-	html: `<div class="w-4 h-4 bg-sky-500 rounded-full border-2 border-white shadow-lg"></div>`,
-	iconSize: [16, 16],
-	iconAnchor: [8, 8],
-});
+import {
+	highlightedIcon,
+	nameMarker,
+	parcelMarkerIcon,
+	userLocationIcon,
+	vertexIcon,
+} from "./parcel-map-markers";
 
 const PARCEL_POLYGON_STYLE: L.PolylineOptions = {
 	color: "#16a34a",
@@ -229,9 +208,12 @@ export function renderParcelLayers(
 			}
 		}
 
-		const marker = L.marker([parcel.latitude, parcel.longitude], {
-			icon: isHighlighted ? highlightedIcon : parcelMarkerIcon,
-		})
+		const marker = nameMarker(
+			L.marker([parcel.latitude, parcel.longitude], {
+				icon: isHighlighted ? highlightedIcon : parcelMarkerIcon,
+			}),
+			parcel.name,
+		)
 			.bindPopup(
 				createParcelPopup(
 					parcel.name,
@@ -253,7 +235,10 @@ export function renderParcelLayers(
 		userLocation != null &&
 		isValidLatLng(userLocation[0], userLocation[1])
 	) {
-		L.marker(userLocation, { icon: userLocationIcon })
+		nameMarker(
+			L.marker(userLocation, { icon: userLocationIcon }),
+			"Your location",
+		)
 			.bindPopup("Your location")
 			.addTo(parcelLayers);
 		boundsPoints.push(userLocation);
@@ -276,7 +261,11 @@ export function renderDrawingLayers(
 	const latLngs = vertices.map((p) => [p.lat, p.lng] as L.LatLngTuple);
 
 	for (const point of vertices) {
-		L.marker([point.lat, point.lng], { icon: vertexIcon }).addTo(drawingLayers);
+		// Out of the Tab order: a corner does nothing when pressed.
+		L.marker([point.lat, point.lng], {
+			icon: vertexIcon,
+			keyboard: false,
+		}).addTo(drawingLayers);
 	}
 
 	if (vertices.length >= 2) {

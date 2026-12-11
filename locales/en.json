@@ -503,7 +503,9 @@
 			"altitudeInvalid": "Type the altitude in metres, between {min} and {max}."
 		},
 		"summaryOne": "1 parcel, {area} ha",
-		"summaryOther": "{count} parcels, {area} ha"
+		"summaryOther": "{count} parcels, {area} ha",
+		"drawKeyboardHint": "Move the map with the arrow keys, then press Enter to add a corner at its centre.",
+		"cornerCount": "Corners: {count}"
 	},
 	"treatments": {
 		"title": "Treatments",

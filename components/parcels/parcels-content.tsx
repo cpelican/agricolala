@@ -2,7 +2,7 @@
 
 import { ChevronRight, MapPin, Plus, X } from "lucide-react";
 import { LocaleLink } from "../locale/locale-link";
-import { useState } from "react";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { CultureType } from "@prisma/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,9 @@ import {
 	formatParcelAreaDisplay,
 } from "@/lib/parcel-geometry";
 
+/** A click from Enter or Space, not from a pointer. */
+const isFromKeyboard = (event: MouseEvent) => event.detail === 0;
+
 interface ParcelsContentProps {
 	parcels: ParcelWithTreatments[];
 	stages: CurrentParcelStage[];
@@ -38,8 +41,27 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 	const [completedBoundary, setCompletedBoundary] =
 		useState<ParcelBoundary | null>(null);
 	const { t } = useTranslations();
+	const mapAreaRef = useRef<HTMLDivElement>(null);
+	const addButtonRef = useRef<HTMLButtonElement>(null);
+	// The button that had focus goes away when drawing starts or ends: a keyboard user's focus
+	// moves to what replaces it, the map or the Add button. A pointer user's stays put.
+	const focusNextRef = useRef<"map" | "addButton" | null>(null);
 
-	const handleStartDrawing = () => {
+	useEffect(() => {
+		const target = focusNextRef.current;
+		if (target === "map" && isDrawing) {
+			mapAreaRef.current
+				?.querySelector<HTMLElement>('[role="application"]')
+				?.focus({ preventScroll: true });
+			focusNextRef.current = null;
+		} else if (target === "addButton" && addButtonRef.current) {
+			addButtonRef.current.focus({ preventScroll: true });
+			focusNextRef.current = null;
+		}
+	}, [isDrawing, showAddDialog]);
+
+	const handleStartDrawing = (event: MouseEvent) => {
+		focusNextRef.current = isFromKeyboard(event) ? "map" : null;
 		setIsDrawing(true);
 		setDraftVertices([]);
 		setCompletedBoundary(null);
@@ -57,16 +79,19 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 		setDraftVertices([]);
 	};
 
-	const handleCancelDrawing = () => {
+	const handleCancelDrawing = (event: MouseEvent) => {
+		focusNextRef.current = isFromKeyboard(event) ? "addButton" : null;
 		setIsDrawing(false);
 		setDraftVertices([]);
 		setCompletedBoundary(null);
 	};
 
-	const handleFinishShape = () => {
+	const handleFinishShape = (event: MouseEvent) => {
 		if (draftVertices.length < 3) {
 			return;
 		}
+		// Back to the Add button once the parcel's form closes.
+		focusNextRef.current = isFromKeyboard(event) ? "addButton" : null;
 		setCompletedBoundary([...draftVertices]);
 		setIsDrawing(false);
 		setShowAddDialog(true);
@@ -76,7 +101,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 		<div className="p-4 space-y-4">
 			<Card>
 				{/* isolate: the map's controls stack above the map only, never above a dialog. */}
-				<CardContent className="p-0 relative isolate">
+				<CardContent ref={mapAreaRef} className="p-0 relative isolate">
 					<ParcelMapWrapper
 						parcels={parcels}
 						drawing={
@@ -90,6 +115,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<Button
+										ref={addButtonRef}
 										type="button"
 										variant="outline"
 										className="absolute top-3 right-3 z-10 h-10 bg-background text-foreground shadow-md"
@@ -109,6 +135,13 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 						<div className="absolute bottom-3 left-3 right-3 z-10 flex flex-col gap-2 rounded-lg border bg-background p-2 shadow-md">
 							<p className="text-center text-sm text-muted-foreground">
 								{t("parcels.drawInstructions")}
+							</p>
+							<p role="status" className="sr-only">
+								{draftVertices.length > 0 &&
+									t("parcels.cornerCount").replace(
+										"{count}",
+										String(draftVertices.length),
+									)}
 							</p>
 							<div className="flex flex-wrap justify-center gap-2">
 								<Button
@@ -150,6 +183,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 								variant="ghost"
 								size="sm"
 								className="absolute top-3 right-3 h-6 w-6 p-0"
+								aria-label={t("common.close")}
 								onClick={() => setShowEmptyState(false)}
 							>
 								<X className="h-4 w-4" />
