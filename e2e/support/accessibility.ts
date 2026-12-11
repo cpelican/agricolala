@@ -11,13 +11,28 @@ const WCAG_TAGS = [
 ] as const;
 // Minor and moderate findings are worth a look but do not block a change.
 const BLOCKING_IMPACTS = new Set(["serious", "critical"]);
+// The toasts' region is Radix's markup, which axe misreads while a toast shows: its focus
+// proxies are aria-hidden on purpose (they pass focus on to the toasts), and each toast is
+// an <li> with role="status", so the <ol> seems to hold something that is not an item.
+const SKIPPED = "[data-a11y-skip]";
+
+async function markToastRegion(page: Page) {
+	await page.evaluate(() =>
+		document
+			.querySelector("[data-toast-viewport]")
+			?.parentElement?.setAttribute("data-a11y-skip", ""),
+	);
+}
 
 /**
  * No serious or critical accessibility violation on the page, or in `within` (a dialog,
  * which a page scan would miss while it is closed). Call it once the content is loaded.
  */
 export async function expectNoA11yViolations(page: Page, within?: Locator) {
-	let builder = new AxeBuilder({ page }).withTags([...WCAG_TAGS]);
+	await markToastRegion(page);
+	let builder = new AxeBuilder({ page })
+		.withTags([...WCAG_TAGS])
+		.exclude(SKIPPED);
 	if (within) {
 		const id = await within.evaluate((element) => {
 			element.setAttribute("data-a11y-scan", "");
