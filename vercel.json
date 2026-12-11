@@ -1,4 +1,10 @@
 {
+	"git": {
+		"deploymentEnabled": {
+			"ux-demo/**": false,
+			"pr-assets/**": false
+		}
+	},
 	"crons": [
 		{
 			"path": "/api/cron/suggest-treatments",
