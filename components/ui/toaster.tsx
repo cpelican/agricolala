@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "@/contexts/translations-context";
 import { useToast } from "@/hooks/use-toast";
 import {
 	Toast,
@@ -12,9 +13,10 @@ import {
 
 export function Toaster() {
 	const { toasts } = useToast();
+	const { common } = useTranslations().translations;
 
 	return (
-		<ToastProvider>
+		<ToastProvider label={common.notification}>
 			{toasts.map(({ id, title, description, action, ...props }) => (
 				<Toast key={id} {...props}>
 					<div className="grid gap-1">
@@ -22,10 +24,10 @@ export function Toaster() {
 						{description && <ToastDescription>{description}</ToastDescription>}
 					</div>
 					{action}
-					<ToastClose />
+					<ToastClose aria-label={common.close} />
 				</Toast>
 			))}
-			<ToastViewport />
+			<ToastViewport label={common.notifications} />
 		</ToastProvider>
 	);
 }

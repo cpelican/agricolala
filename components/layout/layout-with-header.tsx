@@ -35,9 +35,7 @@ export const LayoutWithHeader = ({
 						</LocaleLink>
 					)}
 				</header>
-				<nav className="hidden p-4 sm:block">
-					<SidebarNavigation section={section} />
-				</nav>
+				<SidebarNavigation section={section} />
 			</div>
 			<main className="sm:overflow-auto sm:p-6">
 				<div className="sm:mx-auto sm:max-w-3xl">{children}</div>

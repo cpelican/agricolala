@@ -14,13 +14,16 @@
 		"yes": "Oui",
 		"no": "Non",
 		"optional": "facultatif",
-		"changeSign": "Changer le signe (+/−)"
+		"changeSign": "Changer le signe (+/−)",
+		"notification": "Notification",
+		"notifications": "Notifications ({hotkey})"
 	},
 	"navigation": {
 		"home": "Accueil",
 		"parcels": "Parcelles",
 		"treatments": "Traitements",
-		"profile": "Profil"
+		"profile": "Profil",
+		"label": "Principale"
 	},
 	"sections": {
 		"title": "Sections",

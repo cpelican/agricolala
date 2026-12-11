@@ -108,6 +108,7 @@ export const SignInContent = ({
 							<input
 								type="email"
 								placeholder="Email"
+								aria-label="Email"
 								value={email}
 								onChange={(e) => setEmail(e.target.value)}
 								className="w-full rounded-md border px-3 py-2 text-sm"
@@ -116,12 +117,17 @@ export const SignInContent = ({
 							<input
 								type="password"
 								placeholder="Password"
+								aria-label="Password"
 								value={password}
 								onChange={(e) => setPassword(e.target.value)}
 								className="w-full rounded-md border px-3 py-2 text-sm"
 								required
 							/>
-							{error && <p className="text-sm text-destructive">{error}</p>}
+							{error && (
+								<p role="alert" className="text-sm text-destructive">
+									{error}
+								</p>
+							)}
 							<Button
 								type="submit"
 								className="w-full"

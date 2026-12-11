@@ -11,25 +11,27 @@ export function SidebarNavigation({ section }: { section: SectionId }) {
 	const { t } = useTranslations();
 
 	return (
-		<ul>
-			{items.map((item) => (
-				<li key={item.name}>
-					<LocaleLink
-						href={item.href}
-						prefetch
-						className={cn(
-							"flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 transition-colors",
-							item.isActive
-								? "bg-primary-50 font-semibold text-primary-700"
-								: "font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
-						)}
-						aria-current={item.isActive ? "page" : undefined}
-					>
-						<item.icon aria-hidden="true" className="size-[22px]" />
-						{t(item.name)}
-					</LocaleLink>
-				</li>
-			))}
-		</ul>
+		<nav aria-label={t("navigation.label")} className="hidden p-4 sm:block">
+			<ul>
+				{items.map((item) => (
+					<li key={item.name}>
+						<LocaleLink
+							href={item.href}
+							prefetch
+							className={cn(
+								"flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 transition-colors",
+								item.isActive
+									? "bg-primary-50 font-semibold text-primary-700"
+									: "font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900",
+							)}
+							aria-current={item.isActive ? "page" : undefined}
+						>
+							<item.icon aria-hidden="true" className="size-[22px]" />
+							{t(item.name)}
+						</LocaleLink>
+					</li>
+				))}
+			</ul>
+		</nav>
 	);
 }
