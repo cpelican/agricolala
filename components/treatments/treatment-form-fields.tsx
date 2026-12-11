@@ -17,15 +17,21 @@ const SECTION_LABEL = "m-0 text-sm leading-5 font-semibold";
 const SECTION_HINT = "m-0 text-xs leading-4 text-neutral-600";
 const DAY_FORMAT = "yyyy-MM-dd";
 
-/** Marks the first dropdown of a refused list, so the form can move focus to it. */
-interface ErrorProps {
-	"aria-invalid": boolean;
+/**
+ * A row's dropdown is a combobox, which takes no name from what it shows: it is named by the
+ * list's label and its own value ("Parcels, abcd"). The first row's also links it to the
+ * list's errors, so the form can move focus to it.
+ */
+interface RowProps {
+	id: string;
+	"aria-labelledby": string;
+	"aria-invalid"?: boolean;
 	"aria-describedby"?: string;
 }
 
 /**
  * A list of dropdowns: one row per pick, and a button for one more. `children` gets the
- * props for the first row's dropdown, which link it to the list's errors.
+ * props for each row's dropdown.
  */
 export function PickList({
 	label,
@@ -40,7 +46,7 @@ export function PickList({
 	addLabel: string;
 	onAdd: () => void;
 	errors: string[];
-	children: (firstRow: ErrorProps) => React.ReactNode;
+	children: (rowProps: (index: number) => RowProps) => React.ReactNode;
 }) {
 	const id = useId();
 	const errorsId = `${id}-errors`;
@@ -54,10 +60,14 @@ export function PickList({
 				</p>
 				{hint ? <p className={SECTION_HINT}>{hint}</p> : null}
 			</div>
-			{children({
-				"aria-invalid": hasErrors,
-				"aria-describedby": hasErrors ? errorsId : undefined,
-			})}
+			{children((index) => ({
+				id: `${id}-row-${index}`,
+				"aria-labelledby": `${id} ${id}-row-${index}`,
+				...(index === 0 && {
+					"aria-invalid": hasErrors,
+					"aria-describedby": hasErrors ? errorsId : undefined,
+				}),
+			}))}
 			<Button
 				type="button"
 				variant="ghost"

@@ -296,6 +296,8 @@ export function ParcelMap({
 				ref={mapRef}
 				role="application"
 				aria-label={t("parcels.locationMap")}
+				// The map takes its own keys (arrows, + and −, Enter while drawing): it needs focus.
+				// eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
 				tabIndex={0}
 				className="peer relative z-0 h-full w-full rounded-lg"
 			/>

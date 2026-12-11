@@ -89,7 +89,9 @@ function ReadingsTable({
 							g/L
 						</th>
 					)}
-					<td />
+					<th scope="col">
+						<span className="sr-only">{texts.editTitle}</span>
+					</th>
 				</tr>
 			</thead>
 			<tbody>

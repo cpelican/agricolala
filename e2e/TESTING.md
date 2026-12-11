@@ -44,6 +44,7 @@ Mobile-only UI tests. Env & commands: [AGENTS.md](../AGENTS.md#environment).
 - No conditionals in `test()`; branch in flows; record via env only.
 - **Independent tests:** each spec resets DB, `afterEach` → idle home; pass in any order.
 - `workers: 1`; serial only when one file shares a journey; seed in `auth.setup.ts`; `/en` only.
+- **Accessibility:** call `expectNoA11yViolations(page)` once a new page has loaded, and `expectNoA11yViolations(page, dialog)` once a new dialog is open (`support/accessibility.ts`: WCAG 2.2 A/AA, fails on serious or critical). Test keyboard flows with `locator.press` and `toBeFocused`.
 
 ## UX change workflow
 

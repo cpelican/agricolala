@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./support/test";
+import { expectNoA11yViolations } from "./support/accessibility";
 import { goToTreatmentsAndAddTreatment } from "./flows/dashboard-nav-treatment";
 import {
 	additionalTreatmentProductGrams,
@@ -19,9 +20,11 @@ test("stage picked in the treatment modal is suggested, not saved, next time", a
 		stageLabel: "Small berries",
 	});
 
+	await expectNoA11yViolations(page);
 	await page.getByRole("button", { name: "New treatment" }).click();
 	const dialog = page.getByRole("dialog", { name: "New treatment" });
 	await expect(dialog).toBeVisible();
+	await expectNoA11yViolations(page, dialog);
 	// The unit of each dose is a radio too: look at the stages only.
 	const stages = dialog.getByRole("radiogroup", {
 		name: "How do your vines look?",
@@ -74,6 +77,47 @@ test("updates the stage from the parcel card", async ({ page }) => {
 	await expect(
 		main.getByRole("button", { name: "Mark Bunch closing" }),
 	).toBeVisible();
+});
+
+test("picks a stage with the keyboard, then returns to the button", async ({
+	page,
+}) => {
+	await page.goto("/en/parcels");
+	const updateStage = page
+		.getByRole("main")
+		.getByRole("button", { name: "Update stage" });
+	await updateStage.press("Enter");
+
+	const dialog = page.getByRole("dialog", { name: "Update stage" });
+	await expect(dialog).toBeVisible();
+	await expectNoA11yViolations(page, dialog);
+	// One Tab stop for the group, on a stage: the chosen, suggested or first one.
+	await expect(
+		dialog.getByRole("radio").and(page.locator(":focus")),
+	).toHaveCount(1);
+
+	// Home and End go to the first and last stage, the arrows move and pick, and wrap.
+	await page.keyboard.press("Home");
+	const dormant = dialog.getByRole("radio", { name: "Dormant" });
+	await expect(dormant).toBeFocused();
+	await expect(dormant).toBeChecked();
+	await page.keyboard.press("ArrowRight");
+	const budBreak = dialog.getByRole("radio", { name: "Buds opening" });
+	await expect(budBreak).toBeFocused();
+	await expect(budBreak).toBeChecked();
+	await page.keyboard.press("End");
+	const ripe = dialog.getByRole("radio", { name: "Ripe" });
+	await expect(ripe).toBeFocused();
+	await expect(ripe).toBeChecked();
+	await page.keyboard.press("ArrowRight");
+	await expect(dormant).toBeChecked();
+	// Keys with a modifier stay the browser's.
+	await page.keyboard.press("Shift+ArrowRight");
+	await expect(dormant).toBeChecked();
+
+	await page.keyboard.press("Escape");
+	await expect(dialog).toBeHidden();
+	await expect(updateStage).toBeFocused();
 });
 
 test("marks a stage from the parcel detail tiles", async ({ page }) => {
