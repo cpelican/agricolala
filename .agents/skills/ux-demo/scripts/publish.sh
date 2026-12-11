@@ -22,6 +22,8 @@ export GIT_INDEX_FILE="$tmp/index"
 for file in "${files[@]}"; do
   git update-index --add --cacheinfo "100644,$(git hash-object -w "$file"),$(basename "$file")"
 done
+# The branch holds no app: Vercel reads this file from the pushed commit and skips the build.
+git update-index --add --cacheinfo "100644,$(printf '{"git":{"deploymentEnabled":false}}\n' | git hash-object -w --stdin),vercel.json"
 tree=$(git write-tree)
 unset GIT_INDEX_FILE
 
