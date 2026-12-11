@@ -1,8 +1,17 @@
+"use client";
+
+import { useTranslations } from "@/contexts/translations-context";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function ProfileSkeleton() {
+	const { common } = useTranslations().translations;
 	return (
-		<div className="p-4 space-y-6">
+		<div
+			className="p-4 space-y-6"
+			role="status"
+			aria-busy="true"
+			aria-label={common.loading}
+		>
 			<div className="space-y-4">
 				<Skeleton className="h-6 w-32" />
 				<div className="flex items-center space-x-4">

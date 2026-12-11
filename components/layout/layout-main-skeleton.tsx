@@ -1,11 +1,15 @@
+"use client";
+
+import { useTranslations } from "@/contexts/translations-context";
 import { HeaderSkeleton } from "./header-skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /** Neutral main-area placeholder while reference data loads in the layout. */
 export function LayoutMainSkeleton() {
+	const { common } = useTranslations().translations;
 	return (
-		<>
+		<div role="status" aria-busy="true" aria-label={common.loading}>
 			<HeaderSkeleton />
 			<div className="p-4">
 				<Card>
@@ -18,6 +22,6 @@ export function LayoutMainSkeleton() {
 					</CardContent>
 				</Card>
 			</div>
-		</>
+		</div>
 	);
 }

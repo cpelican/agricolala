@@ -300,7 +300,11 @@ export function ParcelMap({
 				className="relative z-0 h-full w-full rounded-lg"
 			/>
 			{isLoading && (
-				<div className="absolute inset-0 flex items-center justify-center rounded-lg bg-white/80 z-10">
+				<div
+					role="status"
+					aria-label={t("common.loading")}
+					className="absolute inset-0 flex items-center justify-center rounded-lg bg-white/80 z-10"
+				>
 					<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600" />
 				</div>
 			)}
