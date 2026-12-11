@@ -77,6 +77,19 @@ Vitest local: `test:db:start` first (Next **3001**, `.env.test`). E2e: `npm run 
 - **Zod (or similar)** is fine for runtime validation and forms; use **`z.infer<typeof schema>`** as the TS type so you still have a single definition, not a second interface that mirrors the same fields.
 - **OK:** small **UI-only** props (e.g. `isOpen`, `onClose`) that are not meant to mirror DB rows.
 
+### Accessibility
+
+The app is mobile first: check a UI change at phone size first. Accessibility changes must not change what a pointer or touch user sees or does.
+
+- **Names:** every control has an accessible name. An icon-only button gets `aria-label` or `sr-only` text. A Radix `Select` trigger is a combobox and takes no name from its placeholder: label it (`aria-labelledby`). A chart's canvas is named by its caption.
+- **Native first:** use `<button>`, `<a href>`, `<label>` and Radix primitives before hand-written ARIA. No `div` with `onClick`.
+- **Focus:** a dialog returns focus to what opened it (`components/ui/dialog.tsx` does this). A control that can disappear while focused (Undo, a deleted row's Edit button) sits inside a focus area (`lib/focus-area.ts`), so focus does not fall to `<body>`.
+- **Keys:** custom key handlers ignore keys pressed with Ctrl, Alt, Cmd or Shift. A group of options uses one Tab stop and the arrow keys (see `components/phenology/stage-picker.tsx`).
+- **Hints:** prefer a hint everyone can see. A hint only for keyboard users shows on `:focus-visible`. Use `sr-only` text only when there is nothing to show.
+- **Announcements:** status messages go in a `role="status"` region. Don't announce short-lived states like "Saving…".
+- **Guidance:** before building UI, check the `modern-web-guidance` skill (accessibility, dialog guides).
+- **Checks:** `npm run lint` runs every `jsx-a11y` rule as an error. E2e specs call `expectNoA11yViolations(page, dialog?)` (`e2e/support/accessibility.ts`) on each page and dialog they open. A new page or dialog gets a call in an existing spec, and a keyboard flow gets a test that uses `press` and `toBeFocused`.
+
 ### Database migrations (Prisma)
 
 - Do **not** add or edit SQL under `prisma/migrations/` by hand when implementing schema changes, unless someone explicitly asks for a custom/manual migration.

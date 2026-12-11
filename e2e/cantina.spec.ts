@@ -1,4 +1,5 @@
 import { expectCantinaHome, openAppSwitcher } from "./support/app-switcher";
+import { expectNoA11yViolations } from "./support/accessibility";
 import { expectDashboardLoaded } from "./support/assertions";
 import { signInWithCredentials } from "./support/demo-auth";
 import { e2eUser } from "./support/e2e-data";
@@ -44,6 +45,7 @@ test("shows the profile inside Cantina", async ({ page }) => {
 
 	await expect(page).toHaveURL(/\/en\/cantina\/profile$/);
 	await expect(page.getByRole("main").getByText(e2eUser.email)).toBeVisible();
+	await expectNoA11yViolations(page);
 
 	await clickMobileNavLink(page, "Vats");
 	await expectCantinaHome(page);

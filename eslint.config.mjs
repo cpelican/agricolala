@@ -3,6 +3,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import nextCoreWebVitals from "eslint-config-next/core-web-vitals";
 import nextTypescript from "eslint-config-next/typescript";
 import jestPlugin from "eslint-plugin-jest";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 
 // Import boundary between the two sections: the vineyard and the Cantina (cellar).
 const cellarFiles = [
@@ -33,6 +34,21 @@ export default defineConfig([globalIgnores([
             prefer: "type-imports",
             fixStyle: "inline-type-imports",
         }],
+    },
+}, {
+    // Every accessibility rule, as an error: Next turns on only a few, as warnings.
+    // The plugin is already loaded by Next's config, so only its rules are set here.
+    files: ["**/*.tsx"],
+    rules: {
+        ...Object.fromEntries(
+            Object.entries(jsxA11y.flatConfigs.strict.rules).map(([rule, setting]) => [
+                rule,
+                Array.isArray(setting) ? ["error", ...setting.slice(1)] : "error",
+            ]),
+        ),
+        // Deprecated: wants a label both around and pointing at its field.
+        // label-has-associated-control replaces it.
+        "jsx-a11y/label-has-for": "off",
     },
 }, {
     files: cellarFiles,

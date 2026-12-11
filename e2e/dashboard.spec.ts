@@ -1,4 +1,5 @@
 import { expect, test } from "./support/test";
+import { expectNoA11yViolations } from "./support/accessibility";
 import {
 	getChartSummary,
 	getCopperDataset,
@@ -14,6 +15,7 @@ test("dashboard shows April treatment data in the line chart", async ({
 }) => {
 	await page.goto("/en");
 	await expectDashboardLoaded(page);
+	await expectNoA11yViolations(page);
 
 	const main = page.getByRole("main");
 	const chart = getDashboardChart(main);

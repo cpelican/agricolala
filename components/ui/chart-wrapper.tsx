@@ -108,7 +108,9 @@ export function ChartWrapper({
 				{ariaLabel}
 			</figcaption>
 			<div className="h-full w-full">
+				{/* Chart.js draws on a canvas it marks as an image: name it with the caption. */}
 				<Line
+					aria-labelledby={captionId}
 					data={data}
 					plugins={plugins}
 					options={{

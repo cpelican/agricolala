@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { expectNoA11yViolations } from "./support/accessibility";
 import { expectCantinaHome } from "./support/app-switcher";
 import { getChartSummary, getDataset } from "./support/chart";
 import { expect, test } from "./support/test";
@@ -58,10 +59,12 @@ test("creates a vat, then adds, edits and deletes a reading and adds an addition
 	const readings = page.getByRole("table").locator("tbody").getByRole("row");
 	await expect(readings).toHaveCount(1);
 	await expect(readings.first()).toContainText("21.5");
+	await expectNoA11yViolations(page);
 
 	// Add: an empty reading is refused, a must weight below zero is not.
 	await page.getByRole("button", { name: "Add reading" }).click();
 	const newReading = page.getByRole("dialog", { name: "New reading" });
+	await expectNoA11yViolations(page, newReading);
 	await newReading.getByRole("button", { name: "Save" }).click();
 	await expect(
 		newReading.getByText("Fill in at least one measure"),
@@ -108,6 +111,7 @@ test("creates a vat, then adds, edits and deletes a reading and adds an addition
 	await page.getByRole("main").getByRole("link", { name: "Vats" }).click();
 	await expectCantinaHome(page);
 	await expect(getCard(page, "Vat 1")).toContainText("21.5 °Babo · 20 °C");
+	await expectNoA11yViolations(page);
 });
 
 test("asks about the yeast and saves metabisulfite as SO₂", async ({
@@ -299,6 +303,63 @@ test("records the start from the card, undoes it, and corrects it on the vat's p
 	await expect(
 		page.getByRole("button", { name: /^Mark as started\s*: Vat 4$/ }),
 	).toBeVisible();
+});
+
+test("keeps keyboard focus when the start's and a reading's buttons go away", async ({
+	page,
+}) => {
+	const questions = await answerRequiredQuestions(page, "Vat 7");
+	await questions.getByRole("button", { name: "Continue" }).click();
+	await page
+		.getByRole("dialog", { name: "Add details" })
+		.getByRole("button", { name: "Skip" })
+		.click();
+	await expect(
+		page.getByRole("heading", { level: 1, name: "Vat 7" }),
+	).toBeVisible();
+
+	const start = page.getByRole("button", {
+		name: /^Mark as started\s*: Vat 7$/,
+	});
+	await start.press("Enter");
+	await expect(
+		page.getByRole("button", { name: /^Undo\s*: Vat 7$/ }),
+	).toBeFocused();
+	// "Undo" goes after 8 seconds: focus moves to what takes its place.
+	const edit = page.getByRole("button", {
+		name: "Edit the start of the fermentation",
+	});
+	await expect(edit).toBeFocused({ timeout: 15_000 });
+
+	// Deleting the start takes "Edit the start" away: focus goes to the start button.
+	await edit.press("Enter");
+	await page
+		.getByRole("dialog", { name: "Start of the fermentation" })
+		.getByRole("button", { name: "Delete" })
+		.press("Enter");
+	await page
+		.getByRole("alertdialog", { name: "Remove the recorded start?" })
+		.getByRole("button", { name: "Delete" })
+		.press("Enter");
+	await expect(start).toBeFocused();
+
+	// Deleting a reading takes its Edit button away: focus goes to the next reading's.
+	await addReading(page, "18");
+	const readings = page.getByRole("table").locator("tbody").getByRole("row");
+	await expect(readings).toHaveCount(2);
+	await readings.first().getByRole("button", { name: /^Edit/ }).press("Enter");
+	await page
+		.getByRole("dialog", { name: "Edit reading" })
+		.getByRole("button", { name: "Delete" })
+		.press("Enter");
+	await page
+		.getByRole("alertdialog", { name: "Delete this reading?" })
+		.getByRole("button", { name: "Delete" })
+		.press("Enter");
+	await expect(readings).toHaveCount(1);
+	await expect(
+		readings.first().getByRole("button", { name: /^Edit/ }),
+	).toBeFocused();
 });
 
 /** A spontaneous, biodynamic red that went into the vat some days ago. */

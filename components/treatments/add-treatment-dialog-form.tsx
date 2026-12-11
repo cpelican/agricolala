@@ -140,7 +140,7 @@ export function AddTreatmentDialogForm({
 					onAdd={onAddParcel}
 					errors={errors.parcelIds}
 				>
-					{(firstRow) =>
+					{(rowProps) =>
 						formData.parcelIds.map((pId, index) => (
 							<div key={index} className="flex items-center gap-1">
 								<Select
@@ -149,7 +149,7 @@ export function AddTreatmentDialogForm({
 								>
 									<SelectTrigger
 										className={SELECT_TRIGGER}
-										{...(index === 0 ? firstRow : {})}
+										{...rowProps(index)}
 									>
 										<SelectValue placeholder={t("treatments.selectParcel")} />
 									</SelectTrigger>
@@ -179,7 +179,7 @@ export function AddTreatmentDialogForm({
 				onAdd={onAddProduct}
 				errors={errors.productApplications}
 			>
-				{(firstRow) =>
+				{(rowProps) =>
 					formData.productApplications.map((product, index) => (
 						<div key={index} className="flex flex-col gap-2">
 							<div className="flex items-center gap-1">
@@ -191,7 +191,7 @@ export function AddTreatmentDialogForm({
 								>
 									<SelectTrigger
 										className={SELECT_TRIGGER}
-										{...(index === 0 ? firstRow : {})}
+										{...rowProps(index)}
 									>
 										<SelectValue placeholder={t("treatments.selectProduct")} />
 									</SelectTrigger>
@@ -253,17 +253,14 @@ export function AddTreatmentDialogForm({
 				onAdd={onAddDisease}
 				errors={errors.diseases}
 			>
-				{(firstRow) =>
+				{(rowProps) =>
 					formData.diseases.map((disease, index) => (
 						<div key={index} className="flex items-center gap-1">
 							<Select
 								value={disease.diseaseId}
 								onValueChange={(value) => onUpdateDisease(index, value)}
 							>
-								<SelectTrigger
-									className={SELECT_TRIGGER}
-									{...(index === 0 ? firstRow : {})}
-								>
+								<SelectTrigger className={SELECT_TRIGGER} {...rowProps(index)}>
 									<SelectValue placeholder={t("treatments.selectDisease")} />
 								</SelectTrigger>
 								<SelectContent>
