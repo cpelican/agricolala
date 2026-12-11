@@ -2,7 +2,7 @@
 
 import { ChevronRight, MapPin, Plus, X } from "lucide-react";
 import { LocaleLink } from "../locale/locale-link";
-import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { CultureType } from "@prisma/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { AddParcelDialog } from "./add-parcel-dialog";
+import { CornerCount, useDrawingFocus } from "./parcel-drawing";
 import { ParcelMapWrapper } from "./parcel-map-wrapper";
 import { type ParcelWithTreatments } from "@/lib/data-fetcher";
 import type { CurrentParcelStage } from "@/lib/phenology-observations";
@@ -24,9 +25,6 @@ import {
 	computeParcelAreaM2,
 	formatParcelAreaDisplay,
 } from "@/lib/parcel-geometry";
-
-/** A click from Enter or Space, not from a pointer. */
-const isFromKeyboard = (event: MouseEvent) => event.detail === 0;
 
 interface ParcelsContentProps {
 	parcels: ParcelWithTreatments[];
@@ -41,27 +39,13 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 	const [completedBoundary, setCompletedBoundary] =
 		useState<ParcelBoundary | null>(null);
 	const { t } = useTranslations();
-	const mapAreaRef = useRef<HTMLDivElement>(null);
-	const addButtonRef = useRef<HTMLButtonElement>(null);
-	// The button that had focus goes away when drawing starts or ends: a keyboard user's focus
-	// moves to what replaces it, the map or the Add button. A pointer user's stays put.
-	const focusNextRef = useRef<"map" | "addButton" | null>(null);
-
-	useEffect(() => {
-		const target = focusNextRef.current;
-		if (target === "map" && isDrawing) {
-			mapAreaRef.current
-				?.querySelector<HTMLElement>('[role="application"]')
-				?.focus({ preventScroll: true });
-			focusNextRef.current = null;
-		} else if (target === "addButton" && addButtonRef.current) {
-			addButtonRef.current.focus({ preventScroll: true });
-			focusNextRef.current = null;
-		}
-	}, [isDrawing, showAddDialog]);
+	const { mapAreaRef, addButtonRef, moveFocusAfter } = useDrawingFocus(
+		isDrawing,
+		showAddDialog,
+	);
 
 	const handleStartDrawing = (event: MouseEvent) => {
-		focusNextRef.current = isFromKeyboard(event) ? "map" : null;
+		moveFocusAfter(event, "map");
 		setIsDrawing(true);
 		setDraftVertices([]);
 		setCompletedBoundary(null);
@@ -80,7 +64,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 	};
 
 	const handleCancelDrawing = (event: MouseEvent) => {
-		focusNextRef.current = isFromKeyboard(event) ? "addButton" : null;
+		moveFocusAfter(event, "addButton");
 		setIsDrawing(false);
 		setDraftVertices([]);
 		setCompletedBoundary(null);
@@ -91,7 +75,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 			return;
 		}
 		// Back to the Add button once the parcel's form closes.
-		focusNextRef.current = isFromKeyboard(event) ? "addButton" : null;
+		moveFocusAfter(event, "addButton");
 		setCompletedBoundary([...draftVertices]);
 		setIsDrawing(false);
 		setShowAddDialog(true);
@@ -136,13 +120,10 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 							<p className="text-center text-sm text-muted-foreground">
 								{t("parcels.drawInstructions")}
 							</p>
-							<p role="status" className="sr-only">
-								{draftVertices.length > 0 &&
-									t("parcels.cornerCount").replace(
-										"{count}",
-										String(draftVertices.length),
-									)}
-							</p>
+							<CornerCount
+								count={draftVertices.length}
+								label={t("parcels.cornerCount")}
+							/>
 							<div className="flex flex-wrap justify-center gap-2">
 								<Button
 									type="button"
