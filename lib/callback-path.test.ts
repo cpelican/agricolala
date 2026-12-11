@@ -3,15 +3,12 @@ import { getCallbackPath } from "./callback-path";
 
 describe("getCallbackPath", () => {
 	it.each([
-		["/en/cantinanana", "/en/cantinanana"],
+		["/en/cantina", "/en/cantina"],
 		["/it/parcels?year=2026#map", "/it/parcels?year=2026#map"],
 		["/authors", "/authors"],
 		// NextAuth's form after a failed Google sign-in.
-		[
-			"https://www.agricolala.eu/en/cantinanana?year=2026",
-			"/en/cantinanana?year=2026",
-		],
-		["http://127.0.0.1:3002/en/cantinanana", "/en/cantinanana"],
+		["https://www.agricolala.eu/en/cantina?year=2026", "/en/cantina?year=2026"],
+		["http://127.0.0.1:3002/en/cantina", "/en/cantina"],
 		["https://www.agricolala.eu", "/"],
 		// Another site's path opens on this site.
 		["https://evil.example/en", "/en"],

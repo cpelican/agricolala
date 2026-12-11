@@ -40,6 +40,16 @@ const nextConfig = {
 			},
 		],
 	},
+	async redirects() {
+		return [
+			// The cellar was its own app, "Cantinanana", before it became Agricolala's Cantina section.
+			{
+				source: "/:lang(en|it|fr)/cantinanana/:path*",
+				destination: "/:lang/cantina/:path*",
+				permanent: true,
+			},
+		];
+	},
 	async headers() {
 		return [
 			{

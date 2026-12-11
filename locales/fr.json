@@ -22,19 +22,13 @@
 		"treatments": "Traitements",
 		"profile": "Profil"
 	},
-	"apps": {
-		"title": "Vos applications",
-		"change": "Changer d’application",
-		"agricolala": {
-			"name": "Agricolala",
-			"description": "La vigne : parcelles, traitements, risque de maladies"
-		},
-		"cantinanana": {
-			"name": "Cantinanana",
-			"description": "Le chai : les fermentations, cuve par cuve"
-		}
+	"sections": {
+		"title": "Sections",
+		"change": "Changer de section",
+		"vineyard": "Vigne",
+		"cantina": "Cave"
 	},
-	"cantinanana": {
+	"cantina": {
 		"navigation": {
 			"vats": "Cuves"
 		},

@@ -7,9 +7,9 @@ import {
 	User,
 } from "lucide-react";
 
-/** The products that share this deployment: the vineyard and the cellar. */
-export const appIds = ["agricolala", "cantinanana"] as const;
-export type AppId = (typeof appIds)[number];
+/** Agricolala's two sections: the vineyard and the cellar (Cantina). */
+export const sectionIds = ["vineyard", "cantina"] as const;
+export type SectionId = (typeof sectionIds)[number];
 
 interface NavigationEntry {
 	name: string;
@@ -17,12 +17,12 @@ interface NavigationEntry {
 	icon: LucideIcon;
 }
 
-/** Each app's home and menu. Its name is the translation `apps.<id>.name`. */
-export const apps: Record<
-	AppId,
+/** Each section's home and menu. Its name is the translation `sections.<id>`. */
+export const sections: Record<
+	SectionId,
 	{ homeHref: string; navigation: NavigationEntry[] }
 > = {
-	agricolala: {
+	vineyard: {
 		homeHref: "/",
 		navigation: [
 			{ name: "navigation.home", href: "/", icon: Home },
@@ -31,15 +31,15 @@ export const apps: Record<
 			{ name: "navigation.profile", href: "/profile", icon: User },
 		],
 	},
-	cantinanana: {
-		homeHref: "/cantinanana",
+	cantina: {
+		homeHref: "/cantina",
 		navigation: [
 			{
-				name: "cantinanana.navigation.vats",
-				href: "/cantinanana",
+				name: "cantina.navigation.vats",
+				href: "/cantina",
 				icon: Cylinder,
 			},
-			{ name: "navigation.profile", href: "/cantinanana/profile", icon: User },
+			{ name: "navigation.profile", href: "/cantina/profile", icon: User },
 		],
 	},
 };

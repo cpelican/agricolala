@@ -50,9 +50,9 @@ New Google accounts start with `isAuthorized = false` and see a waiting screen w
 
 Without `RESEND_API_KEY` (local, CI, tests) emails are skipped and logged, and requests still work. Without a verified domain, use `EMAIL_FROM=Agricolala <onboarding@resend.dev>`: Resend then only delivers to your Resend account's address, which is enough for the request notifications; the "you're in" email is skipped and the admin page says "email not sent". Once a domain is verified in Resend, set `EMAIL_FROM` to an address on it.
 
-### Cantinanana beta
+### Cantina beta
 
-Only the emails in `CANTINANANA_BETA_EMAILS` (comma-separated, set like the variables above) can open Cantinanana or see the app switcher. Without it, nobody can. To open it to everyone, follow the comment in `lib/cantinanana-beta.ts`.
+Only the emails in `CANTINA_BETA_EMAILS` (comma-separated, set like the variables above) can open the Cantina section (the cellar) or see the section menu. Without it, nobody can. To open it to everyone, follow the comment in `lib/cantina-beta.ts`.
 
 ## Run tests (Vitest)
 

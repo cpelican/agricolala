@@ -22,19 +22,13 @@
 		"treatments": "Treatments",
 		"profile": "Profile"
 	},
-	"apps": {
-		"title": "Your apps",
-		"change": "Change app",
-		"agricolala": {
-			"name": "Agricolala",
-			"description": "The vineyard: parcels, treatments, disease risk"
-		},
-		"cantinanana": {
-			"name": "Cantinanana",
-			"description": "The cellar: fermentations, vat by vat"
-		}
+	"sections": {
+		"title": "Sections",
+		"change": "Change section",
+		"vineyard": "Vineyard",
+		"cantina": "Cellar"
 	},
-	"cantinanana": {
+	"cantina": {
 		"navigation": {
 			"vats": "Vats"
 		},

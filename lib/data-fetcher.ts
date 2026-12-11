@@ -200,7 +200,7 @@ export const getObservationsForYear = cache(
 	},
 );
 
-// When and where the user's vines flowered first this year, up to `now`: Cantinanana estimates
+// When and where the user's vines flowered first this year, up to `now`: Cantina estimates
 // the harvest from it.
 export const getFirstFloweringOfYear = cache(
 	async (userId: string, now: Date) => {
