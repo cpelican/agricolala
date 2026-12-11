@@ -60,6 +60,10 @@ function FieldNotes({
 	) : null;
 }
 
+/** The notes' id, only when there are notes: a reference to nothing is an error for screen readers. */
+const describedBy = (id: string, hint?: string, error?: string | false) =>
+	hint || error ? id : undefined;
+
 /**
  * Enter on the phone's keyboard: "next" moves to the next field, "done" closes the keyboard.
  * Either way it does not save the form, which a grower would do by mistake mid-form.
@@ -128,7 +132,7 @@ export function TextField({
 				value={value}
 				onChange={(event) => onChange(event.target.value)}
 				aria-invalid={!!error}
-				aria-describedby={notesId}
+				aria-describedby={describedBy(notesId, hint, error)}
 				autoComplete="off"
 				className="h-13 min-w-0 appearance-none text-base md:text-base"
 			/>
@@ -196,7 +200,7 @@ export function NumberField({
 					value={value}
 					onChange={(event) => onChange(event.target.value)}
 					aria-invalid={!!error}
-					aria-describedby={notesId}
+					aria-describedby={describedBy(notesId, hint, error)}
 					className="h-full w-full min-w-0 flex-1 rounded-lg bg-transparent px-3 text-[28px] font-semibold tabular-nums outline-hidden"
 				/>
 				{suffix != null && (
@@ -248,7 +252,7 @@ export function ChoiceField<Value extends string>({
 			</span>
 			<RadioGroupPrimitive.Root
 				aria-labelledby={id}
-				aria-describedby={notesId}
+				aria-describedby={describedBy(notesId, hint, error)}
 				aria-invalid={!!error}
 				value={value ?? ""}
 				onValueChange={(picked) => {
@@ -264,6 +268,11 @@ export function ChoiceField<Value extends string>({
 						key={choice.value}
 						value={choice.value}
 						aria-label={choice.label}
+						aria-describedby={
+							choice.description
+								? `${id}-${choice.value}-description`
+								: undefined
+						}
 						onClick={() => {
 							if (isOptional && choice.value === value) {
 								onChange(null);
@@ -281,7 +290,10 @@ export function ChoiceField<Value extends string>({
 								{choice.label}
 							</span>
 							{choice.description && (
-								<span className="text-[13px] font-normal text-neutral-600">
+								<span
+									id={`${id}-${choice.value}-description`}
+									className="text-[13px] font-normal text-neutral-600"
+								>
 									{choice.description}
 								</span>
 							)}
