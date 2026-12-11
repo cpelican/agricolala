@@ -191,7 +191,7 @@ export function DiseaseRiskSection({
 		<Card data-testid="disease-risk-section">
 			<CardHeader className="space-y-4 p-5 pb-4">
 				<div className="flex flex-wrap items-center gap-2.5">
-					<CardTitle className="text-lg leading-7">
+					<CardTitle level={2} className="text-lg leading-7">
 						{t("phenology.diseaseRisk")}
 					</CardTitle>
 					<ExperimentalLabel />

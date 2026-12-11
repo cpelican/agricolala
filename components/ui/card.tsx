@@ -29,12 +29,18 @@ const CardHeader = React.forwardRef<
 ));
 CardHeader.displayName = "CardHeader";
 
+/**
+ * A div, so the global heading styles don't apply. With `level`, screen readers read it as a
+ * heading of that level: pick the one that fits the page's outline.
+ */
 const CardTitle = React.forwardRef<
 	HTMLDivElement,
-	React.HTMLAttributes<HTMLDivElement>
->(({ className, ...props }, ref) => (
+	React.HTMLAttributes<HTMLDivElement> & { level?: 1 | 2 | 3 | 4 | 5 | 6 }
+>(({ className, level, ...props }, ref) => (
 	<div
 		ref={ref}
+		role={level ? "heading" : undefined}
+		aria-level={level}
 		className={cn(
 			"font-title text-xl font-semibold leading-none tracking-tight",
 			className,

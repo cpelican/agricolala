@@ -51,7 +51,7 @@ export function ParcelDetail({
 				{upcomingTreatments.length === 0 ? null : (
 					<Card>
 						<CardHeader>
-							<CardTitle>{t("parcels.upcomingTreatments")}</CardTitle>
+							<CardTitle level={2}>{t("parcels.upcomingTreatments")}</CardTitle>
 						</CardHeader>
 						<CardContent>
 							<div className="space-y-4">
