@@ -1,8 +1,17 @@
+"use client";
+
+import { useTranslations } from "@/contexts/translations-context";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function TreatmentsSkeleton() {
+	const { common } = useTranslations().translations;
 	return (
-		<div className="p-4 space-y-6">
+		<div
+			className="p-4 space-y-6"
+			role="status"
+			aria-busy="true"
+			aria-label={common.loading}
+		>
 			<div className="space-y-3">
 				<Skeleton className="h-6 w-36" />
 				{Array.from({ length: 2 }).map((_, i) => (

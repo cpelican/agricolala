@@ -1,9 +1,18 @@
+"use client";
+
+import { useTranslations } from "@/contexts/translations-context";
 import { ParcelMapSkeleton } from "@/components/parcels/parcel-map-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function ParcelsSkeleton() {
+	const { common } = useTranslations().translations;
 	return (
-		<div className="p-4 space-y-4">
+		<div
+			className="p-4 space-y-4"
+			role="status"
+			aria-busy="true"
+			aria-label={common.loading}
+		>
 			<div className="space-y-2">
 				<Skeleton className="ml-auto h-4 w-32" />
 				<ParcelMapSkeleton />

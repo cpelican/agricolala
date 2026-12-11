@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "@/contexts/translations-context";
 import { ChartSkeleton } from "@/components/ui/chart-wrapper";
 import { HeaderSkeleton } from "@/components/layout/header-skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -25,8 +28,14 @@ function HomeEmptyBodySkeleton() {
 }
 
 export function HomeDashboardBodySkeleton() {
+	const { home } = useTranslations().translations;
 	return (
-		<div className="space-y-4 p-4">
+		<div
+			role="status"
+			aria-busy="true"
+			aria-label={home.loading}
+			className="space-y-4 p-4"
+		>
 			<Card className="bg-card">
 				<CardHeader className="space-y-2">
 					<Skeleton className="h-6 w-48" />

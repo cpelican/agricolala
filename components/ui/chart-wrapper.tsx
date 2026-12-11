@@ -14,6 +14,7 @@ import { Line } from "react-chartjs-2";
 import type { ChartData, ChartOptions, Plugin } from "chart.js";
 import { Skeleton } from "./skeleton";
 import { useId } from "react";
+import { useTranslations } from "@/contexts/translations-context";
 import { inter } from "@/lib/fonts";
 
 ChartJS.register(
@@ -56,8 +57,12 @@ function getChartSummary(data: ChartData<"line">) {
 }
 
 export function ChartSkeleton() {
+	const { common } = useTranslations().translations;
 	return (
 		<div
+			role="status"
+			aria-busy="true"
+			aria-label={common.loading}
 			className="w-full space-y-4"
 			style={{ height: CHART_HEIGHT_PX, minHeight: CHART_HEIGHT_PX }}
 		>
