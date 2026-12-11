@@ -55,11 +55,14 @@ export function StagePicker({
 		event: KeyboardEvent<HTMLButtonElement>,
 		focused: PhenologicalStage,
 	) => {
+		// Keys with a modifier are the browser's: Alt+Left goes back, Cmd+Left to the line start.
+		const hasModifier =
+			event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
 		const next = getStageForKey(
 			event.key,
 			PHENOLOGICAL_STAGES.indexOf(focused),
 		);
-		if (!next) {
+		if (!next || hasModifier) {
 			return;
 		}
 		event.preventDefault();

@@ -27,8 +27,11 @@ export function addCornersWhileDrawing(
 	});
 
 	map.on("keydown", (e: L.LeafletKeyboardEvent) => {
-		const { key, target, repeat } = e.originalEvent;
-		const isAddKey = key === "Enter" || key === " ";
+		const { key, target, repeat, altKey, ctrlKey, metaKey, shiftKey } =
+			e.originalEvent;
+		const isAddKey =
+			(key === "Enter" || key === " ") &&
+			!(altKey || ctrlKey || metaKey || shiftKey);
 		if (!isAddKey || repeat || target !== map.getContainer()) {
 			return;
 		}
@@ -41,7 +44,10 @@ export function addCornersWhileDrawing(
 	});
 }
 
-/** The keys, for screen readers, and a crosshair where Enter adds a corner. */
+/**
+ * While the map has keyboard focus: the keys, and a crosshair where Enter adds a corner.
+ * Screen readers read the keys when the map gets focus.
+ */
 export function DrawingKeyboardAid({
 	mapRef,
 	drawing,
@@ -67,10 +73,13 @@ export function DrawingKeyboardAid({
 	}
 	return (
 		<>
-			<p id={id} className="sr-only">
+			{/* The map is the previous sibling, a `peer`: both show only while it has keyboard focus. */}
+			<p
+				id={id}
+				className="sr-only peer-focus-visible:not-sr-only peer-focus-visible:pointer-events-none peer-focus-visible:absolute peer-focus-visible:top-2 peer-focus-visible:right-2 peer-focus-visible:left-14 peer-focus-visible:z-[5] peer-focus-visible:rounded-md peer-focus-visible:bg-background/90 peer-focus-visible:px-3 peer-focus-visible:py-2 peer-focus-visible:text-sm peer-focus-visible:shadow-sm"
+			>
 				{hint}
 			</p>
-			{/* The map is the previous sibling, a `peer`: shown only while it has keyboard focus. */}
 			<div
 				aria-hidden="true"
 				className="pointer-events-none absolute top-1/2 left-1/2 z-[5] hidden size-6 -translate-x-1/2 -translate-y-1/2 peer-focus-visible:block"

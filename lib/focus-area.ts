@@ -15,11 +15,17 @@ export function focusFirstControlIn(area: HTMLElement | null) {
 	if (!area?.isConnected) {
 		return false;
 	}
-	const control = area.querySelector<HTMLElement>(
-		'a[href], button:not([disabled]), input:not([type="hidden"])',
+	const control = [
+		...area.querySelectorAll<HTMLElement>(
+			'a[href], button:not([disabled]), input:not([type="hidden"], [disabled])',
+		),
+	].find(
+		(candidate) =>
+			candidate.tabIndex >= 0 &&
+			candidate.checkVisibility({ visibilityProperty: true }),
 	);
 	control?.focus({ preventScroll: true });
-	return control !== null;
+	return control !== undefined;
 }
 
 /**
