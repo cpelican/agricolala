@@ -41,6 +41,7 @@ export function LanguageSwitcher() {
 
 	return (
 		<select
+			aria-label={t("profile.language")}
 			value={currentLocale}
 			onChange={(e) => changeLanguage(getLanguageAsLocale(e.target.value))}
 			className="px-3 py-2 border rounded-md bg-white text-neutral-900"
