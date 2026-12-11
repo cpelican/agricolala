@@ -109,7 +109,7 @@ export function SubstanceUsageSection({
 
 				<Card className="bg-card">
 					<CardHeader>
-						<CardTitle>{t("substances.monthByMonth")}</CardTitle>
+						<CardTitle level={3}>{t("substances.monthByMonth")}</CardTitle>
 					</CardHeader>
 					<CardContent>
 						<SubstanceChart data={substanceData} />
@@ -119,7 +119,9 @@ export function SubstanceUsageSection({
 				{allYearsData && (
 					<Card className="bg-card">
 						<CardHeader>
-							<CardTitle>{t("substances.yearlyComparison")}</CardTitle>
+							<CardTitle level={3}>
+								{t("substances.yearlyComparison")}
+							</CardTitle>
 							<CardDescription>
 								{t("substances.yearlyComparisonDescription")}
 							</CardDescription>

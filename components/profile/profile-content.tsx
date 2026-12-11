@@ -104,7 +104,7 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 		<div className="p-4 space-y-4">
 			<Card>
 				<CardHeader>
-					<CardTitle>{t("profile.accountInformation")}</CardTitle>
+					<CardTitle level={2}>{t("profile.accountInformation")}</CardTitle>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="flex items-center space-x-4">
@@ -127,7 +127,7 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>{t("profile.language")}</CardTitle>
+					<CardTitle level={2}>{t("profile.language")}</CardTitle>
 				</CardHeader>
 				<CardContent>
 					<div className="flex items-center space-x-3">
@@ -139,7 +139,7 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>{t("profile.actions")}</CardTitle>
+					<CardTitle level={2}>{t("profile.actions")}</CardTitle>
 				</CardHeader>
 				<CardContent>
 					<SignOutButton label={t("auth.signOut")} />
@@ -148,7 +148,7 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>{t("profile.aboutAgricolala")}</CardTitle>
+					<CardTitle level={2}>{t("profile.aboutAgricolala")}</CardTitle>
 					<CardDescription>Version 1.0.0</CardDescription>
 				</CardHeader>
 				<CardContent>
@@ -160,7 +160,7 @@ export function ProfileContent({ user, tosStatus }: ProfileContentProps) {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>{t("legal.title")}</CardTitle>
+					<CardTitle level={2}>{t("legal.title")}</CardTitle>
 					<LegalAcceptanceStatus tosAcceptedAt={tosStatus?.tosAcceptedAt} />
 				</CardHeader>
 				<CardContent className="space-y-3">

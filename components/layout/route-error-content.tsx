@@ -30,7 +30,7 @@ export function RouteErrorContent({
 	return (
 		<Card className="m-4">
 			<CardHeader className="text-center">
-				<CardTitle>{title}</CardTitle>
+				<CardTitle level={1}>{title}</CardTitle>
 				<CardDescription>{description}</CardDescription>
 			</CardHeader>
 			<CardFooter className="flex flex-col gap-2 sm:flex-row sm:justify-center">
