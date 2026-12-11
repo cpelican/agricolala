@@ -37,17 +37,27 @@ export function WelcomeSeason({ dict }: { dict: TranslationType }) {
 									stage={stage}
 									className="h-[43px] w-[38px] min-[900px]:h-[50px] min-[900px]:w-11"
 								/>
-								<span className="text-sm font-medium min-[900px]:min-h-8 min-[900px]:text-[13px] min-[900px]:leading-4">
+								<span className="text-sm font-medium min-[900px]:min-h-8 min-[900px]:text-[13px] min-[900px]:leading-4 min-[900px]:hyphens-auto">
 									{dict.phenology.stages[stage].label}
 								</span>
+								{/* Nine columns are too narrow for "Nessun trattamento": on wide screens the pill shows
+								    only the count (the caption names the unit) and screen readers still get the phrase. */}
 								<span
-									className={`rounded-full px-2.5 py-[3px] text-xs font-medium whitespace-nowrap ${
+									className={`rounded-full px-2.5 py-[3px] text-xs font-medium whitespace-nowrap min-[900px]:flex min-[900px]:size-7 min-[900px]:items-center min-[900px]:justify-center min-[900px]:self-center min-[900px]:p-0 min-[900px]:text-[13px] min-[900px]:tabular-nums ${
 										count === 0
 											? "bg-neutral-100 text-neutral-600"
 											: "bg-primary-50 text-primary-700"
 									}`}
 								>
-									{treatmentsLabel(count)}
+									<span className="min-[900px]:sr-only">
+										{treatmentsLabel(count)}
+									</span>
+									<span
+										aria-hidden="true"
+										className="hidden min-[900px]:inline"
+									>
+										{count}
+									</span>
 								</span>
 							</li>
 						);
