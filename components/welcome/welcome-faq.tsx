@@ -22,7 +22,7 @@ export function WelcomeFaq({ dict }: { dict: TranslationType }) {
 								{item.question}
 								<ChevronDown
 									aria-hidden="true"
-									className="size-5 flex-none text-primary-700 transition-transform group-open:rotate-180"
+									className="size-5 flex-none text-primary-700 group-open:rotate-180 motion-safe:transition-transform"
 								/>
 							</summary>
 							<p className={`${SECTION_TEXT} pb-4`}>{item.answer}</p>
