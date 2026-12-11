@@ -46,7 +46,7 @@ export default defineConfig({
 			DIRECT_URL: e2eDatabaseUrl,
 			PLAYWRIGHT: "1",
 			NEXT_PUBLIC_PLAYWRIGHT: "1",
-			CANTINANANA_BETA_EMAILS: process.env.TEST_USER_EMAIL,
+			CANTINA_BETA_EMAILS: process.env.TEST_USER_EMAIL,
 			// Never send real emails from e2e, even if dev `.env` has Resend keys.
 			RESEND_API_KEY: "",
 			ACCESS_REQUEST_NOTIFY_EMAIL: "",

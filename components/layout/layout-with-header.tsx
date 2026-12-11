@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/components/locale/locale-link";
-import { type AppId, apps } from "@/lib/app-shell";
+import { type SectionId, sections } from "@/lib/app-shell";
 import { AppSwitcher } from "./app-switcher";
 import { AppTitle } from "./app-title";
 import { BottomNavigation } from "./bottom-navigation";
@@ -8,41 +8,41 @@ import { SidebarNavigation } from "./sidebar-navigation";
 
 interface LayoutWithHeaderProps {
 	children: ReactNode;
-	app: AppId;
-	/** Without the switcher, the app's name links to its home. */
-	canSwitchApps?: boolean;
+	section: SectionId;
+	/** Without the cellar, there is no section to switch to: Agricolala's name links home. */
+	canOpenCantina?: boolean;
 }
 
 // One tree for both widths, so pages render once. Phone: header, page, fixed bottom menu.
 // From `sm`: the header and menu form a sidebar, and only <main> scrolls.
 export const LayoutWithHeader = ({
 	children,
-	app,
-	canSwitchApps = true,
+	section,
+	canOpenCantina = true,
 }: LayoutWithHeaderProps) => {
 	return (
 		<div className="min-h-screen bg-primary-10 pb-20 sm:grid sm:h-screen sm:grid-cols-[20rem_1fr] sm:pb-0">
 			<div className="sm:border-r sm:border-sidebar-border sm:bg-sidebar">
 				<header className="flex h-16 items-center border-b border-border px-4 sm:border-b-0">
-					{canSwitchApps ? (
-						<AppSwitcher currentApp={app} />
+					{canOpenCantina ? (
+						<AppSwitcher currentSection={section} />
 					) : (
 						<LocaleLink
-							href={apps[app].homeHref}
+							href={sections[section].homeHref}
 							className="flex items-center gap-2 rounded-md no-underline"
 						>
-							<AppTitle app={app} />
+							<AppTitle />
 						</LocaleLink>
 					)}
 				</header>
 				<nav className="hidden p-4 sm:block">
-					<SidebarNavigation app={app} />
+					<SidebarNavigation section={section} />
 				</nav>
 			</div>
 			<main className="sm:overflow-auto sm:p-6">
 				<div className="sm:mx-auto sm:max-w-3xl">{children}</div>
 			</main>
-			<BottomNavigation app={app} />
+			<BottomNavigation section={section} />
 		</div>
 	);
 };

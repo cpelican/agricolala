@@ -249,7 +249,7 @@ CREATE POLICY "Owners or admins can delete phenology observations" ON "Phenology
         )
     );
 
--- Create RLS policies for Fermentation table (Cantinanana's vats)
+-- Create RLS policies for Fermentation table (Cantina's vats)
 DROP POLICY IF EXISTS "Owners or admins can view fermentations" ON "Fermentation";
 CREATE POLICY "Owners or admins can view fermentations" ON "Fermentation"
     FOR SELECT USING (

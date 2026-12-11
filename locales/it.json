@@ -22,19 +22,13 @@
 		"treatments": "Trattamenti",
 		"profile": "Profilo"
 	},
-	"apps": {
-		"title": "Le tue app",
-		"change": "Cambia app",
-		"agricolala": {
-			"name": "Agricolala",
-			"description": "La vigna: campi, trattamenti, rischio malattie"
-		},
-		"cantinanana": {
-			"name": "Cantinanana",
-			"description": "La cantina: le fermentazioni, vasca per vasca"
-		}
+	"sections": {
+		"title": "Sezioni",
+		"change": "Cambia sezione",
+		"vineyard": "Vigneto",
+		"cantina": "Cantina"
 	},
-	"cantinanana": {
+	"cantina": {
 		"navigation": {
 			"vats": "Vasche"
 		},

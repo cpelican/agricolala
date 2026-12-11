@@ -1,18 +1,25 @@
 import Image from "next/image";
-import type { AppId } from "@/lib/app-shell";
+import type { SectionId } from "@/lib/app-shell";
 
-const appIcons = {
-	agricolala: { src: "/1.png", width: 40, height: 43 },
-	cantinanana: { src: "/cantinanana.png", width: 119, height: 160 },
+const sectionIcons = {
+	vineyard: { src: "/1.png", width: 40, height: 43 },
+	cantina: { src: "/cantina.png", width: 119, height: 160 },
 } as const satisfies Record<
-	AppId,
+	SectionId,
 	{ src: string; width: number; height: number }
 >;
 
-export function AppIcon({ app, priority }: { app: AppId; priority?: boolean }) {
+/** Agricolala's leaf, or a section's picture in the section menu. */
+export function AppIcon({
+	section = "vineyard",
+	priority,
+}: {
+	section?: SectionId;
+	priority?: boolean;
+}) {
 	return (
 		<Image
-			{...appIcons[app]}
+			{...sectionIcons[section]}
 			alt=""
 			className="size-7 shrink-0 object-contain"
 			priority={priority}

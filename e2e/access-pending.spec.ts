@@ -78,7 +78,7 @@ test("a new account explains why, takes an introduction and remembers it", async
 	await context.close();
 });
 
-test("a new account is sent from Cantinanana to the waiting screen", async ({
+test("a new account is sent from Cantina to the waiting screen", async ({
 	browser,
 	baseURL,
 }) => {
@@ -86,7 +86,7 @@ test("a new account is sent from Cantinanana to the waiting screen", async ({
 	const context = await pendingUserContext(browser, baseURL ?? "");
 	const page = await context.newPage();
 
-	for (const path of ["/en/cantinanana", "/en/cantinanana/profile"]) {
+	for (const path of ["/en/cantina", "/en/cantina/profile"]) {
 		await page.goto(path);
 		await expect(page).toHaveURL(/\/en$/);
 		await expect(
@@ -96,7 +96,7 @@ test("a new account is sent from Cantinanana to the waiting screen", async ({
 	await context.close();
 });
 
-test("an open account outside the beta sees no trace of Cantinanana", async ({
+test("an open account outside the beta sees no trace of the cellar", async ({
 	browser,
 	baseURL,
 }) => {
@@ -105,7 +105,7 @@ test("an open account outside the beta sees no trace of Cantinanana", async ({
 	const context = await pendingUserContext(browser, baseURL ?? "");
 	const page = await context.newPage();
 
-	for (const path of ["/en/cantinanana", "/en/cantinanana/profile"]) {
+	for (const path of ["/en/cantina", "/en/cantina/profile"]) {
 		await page.goto(path);
 		await expect(page).toHaveURL(/\/en$/);
 		const header = page.getByRole("banner");

@@ -8,7 +8,7 @@ Files the feature reads from, extends or copies patterns from.
 | --- | --- | --- |
 | Data model | [prisma/schema.prisma](../prisma/schema.prisma) | New `Fermentation`, `FermentationReading`, `FermentationAddition` models; reads `Parcel`, `Treatment`, `Disease`, `WeatherHistory`, `WeatherHistoryTask` |
 | Seed | [prisma/seed.ts](../prisma/seed.ts) | Disease names (Oidium, Peronospora) and substances (Copper, Sulfur) the season summary groups by |
-| Server actions | [lib/actions.ts](../lib/actions.ts), [lib/actions-phenology.ts](../lib/actions-phenology.ts) | Pattern for auth + Zod + `revalidatePath`; the fermentation actions go in `lib/cantinanana/` ([cantinanana-app.md](cantinanana-app.md), PR #113) |
+| Server actions | [lib/actions.ts](../lib/actions.ts), [lib/actions-phenology.ts](../lib/actions-phenology.ts) | Pattern for auth + Zod + `revalidatePath`; the fermentation actions go in `lib/cantina/` (PR #113) |
 | Validation | [lib/actions-schemas.ts](../lib/actions-schemas.ts) | New schemas for a fermentation, a reading and an addition |
 | Data access | [lib/data-fetcher.ts](../lib/data-fetcher.ts) | `getTreatmentsForYear`, `getObservationsForYear`, `getParcels`; DB access stays in data-fetcher, actions and cron modules (#97) |
 | Weather history | [lib/weather-history.ts](../lib/weather-history.ts), [lib/cron-fetch-weather-history.ts](../lib/cron-fetch-weather-history.ts) | Daily rain and temperature kept per location from 1 March (`getWeatherSeasonStart`): the source of the season's rain summary |
@@ -17,11 +17,11 @@ Files the feature reads from, extends or copies patterns from.
 | Disease risk | [lib/disease-stage-sensitivity.ts](../lib/disease-stage-sensitivity.ts), [components/phenology/disease-risk-section.tsx](../components/phenology/disease-risk-section.tsx) | Disease labels and risk-level colours to reuse in the season summary |
 | Phenology | [lib/phenology.ts](../lib/phenology.ts), [lib/phenology-observations.ts](../lib/phenology-observations.ts) | `FLOWERING` observations: harvest is estimated about 100 days later, for the pied de cuve reminder (D14) |
 | Substances | [lib/substance-helpers.ts](../lib/substance-helpers.ts), [lib/product-dose-to-grams.ts](../lib/product-dose-to-grams.ts) | Last copper and sulfur applications before harvest |
-| Navigation (agricolala side) | [lib/app-shell.ts](../lib/app-shell.ts), [components/layout/bottom-navigation.tsx](../components/layout/bottom-navigation.tsx), [components/layout/sidebar-navigation.tsx](../components/layout/sidebar-navigation.tsx) | A link to cantinanana from agricolala: the app switcher in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) |
-| Routes | [app/[lang]/(app)/treatments/page.tsx](../app/%5Blang%5D/%28app%29/treatments/page.tsx), [app/[lang]/(app)/parcels/[parcelId]/page.tsx](../app/%5Blang%5D/%28app%29/parcels/%5BparcelId%5D/page.tsx) | List and detail page patterns for `/cantinanana/fermentations` and `/cantinanana/fermentations/[id]` |
+| Navigation (agricolala side) | [lib/app-shell.ts](../lib/app-shell.ts), [components/layout/bottom-navigation.tsx](../components/layout/bottom-navigation.tsx), [components/layout/sidebar-navigation.tsx](../components/layout/sidebar-navigation.tsx) | A link to the Cantina section from the vineyard: the section menu in the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) |
+| Routes | [app/[lang]/(app)/treatments/page.tsx](../app/%5Blang%5D/%28app%29/treatments/page.tsx), [app/[lang]/(app)/parcels/[parcelId]/page.tsx](../app/%5Blang%5D/%28app%29/parcels/%5BparcelId%5D/page.tsx) | List and detail page patterns for `/cantina/fermentations` and `/cantina/fermentations/[id]` |
 | Charts | [components/ui/chart-wrapper.tsx](../components/ui/chart-wrapper.tsx) (Chart.js) | The fermentation curve |
 | Dialogs | [components/phenology/update-stage-dialog.tsx](../components/phenology/update-stage-dialog.tsx), [components/treatments/add-treatment-dialog-form.tsx](../components/treatments/add-treatment-dialog-form.tsx) | Modal + form patterns for "Add reading" / "Add addition" |
-| Translations | [locales/en.json](../locales/en.json), [locales/it.json](../locales/it.json), [lib/i18n](../lib/i18n) | New keys under `cantinanana.*` |
+| Translations | [locales/en.json](../locales/en.json), [locales/it.json](../locales/it.json), [lib/i18n](../lib/i18n) | New keys under `cantina.*` |
 | Tests | [e2e/TESTING.md](../e2e/TESTING.md), [e2e/phenology-stage.spec.ts](../e2e/phenology-stage.spec.ts), [lib/phenology.test.ts](../lib/phenology.test.ts) | E2e and unit test patterns |
 | Related docs | [design-docs/keep-weather-records.md](keep-weather-records.md), [design-docs/phenological-stage.md](phenological-stage.md), [design-docs/shared-parcels.md](shared-parcels.md), [design-docs/coverage_widget.md](coverage_widget.md) | Weather history, stages, parcel access rule, copper/sulfur science |
 
@@ -108,7 +108,7 @@ The app stops at the vineyard. Nothing about the cellar exists, but most of what
 | Diseases | `Treatment.diseaseIds`, `Disease` (Oidium, Peronospora) | Each treatment says which disease it targets | No "diseases this season" view. Botrytis and sour rot, the diseases that matter most for fermentation, are not in the catalogue yet (D15 adds them) |
 | Copper / sulfur | `ProductApplication` → `SubstanceDose` | Totals per year, coverage after rain | No "days between last sulfur and harvest" |
 | Harvest | — | Not recorded. The `FLOWERING` stage is, when the grower observes it | Estimated at about 100 days after flowering for the pied de cuve reminder (D14); the real date is asked when the vat is created (Q5) |
-| Navigation | `navigation` in `lib/app-shell.ts` | Home, Parcels, Treatments, Profile | No link to cantinanana |
+| Navigation | `navigation` in `lib/app-shell.ts` | Home, Parcels, Treatments, Profile | No link to the Cantina section |
 
 ## Research
 
@@ -496,7 +496,7 @@ Migrations come from `npx prisma migrate dev --name <short_description>` after e
 
 | # | Decision | Why |
 | --- | --- | --- |
-| D1 | The grower picks the unit per lot (Babo, Brix, Oechsle, density); readings are stored as typed and converted to density in code (`lib/cantinanana/must-weight.ts`) | Growers may be in Italy, France, Switzerland, England… (product owner). Storing what was typed keeps the reading exact; one internal scale means each check is written once. The unit is fixed once the lot has readings, so a curve never mixes units |
+| D1 | The grower picks the unit per lot (Babo, Brix, Oechsle, density); readings are stored as typed and converted to density in code (`lib/cantina/must-weight.ts`) | Growers may be in Italy, France, Switzerland, England… (product owner). Storing what was typed keeps the reading exact; one internal scale means each check is written once. The unit is fixed once the lot has readings, so a curve never mixes units |
 | D2 | One table per kind of event (readings, additions) | Readings are numeric series for the chart; additions are point events with a product and dose |
 | D3 | `mode` and `color` on the lot | They change the thresholds: start window (mode) and temperature range (colour) |
 | D4 | No parcel link in v1; the season summary uses all the user's parcels | What the issue asks for. A `parcels` relation can be added when growers vinify parcels apart |
@@ -516,7 +516,7 @@ Migrations come from `npx prisma migrate dev --name <short_description>` after e
 | D18 | The **observed start** is its own optional date, recorded with one tap on the card. A clear drop in must weight (3 °Oe) also counts as started, without a tap. Day N, the band and the curve keep counting from the filling | The vat is created before the fermentation starts (product owner). The band's slowest curve already includes the start delay, so moving day 0 to the observed start would count it twice. A grower who forgets to tap still gets the right status. The tap saves the server's time; a corrected date follows the same rule as readings (D17) and is never in the future |
 | D19 | **Any yeast makes the lot organic**: from an advice, with the general button, by editing an addition, or as selected yeast when the lot is created | Product owner, 8 Dec 2026. Demeter has one exception, certified-organic neutral yeast for a fermentation stopped at 50 g/L or less; the app leaves it out on purpose, so the rule stays simple and a lot with yeast is never shown as biodynamic. The dialog says it before saving |
 
-### Normal fermentation band (`lib/cantinanana/fermentation-reference.ts`)
+### Normal fermentation band (`lib/cantina/fermentation-reference.ts`)
 
 The curve shows, behind the grower's readings, a shaded band of where a normal fermentation would be for this lot. Pure function of the lot's choices and its first reading, unit-tested.
 
@@ -536,7 +536,7 @@ The band is the area between a **fastest** and a **slowest** normal curve. Both 
 - The band says "inside / outside normal". It is not a prediction and never sets the status (D16).
 - Labelled experimental; durations and delays tuned on real curves after the first vintage.
 
-The shape is read off AWRI's chart (approximate). The constants carry their source in the code, like every sourced number in `lib/cantinanana/`:
+The shape is read off AWRI's chart (approximate). The constants carry their source in the code, like every sourced number in `lib/cantina/`:
 
 ```ts
 /**
@@ -552,7 +552,7 @@ const NORMAL_DROP_SHARE = [
 
 Between two points the curve is a straight line. Density at time *t* = first density − share(*t*) × (first density − 0.995).
 
-### Curve checks (`lib/cantinanana/fermentation-curve.ts`)
+### Curve checks (`lib/cantina/fermentation-curve.ts`)
 
 Pure functions over the vat, its readings and the time now, unit-tested like `lib/phenology.ts`. Only the wait for the start and the time given to a recorded start depend on now; the other checks are about the last reading. Each returns a status and a translation key, never a number dressed as precision. They work on density (D1), so they give the same result whatever unit the grower reads. A **plateau** is a drop of less than 1 °Oe, or a rise, between two readings at least 12 h apart (proposal), so two readings taken minutes apart never count as one. With sugar left, a white only counts as stopped once the plateau has lasted four days: less than 1 °Oe since a reading at least 96 h older.
 
@@ -584,7 +584,7 @@ Two values are used by several checks:
 | Aeration hint | Sugar fermented ≥ 50 g/L, share fermented still below ½ (proposal), and no `AERATION` addition yet → "Good moment to aerate the must". If the yeast-hulls hint is due too, both show in one card | OIV Code II.2.1.1; Rosenfeld et al. 2003 |
 | Yeast-hulls hint | Share fermented ≥ ⅓, and no `YEAST_HULLS` addition yet → "Good moment for yeast hulls (20–40 g/hL, max 40) — Demeter/organic hulls for a biodynamic lot". Shown earlier when "Slowing" | Osborne 2018; Lallemand; AEB/Enartis data sheets; López et al. 2000 (20 g/hL); Demeter standard |
 
-### Spontaneous first: the advice ladder (`lib/cantinanana/fermentation-advice.ts`)
+### Spontaneous first: the advice ladder (`lib/cantina/fermentation-advice.ts`)
 
 Every advice belongs to one level. The app shows the lowest level that fits the situation, never more than the lot's `standard` allows unless the grower opts in (D8).
 
@@ -645,7 +645,7 @@ Not drawn, to keep it readable: advice on a temperature out of range (until the 
 - **SO₂ before fermentation** is a very optional suggestion: never a hint, never a warning. It only appears folded under the argon advice ("If you also want SO₂ at crush: keep it small and adapted to pH; 4 g/hL for healthy grapes, 5–6 g/hL for damaged ones"), because OIV and Demeter both ask for the minimum and no source covers spontaneous fermentation specifically. It shows only while the lot is "Waiting to start", and goes once the lot has SO₂.
 - Escalation triggers are proposals: tune them on the first vintage, like the curve thresholds.
 
-### SO₂ timing and limit (`lib/cantinanana/fermentation-so2.ts`)
+### SO₂ timing and limit (`lib/cantina/fermentation-so2.ts`)
 
 **v1:**
 
@@ -659,7 +659,7 @@ Not drawn, to keep it readable: advice on a temperature out of range (until the 
 
 **Later:** measured free and total SO₂ replacing the sum, molecular SO₂ from free SO₂ and pH, and a dose helper from a free SO₂ target.
 
-### Season summary (`lib/cantinanana/fermentation-season.ts`) — later
+### Season summary (`lib/cantina/fermentation-season.ts`) — later
 
 For the lot's vintage, across all the user's parcels:
 
@@ -672,7 +672,7 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 
 ### UX
 
-- The fermentation app is **Cantinanana**, its own app inside agricolala's deployment, sharing users and data ([design-docs/cantinanana-app.md](cantinanana-app.md), PR #113). Design: [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu), made before the 7 Dec 2026 review. Where the mockups differ from this doc (name, Babo only, four advice levels, conventional rules, questions since removed), this doc wins. Same shell as agricolala with the "Cantinanana" wordmark; the app name in the header ("Cantinanana ▾", "Agricolala ▾") opens an app switcher in both apps ("Le tue app": Agricolala for the vineyard, Cantinanana for the cellar). Bottom navigation **Vasche · Profilo**; the switcher is the way back to agricolala. Desktop: the same two entries in the sidebar.
+- The fermentations live in **Cantina**, the cellar section of Agricolala, sharing its users and data (PR #113). It was first built as a second app called "Cantinanana"; in Dec 2026 it became a section, at `/[lang]/cantina` (the old `/[lang]/cantinanana` addresses redirect there). Design: [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu), made before the 7 Dec 2026 review. Where the mockups differ from this doc (name, Babo only, four advice levels, conventional rules, questions since removed, two apps instead of two sections), this doc wins. The header always shows Agricolala; for users with cellar access, the name opens a section menu (Vineyard / Cellar; it: Vigneto / Cantina; fr: Vigne / Cave). Bottom navigation in the cellar: **Vasche · Profilo**; the section menu is the way back to the vineyard. Desktop: the same two entries in the sidebar.
 - List page ("Vasche"): lots grouped into **Da controllare** (not started, too hot, too cold, low pH, stuck, slowing, too few readings) and **Nella norma** (waiting to start, fermenting, normal, probably finished); each card shows name, colour, mode, day (while waiting: how long the must has been in the vat) and time since the last reading, the last reading, the status chip (label + icon, never colour alone) and a sparkline of the curve over its normal band. The pied de cuve reminder (D14) shows at the top of this page, before any vat exists. Empty state for the first vintage. "New vat" dialog in two steps: Q1–Q7 on one screen, then "Add details" (Q8–Q14, only those that apply to the mode), skippable. On the lot page, a missing detail is asked inline when an advice needs it (e.g. "How healthy were the grapes?" next to the SO₂ advice).
 - Recording the start, on the card and on the lot page:
   - While the vat is "Waiting to start" or "Not started", its status chip has a second half, the **"Mark as started"** button, so that the status and what to do about it are in one place. A tap saves at once: no modal, no confirmation. Other problems (temperature, pH) keep their own chips below it.
@@ -711,7 +711,7 @@ Reads go through `lib/data-fetcher.ts`. If #74 lands first, "the user's parcels"
 
 | Phase | Scope | Ships to users? |
 | --- | --- | --- |
-| PR 1 | Models + migration, Zod schemas, actions; lot creation (Q1–Q7, optional details), choice of unit and conversions; add, edit and delete readings and additions; list page and lot page with a table of readings; reached from the cantinanana menu (PR #113) | Yes — usable as a digital fermentation sheet |
+| PR 1 | Models + migration, Zod schemas, actions; lot creation (Q1–Q7, optional details), choice of unit and conversions; add, edit and delete readings and additions; list page and lot page with a table of readings; reached from the Cantina menu (PR #113) | Yes — usable as a digital fermentation sheet |
 | PR 2 | Curve (must weight + temperature, additions as markers), the "normal fermentation" band by colour and mode, curve checks and status chip, behind the "experimental" label | Yes |
 | Start from the card | Filling date instead of a start date at creation; "Waiting to start" and "Fermenting"; the start recorded from the card, with undo, and corrected on the lot page; the start on the curve | Yes |
 | PR 3 | Advice on when to add substances: level 1 (pied de cuve reminder, argon at crush, aeration at 50 g/L, yeast hulls at ⅓, temperature, no SO₂ during fermentation, SO₂ at the end within the limit), level 2 with the opt-in and certification warning | Yes |
@@ -733,7 +733,7 @@ PR 1, PR 2 and the start from the card before the next vintage starts; PR 3, who
 - [x] Escalation triggers between levels ("Stopped" and "Not started", as soon as they show): agreed as proposals, tuned on real curves after the first vintage.
 - [x] Start windows (48 h / 72 h / 120 h) and the "slowing" ratio: kept as proposals for now, tuned on real curves from the first vintage before turning warnings red.
 - [x] Normal band: AWRI's "optimal fermentation" shape between a fastest and a slowest duration (see "Normal fermentation band"), tuned on the first vintage's curves.
-- [x] Navigation: settled by the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) — Cantinanana is its own app with its own bottom navigation and an app switcher to Agricolala (see UX).
+- [x] Navigation: settled by the [Cantina v1 design](https://claude.ai/artifact/YV444cNjYQzUj3fcFFvjpu) — Cantina is a section of Agricolala with its own bottom navigation, reached from the section menu in the header (see UX).
 - [x] Spontaneous start window: 5 days (120 h), as in the design (product owner, 7 Dec 2026). In López et al. 2000 a fermentation that went on to finish normally started only around day 4 at 18 °C, so a shorter window could warn about a healthy vat. UC Davis reports healthy starts after 7–10 days or more, so some healthy vats will still get the warning: it says "consider", and the organic options stay behind the opt-in on a biodynamic lot.
 
 - **Risk — false precision:** fermentation advice is guidance; wording says "consider", products are never prescribed, and doses always quote the legal limit.

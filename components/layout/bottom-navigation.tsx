@@ -4,10 +4,10 @@ import { LocaleLink } from "@/components/locale/locale-link";
 import { cn } from "@/lib/utils";
 import { useTranslations } from "@/contexts/translations-context";
 import { useAppNavigation } from "@/hooks/use-app-navigation";
-import type { AppId } from "@/lib/app-shell";
+import type { SectionId } from "@/lib/app-shell";
 
-export function BottomNavigation({ app }: { app: AppId }) {
-	const items = useAppNavigation(app);
+export function BottomNavigation({ section }: { section: SectionId }) {
+	const items = useAppNavigation(section);
 	const { t } = useTranslations();
 
 	return (
