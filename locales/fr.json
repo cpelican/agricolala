@@ -503,7 +503,9 @@
 			"altitudeInvalid": "Saisissez l’altitude en mètres, entre {min} et {max}."
 		},
 		"summaryOne": "1 parcelle, {area} ha",
-		"summaryOther": "{count} parcelles, {area} ha"
+		"summaryOther": "{count} parcelles, {area} ha",
+		"drawKeyboardHint": "Déplacez la carte avec les flèches, puis appuyez sur Entrée pour ajouter un angle en son centre.",
+		"cornerCount": "Angles : {count}"
 	},
 	"treatments": {
 		"title": "Traitements",

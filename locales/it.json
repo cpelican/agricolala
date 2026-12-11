@@ -503,7 +503,9 @@
 			"altitudeInvalid": "Scrivi l’altitudine in metri, tra {min} e {max}."
 		},
 		"summaryOne": "1 campo, {area} ha",
-		"summaryOther": "{count} campi, {area} ha"
+		"summaryOther": "{count} campi, {area} ha",
+		"drawKeyboardHint": "Sposta la mappa con le frecce, poi premi Invio per aggiungere un angolo al centro.",
+		"cornerCount": "Angoli: {count}"
 	},
 	"treatments": {
 		"title": "Trattamenti",

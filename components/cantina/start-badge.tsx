@@ -5,6 +5,7 @@ import { LoaderCircle, Undo2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "@/contexts/translations-context";
 import type { FermentationStatus } from "@/lib/cantina/fermentation-curve";
+import { useKeepFocusInArea } from "@/lib/focus-area";
 import { cn } from "@/lib/utils";
 import { STATUS_STYLES } from "./status-chip";
 import type { StartChange, Starts } from "./use-starts";
@@ -38,6 +39,8 @@ export function StartBadge({
 	const canUndo = Boolean(change?.startObservedAt);
 	const { Icon, color } = STATUS_STYLES[status];
 	const UndoIcon = change?.isSaving ? LoaderCircle : Undo2;
+	// "Undo" goes away after a few seconds, maybe while it has focus.
+	const buttonRef = useKeepFocusInArea<HTMLButtonElement>();
 
 	return (
 		<div
@@ -51,6 +54,7 @@ export function StartBadge({
 				{statuses[status].label}
 			</span>
 			<Button
+				ref={buttonRef}
 				variant="ghost"
 				aria-disabled={change?.isSaving}
 				onClick={() => (canUndo ? starts.undo : starts.start)(vat.id)}

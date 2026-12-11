@@ -2,7 +2,7 @@
 
 import { ChevronRight, MapPin, Plus, X } from "lucide-react";
 import { LocaleLink } from "../locale/locale-link";
-import { useState } from "react";
+import { type MouseEvent, useState } from "react";
 import { CultureType } from "@prisma/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
 	TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { AddParcelDialog } from "./add-parcel-dialog";
+import { CornerCount, useDrawingFocus } from "./parcel-drawing";
 import { ParcelMapWrapper } from "./parcel-map-wrapper";
 import { type ParcelWithTreatments } from "@/lib/data-fetcher";
 import type { CurrentParcelStage } from "@/lib/phenology-observations";
@@ -38,8 +39,13 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 	const [completedBoundary, setCompletedBoundary] =
 		useState<ParcelBoundary | null>(null);
 	const { t } = useTranslations();
+	const { mapAreaRef, addButtonRef, moveFocusAfter } = useDrawingFocus(
+		isDrawing,
+		showAddDialog,
+	);
 
-	const handleStartDrawing = () => {
+	const handleStartDrawing = (event: MouseEvent) => {
+		moveFocusAfter(event, "map");
 		setIsDrawing(true);
 		setDraftVertices([]);
 		setCompletedBoundary(null);
@@ -57,16 +63,19 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 		setDraftVertices([]);
 	};
 
-	const handleCancelDrawing = () => {
+	const handleCancelDrawing = (event: MouseEvent) => {
+		moveFocusAfter(event, "addButton");
 		setIsDrawing(false);
 		setDraftVertices([]);
 		setCompletedBoundary(null);
 	};
 
-	const handleFinishShape = () => {
+	const handleFinishShape = (event: MouseEvent) => {
 		if (draftVertices.length < 3) {
 			return;
 		}
+		// Back to the Add button once the parcel's form closes.
+		moveFocusAfter(event, "addButton");
 		setCompletedBoundary([...draftVertices]);
 		setIsDrawing(false);
 		setShowAddDialog(true);
@@ -76,7 +85,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 		<div className="p-4 space-y-4">
 			<Card>
 				{/* isolate: the map's controls stack above the map only, never above a dialog. */}
-				<CardContent className="p-0 relative isolate">
+				<CardContent ref={mapAreaRef} className="p-0 relative isolate">
 					<ParcelMapWrapper
 						parcels={parcels}
 						drawing={
@@ -90,6 +99,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 							<Tooltip>
 								<TooltipTrigger asChild>
 									<Button
+										ref={addButtonRef}
 										type="button"
 										variant="outline"
 										className="absolute top-3 right-3 z-10 h-10 bg-background text-foreground shadow-md"
@@ -110,6 +120,10 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 							<p className="text-center text-sm text-muted-foreground">
 								{t("parcels.drawInstructions")}
 							</p>
+							<CornerCount
+								count={draftVertices.length}
+								label={t("parcels.cornerCount")}
+							/>
 							<div className="flex flex-wrap justify-center gap-2">
 								<Button
 									type="button"
@@ -150,6 +164,7 @@ export function ParcelsContent({ parcels, stages }: ParcelsContentProps) {
 								variant="ghost"
 								size="sm"
 								className="absolute top-3 right-3 h-6 w-6 p-0"
+								aria-label={t("common.close")}
 								onClick={() => setShowEmptyState(false)}
 							>
 								<X className="h-4 w-4" />

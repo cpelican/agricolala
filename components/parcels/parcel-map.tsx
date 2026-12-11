@@ -17,6 +17,10 @@ import {
 	setViewLatLng,
 } from "@/components/parcels/parcel-map-leaflet";
 import { useEmptyMapGeolocation } from "@/components/parcels/use-empty-map-geolocation";
+import {
+	addCornersWhileDrawing,
+	DrawingKeyboardAid,
+} from "@/components/parcels/parcel-drawing";
 import { ParcelMapLocationBanner } from "@/components/parcels/parcel-map-location-banner";
 import { PARCEL_MAP_HEIGHT_PX } from "@/components/parcels/parcel-map-skeleton";
 import { useTranslations } from "@/contexts/translations-context";
@@ -92,11 +96,7 @@ export function ParcelMap({
 		parcelLayersRef.current = L.layerGroup().addTo(map);
 		drawingLayersRef.current = L.layerGroup().addTo(map);
 
-		map.on("click", (e: L.LeafletMouseEvent) => {
-			if (drawingRef.current) {
-				drawingRef.current.onVertexAdd(e.latlng.lat, e.latlng.lng);
-			}
-		});
+		addCornersWhileDrawing(map, drawingRef);
 
 		// Initial setView/flyTo also fire moveend — programmatic flag avoids false positives.
 		map.on("moveend", () => {
@@ -297,7 +297,12 @@ export function ParcelMap({
 				role="application"
 				aria-label={t("parcels.locationMap")}
 				tabIndex={0}
-				className="relative z-0 h-full w-full rounded-lg"
+				className="peer relative z-0 h-full w-full rounded-lg"
+			/>
+			<DrawingKeyboardAid
+				mapRef={mapRef}
+				drawing={drawing}
+				hint={t("parcels.drawKeyboardHint")}
 			/>
 			{isLoading && (
 				<div

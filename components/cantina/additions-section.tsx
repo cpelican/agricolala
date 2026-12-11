@@ -3,6 +3,7 @@
 import { Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FOCUS_AREA } from "@/lib/focus-area";
 import { Card } from "@/components/ui/card";
 import { SECTION_TEXT } from "@/components/ui/typography";
 import { useTranslations } from "@/contexts/translations-context";
@@ -37,7 +38,7 @@ export function AdditionsSection({
 			.join(", ");
 
 	return (
-		<Card className="flex flex-col gap-2 p-4">
+		<Card {...FOCUS_AREA} className="flex flex-col gap-2 p-4">
 			<div className="flex items-center justify-between gap-2">
 				<h2 className="m-0 text-lg leading-6 font-semibold">
 					{texts.additions.title}

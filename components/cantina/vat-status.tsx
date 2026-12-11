@@ -3,6 +3,7 @@
 import { useTranslations } from "@/contexts/translations-context";
 import type { FermentationDetail } from "@/lib/cantina/data-fetcher";
 import { getStatuses, hasLowActivity } from "@/lib/cantina/fermentation-curve";
+import { FOCUS_AREA } from "@/lib/focus-area";
 import { StartBadge } from "./start-badge";
 import { StartDate } from "./start-date";
 import { StatusChip } from "./status-chip";
@@ -25,7 +26,8 @@ export function VatStatus({
 	const { startStatus, otherStatuses } = starts.splitStatuses(vat.id, statuses);
 
 	return (
-		<div className="flex flex-col gap-2">
+		// The start button and "Edit the start" take each other's place.
+		<div {...FOCUS_AREA} className="flex flex-col gap-2">
 			<ul
 				aria-label={texts.vat.status}
 				className="m-0 flex list-none flex-col gap-2 p-0"

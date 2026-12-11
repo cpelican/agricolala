@@ -3,6 +3,7 @@
 import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { FOCUS_AREA, useKeepFocusInArea } from "@/lib/focus-area";
 import { Card } from "@/components/ui/card";
 import { SECTION_TEXT } from "@/components/ui/typography";
 import { useTranslations } from "@/contexts/translations-context";
@@ -28,7 +29,7 @@ export function ReadingsSection({
 	const [opened, setOpened] = useState<VatReading | "new" | null>(null);
 
 	return (
-		<Card className="flex flex-col gap-2 p-4">
+		<Card {...FOCUS_AREA} className="flex flex-col gap-2 p-4">
 			<h2 className="m-0 text-lg leading-6 font-semibold">{texts.title}</h2>
 			{vat.readings.length === 0 ? (
 				<p className={SECTION_TEXT}>{texts.empty}</p>
@@ -139,8 +140,11 @@ export function EditButton({
 	label: string;
 	onClick: () => void;
 }) {
+	// Deleting what it edits takes the button away while it has focus.
+	const ref = useKeepFocusInArea<HTMLButtonElement>();
 	return (
 		<Button
+			ref={ref}
 			variant="ghost"
 			size="icon"
 			aria-label={label}
