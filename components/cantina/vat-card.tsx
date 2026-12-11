@@ -2,6 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { LocaleLink } from "@/components/locale/locale-link";
+import { FOCUS_AREA } from "@/lib/focus-area";
 import { useTranslations } from "@/contexts/translations-context";
 import type { FermentationListItem } from "@/lib/cantina/data-fetcher";
 import {
@@ -37,7 +38,11 @@ export function VatCard({ vat, statuses, now, starts }: VatCardProps) {
 	const { startStatus, otherStatuses } = starts.splitStatuses(vat.id, statuses);
 
 	return (
-		<article className="relative isolate rounded-lg border bg-card text-card-foreground shadow-xs hover:border-primary-200">
+		// When "Undo" goes, focus goes back to the vat's link.
+		<article
+			{...FOCUS_AREA}
+			className="relative isolate rounded-lg border bg-card text-card-foreground shadow-xs hover:border-primary-200"
+		>
 			<div className="flex flex-col gap-2 p-4">
 				<div className="flex items-center gap-3">
 					<div className="flex min-w-0 flex-1 flex-col gap-2">

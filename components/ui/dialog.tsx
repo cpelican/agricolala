@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import * as React from "react";
 
 import { useTranslations } from "@/contexts/translations-context";
+import { focusFirstControlIn, getFocusArea } from "@/lib/focus-area";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -30,6 +31,34 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+/**
+ * Most dialogs here open from state, without a DialogTrigger: Radix then has no trigger to
+ * focus on close and focus falls to <body>. Return it to what had it when the dialog opened
+ * or, if the dialog's work took that away, to its focus area.
+ */
+function useReturnFocus() {
+	const openerRef = React.useRef<HTMLElement | null>(null);
+	const onOpen = () => {
+		// Runs before Radix moves focus in: the opener still has it.
+		const active = document.activeElement;
+		openerRef.current =
+			active instanceof HTMLElement && active !== document.body ? active : null;
+	};
+	const onClose = (event: Event) => {
+		const opener = openerRef.current;
+		if (event.defaultPrevented || !opener) {
+			return;
+		}
+		if (opener.isConnected) {
+			event.preventDefault();
+			opener.focus({ preventScroll: true });
+		} else if (focusFirstControlIn(getFocusArea(opener))) {
+			event.preventDefault();
+		}
+	};
+	return { onOpen, onClose };
+}
+
 const DialogContent = React.forwardRef<
 	React.ElementRef<typeof DialogPrimitive.Content>,
 	React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
@@ -39,9 +68,7 @@ const DialogContent = React.forwardRef<
 		ref,
 	) => {
 		const { common } = useTranslations().translations;
-		// Most dialogs here open from state, without a DialogTrigger: Radix then has no trigger to
-		// focus on close and focus falls to <body>. Return it to what had it when the dialog opened.
-		const openerRef = React.useRef<HTMLElement | null>(null);
+		const returnFocus = useReturnFocus();
 		return (
 			<DialogPortal>
 				<DialogOverlay />
@@ -53,22 +80,12 @@ const DialogContent = React.forwardRef<
 					)}
 					{...props}
 					onOpenAutoFocus={(event) => {
-						// Runs before Radix moves focus in: the opener still has it.
-						openerRef.current =
-							document.activeElement instanceof HTMLElement &&
-							document.activeElement !== document.body
-								? document.activeElement
-								: null;
+						returnFocus.onOpen();
 						onOpenAutoFocus?.(event);
 					}}
 					onCloseAutoFocus={(event) => {
 						onCloseAutoFocus?.(event);
-						const opener = openerRef.current;
-						if (event.defaultPrevented || !opener?.isConnected) {
-							return;
-						}
-						event.preventDefault();
-						opener.focus({ preventScroll: true });
+						returnFocus.onClose(event);
 					}}
 				>
 					{children}
