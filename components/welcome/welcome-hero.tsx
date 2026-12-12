@@ -71,7 +71,8 @@ export function WelcomeHero({
 								src="/welcome/vine-leaf.webp"
 								alt=""
 								fill
-								preload
+								loading="eager"
+								fetchPriority="high"
 								sizes="(min-width: 900px) 600px, 270px"
 								className="object-contain"
 							/>

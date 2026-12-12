@@ -14,7 +14,10 @@ import {
 
 const locales: Locale[] = Object.values(appLanguages);
 
-const SEO_FILES = ["/robots.txt", "/sitemap.xml", "/llms.txt"];
+// Machine-read files, served without a locale or a session. /.well-known/ has no files
+// today, so a crawler asking for one (e.g. Lighthouse's /.well-known/ard.json) gets a 404
+// instead of being redirected to the sign-in page and reading its HTML as the file.
+const SEO_FILES = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/.well-known/"];
 const ROUTES_WITHOUT_LOCALE = ["/api", ...SEO_FILES];
 const PUBLIC_ROUTES = [
 	"/auth",
