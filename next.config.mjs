@@ -33,6 +33,9 @@ const nextConfig = {
 	},
 	serverExternalPackages: ["@prisma/client"],
 	images: {
+		// Default sizes plus 480: phone-sized images (about 270px wide at 1.75x) otherwise
+		// jump from 384 straight to 640 and download a third more than they show.
+		imageSizes: [32, 48, 64, 96, 128, 256, 384, 480],
 		remotePatterns: [
 			{
 				protocol: "https",
@@ -58,6 +61,19 @@ const nextConfig = {
 					{
 						key: "Permissions-Policy",
 						value: "geolocation=(self)",
+					},
+					// The app opens no cross-origin popups and is never embedded in a frame.
+					{
+						key: "Cross-Origin-Opener-Policy",
+						value: "same-origin",
+					},
+					{
+						key: "X-Frame-Options",
+						value: "DENY",
+					},
+					{
+						key: "Content-Security-Policy",
+						value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'",
 					},
 				],
 			},
